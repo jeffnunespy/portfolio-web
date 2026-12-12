@@ -19,7 +19,7 @@
     "test:e2e:a11y": "E2E_GRUPO=a11y playwright test --grep @a11y"
   },
   "dependencies": {
-    "next": "^16.4.6",
+    "next": "^16.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
