@@ -84,7 +84,7 @@ interface Corpo {
   pos: THREE.Vector3;
   planeta?: Planeta;
   nebulosa?: ReturnType<typeof criarNebulosa>;
-  sonda?: ReturnType<typeof criarSonda>;
+  sonda?: Awaited<ReturnType<typeof criarSonda>>;
   trilha?: ReturnType<typeof criarOrbita>;
   luas: Lua[];
   vida: number;
@@ -285,7 +285,7 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
           altura: [5, 1.4, 4.6, 2.4][i % 4],
         };
       }
-      const sonda = criarSonda(recursos, cena);
+      const sonda = await criarSonda(recursos, cena);
       cena.add(sonda.grupo);
       return { ...base, sonda, grupo: sonda.grupo, folga: 2.7, altura: 0.8 };
     }
@@ -915,6 +915,45 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
       esmaecer();
     }
 
+    /**
+     * Compila e envia cada corpo à GPU em fatias, antes do primeiro voo: a
+     * abertura não engasga e a página responde durante a preparação.
+     */
+    async function aquecer() {
+      for (const c of corpos) c.planeta?.interior.forEach((o) => (o.visible = true));
+      const malhas = cena.children.filter((o) => !(o instanceof THREE.Light) && o.visible);
+      for (const o of malhas) o.visible = false;
+      let desde = performance.now();
+      for (const o of malhas) {
+        renderer.setRenderTarget(composer.readBuffer);
+        const compilado = renderer.compileAsync(o, camera, cena);
+        renderer.setRenderTarget(null);
+        await compilado;
+        op.sinal.throwIfAborted();
+        o.visible = true;
+        renderer.setRenderTarget(composer.readBuffer);
+        renderer.render(cena, camera);
+        renderer.setRenderTarget(null);
+        o.visible = false;
+        if (performance.now() - desde > 8) {
+          await ceder();
+          op.sinal.throwIfAborted();
+          desde = performance.now();
+        }
+      }
+      // Um passe por vez: cada um compila os próprios shaders na primeira execução.
+      for (const passe of composer.passes) {
+        for (const outro of composer.passes) outro.enabled = outro === passe;
+        composer.render(0);
+        await ceder();
+        op.sinal.throwIfAborted();
+      }
+      for (const passe of composer.passes) passe.enabled = true;
+      for (const o of malhas) o.visible = true;
+      await ceder();
+      op.sinal.throwIfAborted();
+    }
+
     const aoRedimensionar = () => {
       medir();
       acordar();
@@ -938,13 +977,7 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
     });
 
     medir();
-    // Compila tudo antes do primeiro voo, para a abertura não engasgar.
-    for (const c of corpos) c.planeta?.interior.forEach((o) => (o.visible = true));
-    renderer.setRenderTarget(composer.readBuffer);
-    const compilada = renderer.compileAsync(cena, camera);
-    renderer.setRenderTarget(null);
-    await compilada;
-    op.sinal.throwIfAborted();
+    await aquecer();
     acordar();
 
     return {

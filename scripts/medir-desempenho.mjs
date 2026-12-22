@@ -13,7 +13,12 @@ if (!origem || !saida) {
 const EXECUCOES = 5;
 const mediana = (valores) => [...valores].sort((a, b) => a - b)[Math.floor(valores.length / 2)];
 
-const navegador = await chromium.launch();
+// MEDIR_GPU=1 usa a GPU da máquina, para a cena 3D da home entrar na medida.
+const navegador = await chromium.launch({
+  args: process.env.MEDIR_GPU
+    ? ["--use-angle=gl-egl", "--enable-gpu", "--ignore-gpu-blocklist"]
+    : [],
+});
 
 async function medir(rota) {
   const contexto = await navegador.newContext({

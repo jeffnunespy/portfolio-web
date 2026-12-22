@@ -50,7 +50,8 @@ casos, ler o catálogo completo e abrir uma ficha.
 
 1. **Given** JavaScript desativado, **When** abro `/`, **Then** o catálogo completo aparece.
 2. **Given** scripts que falham ao carregar, **When** aciono "Ler em texto", **Then** o catálogo abre.
-3. **Given** um navegador sem WebGL, **When** abro `/`, **Then** o catálogo abre com aviso claro.
+3. **Given** um navegador sem WebGL, **When** abro `/`, **Then** a abertura avisa
+   que a cena não abriu e o catálogo segue completo na mesma página.
 
 ---
 

@@ -575,9 +575,20 @@ export function criarNebulosa(r: Recursos, indice: number) {
 
 /* -------------------------------------------------------------- Sonda */
 
-export function criarSonda(r: Recursos, cena: THREE.Scene) {
+export async function criarSonda(r: Recursos, cena: THREE.Scene) {
   const pmrem = new THREE.PMREMGenerator(r.renderer);
   const sala = new RoomEnvironment();
+  // A sala compila antes, sem bloquear; o reflexo em si é desenhado em seguida.
+  const alvo = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
+  r.renderer.setRenderTarget(alvo);
+  const tom = r.renderer.toneMapping;
+  r.renderer.toneMapping = THREE.NoToneMapping;
+  const compilada = r.renderer.compileAsync(sala, new THREE.PerspectiveCamera());
+  r.renderer.toneMapping = tom;
+  r.renderer.setRenderTarget(null);
+  await compilada;
+  alvo.dispose();
+  r.sinal.throwIfAborted();
   const ambiente = pmrem.fromScene(sala, 0.04);
   sala.dispose();
   pmrem.dispose();

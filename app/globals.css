@@ -15,7 +15,6 @@
   --column-gap: 3rem;
   --section-space: clamp(3rem, 6vw, 5.5rem);
   --detail-padding: clamp(1.25rem, 3vw, 2rem);
-  --type-display: clamp(3.6rem, 7.6vw, 5.75rem);
   --type-headline: clamp(2rem, 3.8vw, 2.5rem);
   --type-title: clamp(1.5rem, 2.9vw, 2.375rem);
   --type-callout: clamp(2.5rem, 6vw, 4.75rem);
@@ -150,7 +149,6 @@ code {
 /* Um contêiner, sem cabeçalho fixo ou altura de reserva dependente do texto. */
 .site-header__inner,
 .site-footer__inner,
-.home-intro,
 .station,
 .page-section,
 .project-detail,
@@ -270,48 +268,6 @@ button.button::after {
   color: var(--muted);
 }
 
-/* Autoria e competências compartilham a primeira vista (SC-001). */
-.home-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  align-items: end;
-  gap: var(--column-gap);
-  padding-block: 2rem 3rem;
-}
-.home-name {
-  font-size: var(--type-display);
-  font-weight: 200;
-  line-height: 1.02;
-  letter-spacing: -0.04em;
-  margin-bottom: 1.25rem;
-}
-.home-name__last {
-  display: block;
-  padding-left: 0.55em;
-}
-.home-intro__role {
-  font-size: 1.25rem;
-  line-height: 1.5;
-  margin-bottom: 0.75rem;
-}
-.home-intro__description {
-  max-width: 42ch;
-  font-size: 0.95rem;
-  color: var(--muted);
-}
-.home-intro__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
-  margin-top: 1rem;
-}
-.home-competencies h2 {
-  font-size: 1.5rem;
-  line-height: 1.2;
-  font-weight: 300;
-  max-width: 28ch;
-  margin-bottom: 1.5rem;
-}
 .competency-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -354,14 +310,6 @@ button.button::after {
   color: var(--muted);
   font-size: 0.95rem;
   max-width: 42ch;
-}
-.planned-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem 3rem;
-  color: var(--muted);
 }
 
 /* Projetos: linhas abertas; Nana é textual conforme FR-006a. */
@@ -1128,12 +1076,6 @@ details[open] > summary {
 }
 
 @media (max-width: 1050px) {
-  .home-intro {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .home-competencies h2 {
-    max-width: 40ch;
-  }
   .competency-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -1180,13 +1122,6 @@ details[open] > summary {
     gap: 0.25rem;
     font-size: 0.8125rem;
   }
-  .home-name {
-    font-size: clamp(2.5rem, 12vw, 3.6rem);
-  }
-  .home-intro {
-    padding-block: 2rem 3rem;
-    gap: 2.5rem;
-  }
   .competency-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1207,14 +1142,12 @@ details[open] > summary {
     grid-row: auto;
   }
   .project-card__actions,
-  .home-intro__actions,
   .message-page__actions,
   .about-page__actions {
     flex-direction: column;
     align-items: start;
   }
   .project-card__actions .button,
-  .home-intro__actions .button,
   .message-page__actions .button,
   .about-page__actions .button {
     width: 100%;

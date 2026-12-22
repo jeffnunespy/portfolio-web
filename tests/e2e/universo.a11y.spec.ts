@@ -19,6 +19,8 @@ test.describe("cena 3D", () => {
     test(`@a11y SC-209 - abertura, mapa, painéis e catálogo sem violações em ${width}px`, async ({
       page,
     }) => {
+      // Sete auditorias completas em sequência, no mesmo percurso.
+      test.slow();
       await page.setViewportSize({ width, height });
       await aceitarRasterizadorDeTeste(page);
       await page.goto("/");

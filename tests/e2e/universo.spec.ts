@@ -217,20 +217,41 @@ test("a cena desenha o céu e os astros de verdade", async ({ page }) => {
   expect(claros.estrela).toBeGreaterThan(claros.canto + 40);
 });
 
-test("US1 - sem WebGL utilizável, a página avisa, não baixa a cena e mantém tudo em texto", async ({
-  page,
-}) => {
-  const scripts: string[] = [];
-  page.on("request", (r) => r.resourceType() === "script" && scripts.push(r.url()));
-  await page.goto("/");
-  await expect(page.getByText(/não abriu a cena 3D/)).toBeVisible();
-  const iniciais = scripts.length;
-  await expect(page.getByRole("button", { name: /viagem|mapa|3D/ })).toHaveCount(0);
-  await page.waitForTimeout(1000);
-  expect(scripts).toHaveLength(iniciais);
-  await page.goto("/#nana-silva");
-  await expect(page.getByRole("link", { name: "Ver detalhes de Nana Silva" })).toBeInViewport();
-});
+for (const width of [390, 1280])
+  test(`US1 - sem WebGL utilizável, a página avisa, não baixa a cena e mantém tudo em texto em ${width}px`, async ({
+    page,
+    browserName,
+  }) => {
+    // O Chromium de teste cai no rasterizador de CPU, que o site recusa. Os outros
+    // navegadores podem alcançar a GPU da máquina: neles o WebGL é negado aqui.
+    if (browserName !== "chromium")
+      await page.addInitScript(() => {
+        HTMLCanvasElement.prototype.getContext = () => null;
+      });
+    await page.setViewportSize({ width, height: 844 });
+    const scripts: string[] = [];
+    page.on("request", (r) => r.resourceType() === "script" && scripts.push(r.url()));
+    await page.goto("/");
+    await expect(page.getByText(/cena 3D não abriu/)).toBeVisible();
+    // SC-205: o aviso entra no lugar das ações, sem empurrar a leitura.
+    const deslocamento = await page.evaluate(
+      () =>
+        new Promise<number>((ok) => {
+          let soma = 0;
+          new PerformanceObserver((lista) => {
+            for (const e of lista.getEntries()) soma += Reflect.get(e, "value") as number;
+          }).observe({ type: "layout-shift", buffered: true });
+          setTimeout(() => ok(soma), 300);
+        }),
+    );
+    expect(deslocamento).toBeLessThanOrEqual(0.02);
+    const iniciais = scripts.length;
+    await expect(page.getByRole("button", { name: /viagem|mapa|3D/ })).toHaveCount(0);
+    await page.waitForTimeout(1000);
+    expect(scripts).toHaveLength(iniciais);
+    await page.goto("/#nana-silva");
+    await expect(page.getByRole("link", { name: "Ver detalhes de Nana Silva" })).toBeInViewport();
+  });
 
 test("US1 - com os scripts bloqueados, 'Ler em texto' leva ao catálogo", async ({ page }) => {
   await page.route("**/*.js", (rota) => rota.abort());
@@ -246,7 +267,7 @@ test("falha ao baixar o pacote 3D mantém a página e avisa", async ({ page }) =
   await page.goto("/", { waitUntil: "commit" });
   await page.waitForLoadState("load");
   await page.context().setOffline(true);
-  await expect(page.getByText(/não abriu a cena 3D/)).toBeVisible();
+  await expect(page.getByText(/cena 3D não abriu/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Ler em texto" })).toBeVisible();
 });
 

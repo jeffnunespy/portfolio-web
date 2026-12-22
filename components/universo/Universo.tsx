@@ -402,29 +402,28 @@ export default function Universo({ nome, posicionamento, astros, constelacoes, c
             <span>{posicionamento}</span>. Tudo o que construí começa neste ponto.
           </p>
           <div className={estilos.partida}>
-            {cena === "indisponivel" ? null : (
-              <>
-                <button
-                  type="button"
-                  className={estilos.principal}
-                  data-so-script
-                  aria-busy={partida === "formando"}
-                  onClick={() => partir("formando")}
-                >
-                  {partida === "formando" ? "Preparando o universo" : "Iniciar a viagem"}
-                </button>
-                <button type="button" data-so-script onClick={() => partir("mapa")}>
-                  {partida === "mapa" ? "Preparando o mapa" : "Ir direto ao mapa"}
-                </button>
-              </>
-            )}
+            <div>
+              <button
+                type="button"
+                className={estilos.principal}
+                data-so-script
+                aria-busy={partida === "formando"}
+                onClick={() => partir("formando")}
+              >
+                {partida === "formando" ? "Preparando o universo" : "Iniciar a viagem"}
+              </button>
+              {/* Ocupa o lugar das ações do 3D, para o aviso não deslocar a página. */}
+              <p role="status" className={estilos.aviso}>
+                {cena === "indisponivel"
+                  ? "A cena 3D não abriu neste navegador. Todo o conteúdo segue em texto."
+                  : null}
+              </p>
+            </div>
+            <button type="button" data-so-script onClick={() => partir("mapa")}>
+              {partida === "mapa" ? "Preparando o mapa" : "Ir direto ao mapa"}
+            </button>
             <a href={`#${ID_CATALOGO}`}>Ler em texto</a>
           </div>
-          <p role="status" className={estilos.aviso}>
-            {cena === "indisponivel"
-              ? "Este navegador não abriu a cena 3D. Todo o conteúdo está nesta página, em texto."
-              : null}
-          </p>
         </section>
 
         {fase === "formando" ? (
@@ -544,19 +543,17 @@ export default function Universo({ nome, posicionamento, astros, constelacoes, c
           <h2 id={ID_CATALOGO} ref={tituloCatalogo} tabIndex={-1}>
             Catálogo de projetos
           </h2>
-          {cena === "indisponivel" ? null : (
-            <button
-              type="button"
-              data-so-script
-              onClick={() => (modo === "catalogo" ? fecharCatalogo() : partir("mapa"))}
-            >
-              {modo === "catalogo"
-                ? "Voltar ao 3D"
-                : partida === "mapa"
-                  ? "Preparando o mapa"
-                  : "Explorar em 3D"}
-            </button>
-          )}
+          <button
+            type="button"
+            data-so-script
+            onClick={() => (modo === "catalogo" ? fecharCatalogo() : partir("mapa"))}
+          >
+            {modo === "catalogo"
+              ? "Voltar ao 3D"
+              : partida === "mapa"
+                ? "Preparando o mapa"
+                : "Explorar em 3D"}
+          </button>
         </div>
         {children}
       </div>
