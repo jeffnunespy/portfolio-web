@@ -85,6 +85,10 @@ test("@a11y todas as rotas permitem percorrer os controles por teclado sem armad
       .locator("nextjs-portal")
       .evaluateAll((portals) => portals.forEach((portal) => portal.remove()));
 
+    // A verificação de GPU termina após a carga e retira as ações do 3D quando
+    // ele não existe; a contagem só vale com a página assentada.
+    await expect(page.locator('[data-cena="aguardando"]')).toHaveCount(0);
+
     const interativos = page.locator(`:is(${seletorInterativo}):visible`);
     const total = await interativos.count();
     expect(total, `controles interativos em ${route}`).toBeGreaterThan(0);

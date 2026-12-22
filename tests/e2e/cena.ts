@@ -1,0 +1,38 @@
+import { expect, type Page } from "@playwright/test";
+
+/**
+ * O navegador de teste desenha WebGL na CPU, e o site recusa esse caso de
+ * propósito. Aqui o nome do rasterizador é trocado; contexto, compilação de
+ * shaders, laço e estados da cena são os reais.
+ *
+ * Por padrão as chamadas de desenho são contadas e descartadas: comportamento
+ * não depende de pixels, e rasterizar a cena na CPU leva cerca de um minuto por
+ * teste. `desenhar: true` mantém o desenho. Desempenho não se mede assim (ver
+ * scripts/medir-desempenho.mjs).
+ */
+export async function aceitarRasterizadorDeTeste(page: Page, { desenhar = false } = {}) {
+  await page.addInitScript((desenha) => {
+    const prototipo = WebGL2RenderingContext.prototype;
+    const getParameter = prototipo.getParameter;
+    prototipo.getParameter = function (nome: number) {
+      const valor: unknown = getParameter.call(this, nome);
+      return nome === 37446 || nome === this.RENDERER ? "Rasterizador de teste" : valor;
+    };
+    let total = 0;
+    Object.defineProperty(window, "__desenhos", { get: () => total });
+    for (const chamada of ["drawElements", "drawArrays"] as const) {
+      const original = prototipo[chamada] as (...args: number[]) => void;
+      Reflect.set(prototipo, chamada, function (this: WebGL2RenderingContext, ...args: number[]) {
+        total++;
+        if (desenha) original.apply(this, args);
+      });
+    }
+  }, desenhar);
+}
+
+export const contarDesenhos = (page: Page) =>
+  page.evaluate(() => Reflect.get(window, "__desenhos") as number);
+
+export async function esperarCena(page: Page) {
+  await expect(page.locator('[data-cena="pronta"]')).toBeVisible({ timeout: 90_000 });
+}

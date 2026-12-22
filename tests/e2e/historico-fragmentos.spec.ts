@@ -470,19 +470,16 @@ test("A1 - Voltar entre fragmentos da 404 cancela Sobre pendente", async ({ page
   await esperar404GenericaSemEstado(page, "/rota-inexistente#main-content");
 });
 
-test("F1 - âncora da home: Voltar da ficha retorna aos projetos em destaque", async ({
-  page,
-  browser,
-}) => {
+test("F1 - âncora da home: Voltar da ficha retorna ao catálogo", async ({ page, browser }) => {
   await abrir(page, "/");
-  await page.getByRole("link", { name: "Ver projetos em destaque" }).click();
-  await expect(page.locator("h2#projects-title")).toBeFocused();
+  await page.getByRole("link", { name: "Ler em texto" }).click();
+  await expect(page.locator("h2#catalogo")).toBeFocused();
   await page.getByRole("link", { name: "Ver detalhes de Nana Silva" }).click();
   await esperarRota(page, browser, "/projetos/nana-silva");
 
   await page.goBack();
-  await esperarRota(page, browser, "/#projects-title");
-  await expect(page.locator("h2#projects-title")).toBeInViewport();
+  await esperarRota(page, browser, "/#catalogo");
+  await expect(page.locator("h2#catalogo")).toBeInViewport();
 });
 
 test("F1 - índice da ficha: fragmentos diferentes e Voltar até a ficha sem fragmento", async ({
@@ -509,7 +506,7 @@ test("F1 - mesmo fragmento duas vezes não cria entrada nem quebra o Voltar", as
   browser,
 }) => {
   await abrir(page, "/");
-  const ancora = page.getByRole("link", { name: "Ver projetos em destaque" });
+  const ancora = page.getByRole("link", { name: "Ler em texto" });
   await ancora.click();
   const tamanho = await page.evaluate(() => history.length);
   await ancora.click();
@@ -518,7 +515,7 @@ test("F1 - mesmo fragmento duas vezes não cria entrada nem quebra o Voltar", as
   await esperarRota(page, browser, "/sobre");
 
   await page.goBack();
-  await esperarRota(page, browser, "/#projects-title");
+  await esperarRota(page, browser, "/#catalogo");
   await page.goBack();
   await esperarRota(page, browser, "/");
 });

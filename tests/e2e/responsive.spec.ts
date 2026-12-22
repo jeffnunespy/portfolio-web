@@ -97,7 +97,7 @@ for (const width of [320, 768, 1280]) {
 test("moldura, projetos e estados de recuperação compartilham o contêiner", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   for (const [route, selector] of [
-    ["/", ".home-intro"],
+    ["/", "section[aria-labelledby=projects-title]"],
     ["/projetos", ".page-section"],
     ["/projetos/plataforma-portfolio", ".project-detail"],
     ["/rota-inexistente", ".message-page"],
@@ -186,10 +186,10 @@ test("ações de projeto e implementação são legíveis e ocupam a coluna no c
 }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto("/");
-  for (const container of [
-    page.locator(".home-intro__identity"),
-    ...(await page.locator(".project-card__proof").all()),
-  ]) {
+  // A ação primária da abertura depende da cena e é medida em universo.spec.ts.
+  const cartoes = await page.locator(".project-card__proof").all();
+  expect(cartoes.length).toBeGreaterThan(0);
+  for (const container of cartoes) {
     const action = container.locator(".button--primary").first();
     const [parent, box] = await Promise.all([container.boundingBox(), action.boundingBox()]);
     expect(box!.width).toBeGreaterThanOrEqual(parent!.width - 1);

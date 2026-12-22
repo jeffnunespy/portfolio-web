@@ -1,0 +1,280 @@
+import { expect, test, type Page } from "@playwright/test";
+import { getPerfil, getProjetosImplementados, getRoadmap } from "../../lib/content";
+import { aceitarRasterizadorDeTeste, contarDesenhos, esperarCena } from "./cena";
+
+const perfil = getPerfil();
+const planejado = getRoadmap()[0];
+const nana = getProjetosImplementados().find((p) => p.slug === "nana-silva")!;
+const plataforma = getProjetosImplementados().find((p) => p.slug === "plataforma-portfolio")!;
+
+const painel = (page: Page) => page.locator("aside");
+const mapa = (page: Page) => page.getByRole("navigation", { name: "Astros" });
+const rotulo = (page: Page, nome: string) =>
+  mapa(page).getByRole("button", { name: new RegExp(`^${nome}`) });
+const esperarHash = (page: Page, hash: string) =>
+  expect(page).toHaveURL((url) => url.pathname === "/" && url.hash === hash);
+
+test.describe("com a cena 3D", () => {
+  // Movimento reduzido desenha sob demanda: o percurso não depende da taxa de quadros.
+  test.use({ contextOptions: { reducedMotion: "reduce" }, viewport: { width: 1024, height: 640 } });
+  test.beforeEach(async ({ page }) => aceitarRasterizadorDeTeste(page));
+
+  test("US2/US3 - percurso por teclado: mapa, planeta, camadas, histórico e ficha", async ({
+    page,
+  }) => {
+    const erros: string[] = [];
+    page.on("pageerror", (erro) => erros.push(erro.message));
+    await page.goto("/");
+    await esperarCena(page);
+
+    await page.getByRole("button", { name: "Iniciar a viagem" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(rotulo(page, plataforma.titulo)).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: perfil.nome })).toHaveCount(1);
+    // FR-204: as cinco rotas continuam disponíveis durante a viagem.
+    await expect(
+      page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link"),
+    ).toHaveCount(5);
+
+    await rotulo(page, nana.titulo).focus();
+    await page.keyboard.press("Enter");
+    await esperarHash(page, "#nana-silva");
+    await expect(painel(page).getByRole("heading", { level: 2, name: nana.titulo })).toBeFocused();
+    await expect(painel(page).getByText(nana.problemaTratado)).toBeVisible();
+    await expect(
+      painel(page).getByRole("list", { name: "Classificação do projeto" }).getByRole("listitem"),
+    ).toHaveText([nana.status, nana.categoria, "Profissional"]);
+    await expect(painel(page).getByText(/^Código privado/)).toBeVisible();
+    await expect(
+      painel(page).getByRole("link", { name: "Solicitar acesso ao código" }),
+    ).toHaveAttribute("href", /^mailto:/);
+    await expect(painel(page).getByRole("link", { name: "Ver código-fonte" })).toHaveCount(0);
+
+    await painel(page)
+      .getByRole("tab", { name: /Problema/ })
+      .focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(painel(page).getByRole("tab", { name: /Decisões/ })).toBeFocused();
+    await expect(painel(page).getByText(nana.decisoesRelevantes[0].descricao)).toBeVisible();
+    await esperarHash(page, "#nana-silva");
+
+    // Escape fecha e devolve o foco ao astro de origem (FR-208).
+    await page.keyboard.press("Escape");
+    await esperarHash(page, "");
+    await expect(rotulo(page, nana.titulo)).toBeFocused();
+
+    await page.goBack();
+    await esperarHash(page, "#nana-silva");
+    await expect(painel(page).getByRole("heading", { name: nana.titulo })).toBeFocused();
+
+    await painel(page).getByRole("link", { name: "Ler o estudo de caso" }).click();
+    await expect(page).toHaveURL(/\/projetos\/nana-silva$/);
+    await expect(page.getByRole("heading", { level: 1, name: nana.titulo })).toBeVisible();
+    await page.goBack();
+    await esperarHash(page, "#nana-silva");
+    await expect(painel(page).getByRole("heading", { name: nana.titulo })).toBeVisible();
+    await page.goForward();
+    await expect(page.getByRole("heading", { level: 1, name: nana.titulo })).toBeVisible();
+    expect(erros).toEqual([]);
+  });
+
+  test("US3 - endereço direto, Início e catálogo preservam o ponto da viagem", async ({ page }) => {
+    await page.goto(`/#${planejado.slug}`);
+    // O texto não espera pela cena.
+    await expect(painel(page).getByRole("heading", { name: planejado.titulo })).toBeVisible();
+    await expect(painel(page).getByText("Projeto futuro, em escopo planejado")).toBeVisible();
+    await expect(painel(page).getByRole("link", { name: /estudo de caso|código/i })).toHaveCount(0);
+    await esperarCena(page);
+
+    await page.getByRole("button", { name: "Ler em texto" }).click();
+    await esperarHash(page, "#catalogo");
+    await expect(page.getByRole("heading", { name: "Catálogo de projetos" })).toBeFocused();
+    await expect(page.getByRole("contentinfo")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await esperarHash(page, `#${planejado.slug}`);
+    await expect(painel(page).getByRole("heading", { name: planejado.titulo })).toBeFocused();
+
+    await page.getByRole("banner").getByRole("link", { name: "Início", exact: true }).click();
+    await esperarHash(page, "");
+    await expect(rotulo(page, planejado.titulo)).toBeVisible();
+    await expect(painel(page)).toHaveCount(0);
+  });
+
+  test("FR-207 - constelação separa projetos implementados de futuros", async ({ page }) => {
+    await page.goto("/");
+    await esperarCena(page);
+    await page.getByRole("button", { name: "Ir direto ao mapa" }).click();
+    const grupo = page.getByRole("group", { name: "Destacar projetos por tecnologia" });
+    const typescript = grupo.getByRole("button", { name: "TypeScript", exact: true });
+    await typescript.click();
+    await expect(typescript).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      page.getByText("TypeScript: 2 projetos implementados", { exact: true }),
+    ).toBeVisible();
+    await grupo.getByRole("button", { name: "Astro", exact: true }).click();
+    await expect(
+      page.getByText("Astro: 1 projeto implementado e 1 futuro", { exact: true }),
+    ).toBeVisible();
+  });
+
+  test("perda de contexto refaz a cena uma vez e depois entrega o catálogo", async ({ page }) => {
+    await page.goto("/#nana-silva");
+    const derrubar = () =>
+      page.locator("canvas").evaluate((tela) => {
+        const gl = (tela as HTMLCanvasElement).getContext("webgl2")!;
+        gl.getExtension("WEBGL_lose_context")!.loseContext();
+      });
+    await esperarCena(page);
+    await derrubar();
+    await expect(page.locator('[data-cena="aguardando"]')).toBeVisible();
+    await expect(painel(page).getByRole("heading", { name: nana.titulo })).toBeVisible();
+    await esperarCena(page);
+    await derrubar();
+    await expect(page.locator('[data-cena="indisponivel"]')).toBeVisible();
+    await expect(page.getByRole("link", { name: "Ver detalhes de Nana Silva" })).toBeInViewport();
+    await expect(page.locator("canvas")).toHaveCount(0);
+  });
+
+  test("sair da home descarta a cena e voltar cria uma só", async ({ page }) => {
+    await page.goto("/");
+    await esperarCena(page);
+    await page.getByRole("banner").getByRole("link", { name: "Sobre" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Sobre" })).toBeVisible();
+    await expect(page.locator("canvas")).toHaveCount(0);
+    await page.getByRole("banner").getByRole("link", { name: "Início", exact: true }).click();
+    await esperarCena(page);
+    await expect(page.locator("canvas")).toHaveCount(1);
+  });
+
+  test("FR-211 - nenhum quadro é desenhado com o catálogo aberto ou sem mudança", async ({
+    page,
+  }) => {
+    const desenhos = () => contarDesenhos(page);
+    const parado = async () => {
+      await page.waitForTimeout(1500);
+      const antes = await desenhos();
+      await page.waitForTimeout(1000);
+      expect(await desenhos()).toBe(antes);
+    };
+    await page.goto("/");
+    await esperarCena(page);
+    expect(await desenhos()).toBeGreaterThan(0);
+    // Movimento reduzido: parada enquanto nada muda (FR-209).
+    await parado();
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const antes = await desenhos();
+    await expect.poll(desenhos).toBeGreaterThan(antes);
+    // Com movimento, a cena só para ao sair de vista.
+    await page.getByRole("link", { name: "Ler em texto" }).click();
+    await page.evaluate(() => document.querySelector("footer")!.scrollIntoView());
+    await parado();
+  });
+
+  test("toque: a abertura rola a página e a ação principal ocupa a coluna em 320px", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("/");
+    await esperarCena(page);
+    expect(await page.locator("canvas").evaluate((el) => getComputedStyle(el).touchAction)).toBe(
+      "auto",
+    );
+    const acao = page.getByRole("button", { name: "Iniciar a viagem" });
+    const caixa = (await acao.boundingBox())!;
+    expect(caixa.width).toBeGreaterThanOrEqual(320 - 2 * 20 - 1);
+    expect(caixa.height).toBeGreaterThanOrEqual(44);
+    await page.mouse.wheel(0, 500);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  });
+});
+
+test("a cena desenha o céu e os astros de verdade", async ({ page }) => {
+  test.setTimeout(180_000);
+  await aceitarRasterizadorDeTeste(page, { desenhar: true });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 640, height: 480 });
+  await page.goto("/");
+  await esperarCena(page);
+  await page.getByRole("button", { name: "Ir direto ao mapa" }).click();
+  await expect(rotulo(page, nana.titulo)).toBeVisible();
+  // Lê o que a página mostra: um quadro vazio seria uniforme.
+  const imagem = (await page.locator("canvas").screenshot()).toString("base64");
+  const claros = await page.evaluate(async (dados) => {
+    const figura = new Image();
+    figura.src = `data:image/png;base64,${dados}`;
+    await figura.decode();
+    const tela = new OffscreenCanvas(figura.width, figura.height);
+    const contexto = tela.getContext("2d")!;
+    contexto.drawImage(figura, 0, 0);
+    // Centro do sistema, onde fica a estrela, contra um canto do céu.
+    const media = (x: number, y: number) => {
+      const { data } = contexto.getImageData(x, y, 24, 24);
+      return data.reduce((soma, valor) => soma + valor, 0) / data.length;
+    };
+    const { width, height } = tela;
+    return { estrela: media(width / 2 - 12, height * 0.46), canto: media(4, height - 30) };
+  }, imagem);
+  expect(claros.estrela).toBeGreaterThan(claros.canto + 40);
+});
+
+test("US1 - sem WebGL utilizável, a página avisa, não baixa a cena e mantém tudo em texto", async ({
+  page,
+}) => {
+  const scripts: string[] = [];
+  page.on("request", (r) => r.resourceType() === "script" && scripts.push(r.url()));
+  await page.goto("/");
+  await expect(page.getByText(/não abriu a cena 3D/)).toBeVisible();
+  const iniciais = scripts.length;
+  await expect(page.getByRole("button", { name: /viagem|mapa|3D/ })).toHaveCount(0);
+  await page.waitForTimeout(1000);
+  expect(scripts).toHaveLength(iniciais);
+  await page.goto("/#nana-silva");
+  await expect(page.getByRole("link", { name: "Ver detalhes de Nana Silva" })).toBeInViewport();
+});
+
+test("US1 - com os scripts bloqueados, 'Ler em texto' leva ao catálogo", async ({ page }) => {
+  await page.route("**/*.js", (rota) => rota.abort());
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Iniciar a viagem" })).toBeHidden();
+  await page.getByRole("link", { name: "Ler em texto" }).click();
+  await expect(page.locator("h2#catalogo")).toBeFocused();
+  await expect(page.getByRole("link", { name: "Ver detalhes de Nana Silva" })).toBeVisible();
+});
+
+test("falha ao baixar o pacote 3D mantém a página e avisa", async ({ page }) => {
+  await aceitarRasterizadorDeTeste(page);
+  await page.goto("/", { waitUntil: "commit" });
+  await page.waitForLoadState("load");
+  await page.context().setOffline(true);
+  await expect(page.getByText(/não abriu a cena 3D/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ler em texto" })).toBeVisible();
+});
+
+test("economia de dados: a cena só é pedida pelo visitante", async ({ page }) => {
+  await aceitarRasterizadorDeTeste(page);
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "connection", { value: { saveData: true } }),
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator('[data-cena="sob-pedido"]')).toBeVisible();
+  await expect(page.locator("canvas")).toHaveCount(0);
+  await page.getByRole("button", { name: "Ir direto ao mapa" }).click();
+  await expect(rotulo(page, nana.titulo)).toBeVisible({ timeout: 60_000 });
+});
+
+test("SC-204 - nenhuma rota interna baixa a cena", async ({ page }) => {
+  await aceitarRasterizadorDeTeste(page);
+  for (const rota of ["/projetos", "/projetos/nana-silva", "/roadmap", "/sobre", "/curriculo"]) {
+    const corpos: Promise<string>[] = [];
+    page.on("response", (r) => {
+      if (r.request().resourceType() === "script") corpos.push(r.text().catch(() => ""));
+    });
+    await page.goto(rota);
+    await page.waitForLoadState("networkidle");
+    expect(corpos.length).toBeGreaterThan(0);
+    for (const corpo of await Promise.all(corpos))
+      expect(corpo, rota).not.toContain("WebGLRenderer");
+    page.removeAllListeners("response");
+  }
+});

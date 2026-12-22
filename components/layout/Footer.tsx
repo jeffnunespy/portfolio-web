@@ -46,7 +46,7 @@ export default function Footer({ nome, linkGithub, linkLinkedin, contatoEmail }:
             Privacidade
           </Link>
         </nav>
-        <section className="footer-contact" aria-labelledby="footer-contact-title">
+        <section className="footer-contact" id="contato" aria-labelledby="footer-contact-title">
           <h2 id="footer-contact-title">Vamos conversar.</h2>
           <p>
             {podeContatar
