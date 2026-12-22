@@ -1,0 +1,44 @@
+# Tasks: Universo Portfólio
+
+**Input**: [spec.md](spec.md) e [plan.md](plan.md)
+
+## Phase 1: Base
+
+- [x] T201 Preservar protótipo e trabalho local; tags `prototipo-universo-aprovado` e `pre-universo`
+- [x] T202 Executar os gates na base `32994cd` e medir desempenho com `scripts/medir-desempenho.mjs`
+- [x] T203 Registrar spec, emendas, plano e tarefas
+
+## Phase 2: US1 — catálogo sem depender do 3D
+
+- [ ] T204 [US1] Adicionar `three` e `@types/three`; projetar dados em `lib/universo.ts` (FR-202)
+- [ ] T205 [US1] Levar as seções da home ao catálogo em `components/universo/Catalogo.tsx` (FR-201)
+- [ ] T206 [US1] Abrir o catálogo sem JavaScript e com falha de script (FR-203)
+
+## Phase 3: US2 — universo na home
+
+- [ ] T207 [US2] Integrar abertura, mapa e painel em `/`, com cabeçalho compartilhado (FR-204)
+- [ ] T208 [US2] Completar o painel com natureza, categoria, situação e estado do código (FR-206)
+- [ ] T209 [US2] Separar implementados e futuros nas constelações (FR-207)
+- [ ] T210 [US2] Teclado, foco, zoom do navegador e texto a 200% (FR-208, FR-212)
+
+## Phase 4: US3 — endereços e histórico
+
+- [ ] T211 [US3] Endereços por astro com Voltar/Avançar (FR-205), em Chromium, Firefox e WebKit
+
+## Phase 5: Robustez da cena
+
+- [ ] T212 Preparação em fatias, laço parado em pausa e renderização sob demanda (FR-209 a FR-211)
+- [ ] T213 Falhas: sem WebGL, pacote indisponível, perda de contexto, economia de dados
+- [ ] T214 Medir SC-203 a SC-208 e comparar com o protótipo
+
+## Phase 6: US4 — rotas internas
+
+- [ ] T215 [US4] Maquetes navegáveis de ficha, lista e leitura longa
+- [ ] T216 [US4] **Aprovação visual do proprietário**
+- [ ] T217 [US4] Implementar as rotas, os cartões Open Graph e o ícone
+
+## Phase 7: Encerramento
+
+- [ ] T218 Gates completos, revisão independente e correções
+- [ ] T219 Atualizar documentação, contexto e memória
+- [ ] T220 Homologação local com o proprietário
