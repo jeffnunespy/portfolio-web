@@ -21,6 +21,13 @@ idêntica, pixel a pixel, à do commit `a255625`.
 - **Desempenho em celular simulado:** LCP de 0,67 s na home e de 0,7 a 1,8 s nas internas, onde a
   base tinha cerca de 0,7 s; o acréscimo é a ilustração, não o texto.
 - **Revisão independente:** duas passadas, sem P0/P1; os P2 foram corrigidos.
+- **Desempenho da cena (build `zxNQw6RzmuxSDGdKn4rSu`):** otimizada após relato de peso no uso real;
+  o mapa foi de 40 para 60 quadros/s e a nebulosa em foco, de 25 para 60, em 1920×950 com GPU
+  integrada. Gargalos, números e compromisso visual na decisão D7 do plano. SC-203 a SC-208
+  conferidos; SC-208 vale para os recursos da página, com o resíduo do navegador descrito em D7.
+  Terceira revisão independente sem P0/P1, com P2 e P3 comprovados corrigidos.
+  Regressão completa: 177 unitários, 239 funcionais e 37 de acessibilidade no Chromium; Firefox sem
+  falhas; no WebKit, só `AUD03-001` e `frame-ancestors`, como na base.
 - **Falta:** homologação do proprietário (T220), T055 (leitor de tela, aparelho físico, zoom real) e
   o Segundo Cérebro, que só existe na branch `docs/segundo-cerebro` (parte de T219).
 

@@ -73,6 +73,39 @@ maior, e o LCP das rotas internas em celular simulado chegava a 4,0 s; com o men
 rolar por script em todos os motores, porque isso descartaria a posição que Firefox e WebKit
 restauram corretamente.
 
+### D7 — Custo da cena medido e reduzido
+
+O proprietário relatou peso no uso real. A medição na GPU da máquina de referência (Radeon 610M
+integrada) apontou quatro gargalos, e cada um recebeu a menor correção que o resolve:
+
+- **Pós-processamento:** o `EffectComposer` aplicava suavização 4× também aos passes de tela cheia,
+  cerca de 11 ms por quadro com a cena vazia. `composicao.ts` mantém a mesma fórmula, com suavização
+  só na cena e brilho, tom, vinheta e grão em um passe.
+- **Nebulosas:** o volume era recalculado em cada pixel a cada quadro (cerca de 40 ms em foco). Agora
+  vai para uma textura de até 512 px e só é refeito quando a vista muda ou a cada 0,4 s, no máximo uma
+  por quadro.
+- **Preparo:** os shaders compilavam um a um, e o laço já desenhava antes da hora. Agora compilam
+  juntos, e nada é desenhado até terminarem.
+- **Laço e resolução:** a abertura desenha metade dos quadros; a resolução, que só caía, também se
+  recupera; as peças da sonda foram fundidas por material.
+
+| 1920×950, antes → depois | quadros/s  | uso da GPU |
+| ------------------------ | ---------- | ---------- |
+| Abertura                 | 60 → 30    | 76% → 25%  |
+| Mapa                     | 40 → 60    | 88% → 62%  |
+| Voo                      | 54,8 → 58,8 | 78% → 64% |
+| Planeta                  | 60 → 60    | 84% → 59%  |
+| Nebulosa em foco         | 24,7 → 60  | 93% → 61%  |
+
+O antes já rodava com a resolução reduzida a 0,8 fora da abertura; o depois fica na resolução cheia. A
+primeira preparação caiu de 6,0 s para 3,2 s e o retorno à home, de cerca de 1,35 s para 1,03 s.
+
+**Compromisso visual:** o gás das nebulosas perde o granulado e fica um pouco mais macio. Abertura,
+planetas, estrela e sonda são equivalentes na comparação quadro a quadro. **Limite conhecido:** a cada
+volta à home o processo gráfico do navegador retém alguns megabytes (cerca de 7 MB, antes 10 MB), mesmo
+com todos os recursos apagados; o heap e o DOM se estabilizam. Rejeitado: manter o contexto vivo fora
+da home (FR-210).
+
 ## Project Structure
 
 ```text

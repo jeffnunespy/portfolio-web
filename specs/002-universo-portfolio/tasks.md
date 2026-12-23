@@ -42,4 +42,5 @@
 - [x] T218 Gates completos, revisão independente e correções
 - [ ] T219 Atualizar documentação, contexto e memória (falta a memória: o Segundo Cérebro só existe na
   branch `docs/segundo-cerebro`)
+- [x] T221 Auditoria e otimização de desempenho da cena, com medição antes e depois (D7)
 - [ ] T220 Homologação local com o proprietário
