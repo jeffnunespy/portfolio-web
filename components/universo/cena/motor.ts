@@ -190,6 +190,10 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
     const ruido = criarRuido(64);
     descartaveis.push(ruido);
     let liberarDesenho = () => {};
+    const saida = new Promise<never>((_, sair) =>
+      op.sinal.addEventListener("abort", () => sair(op.sinal.reason), { once: true }),
+    );
+    saida.catch(() => {});
     const recursos: Recursos = {
       renderer,
       tempo,
@@ -197,6 +201,7 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
       ruido,
       leve,
       sinal: op.sinal,
+      saida,
       descartaveis,
       compilacoes: [],
       compilado: new Promise((ok) => (liberarDesenho = ok)),
@@ -996,13 +1001,9 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
       }
       for (const n of nebulosas) n.compilar(camera);
       registrar(recursos.compilacoes, composicao.compilar());
-      // Quem sai da página não espera a fila de shaders para devolver a GPU.
-      const saida = new Promise<never>((_, sair) =>
-        op.sinal.addEventListener("abort", () => sair(op.sinal.reason), { once: true }),
-      );
-      await Promise.race([saida, Promise.all(recursos.compilacoes)]);
+      await Promise.race([recursos.saida, Promise.all(recursos.compilacoes)]);
       liberarDesenho();
-      await Promise.race([saida, Promise.all(recursos.fornadas)]);
+      await Promise.race([recursos.saida, Promise.all(recursos.fornadas)]);
       op.sinal.throwIfAborted();
       for (const n of nebulosas) {
         n.capturar(camera, tela.height);

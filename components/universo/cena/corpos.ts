@@ -12,6 +12,8 @@ export interface Recursos {
   ruido: THREE.Data3DTexture;
   leve: boolean;
   sinal: AbortSignal;
+  /** Rejeita na saída da página: ninguém espera a fila de shaders para devolver a GPU. */
+  saida: Promise<never>;
   descartaveis: { dispose(): void }[];
   /** Shaders em compilação. */
   compilacoes: Promise<unknown>[];
@@ -742,7 +744,7 @@ export async function criarSonda(r: Recursos, cena: THREE.Scene) {
   const compilada = r.renderer.compileAsync(sala, new THREE.PerspectiveCamera());
   r.renderer.toneMapping = tom;
   r.renderer.setRenderTarget(null);
-  await compilada;
+  await Promise.race([r.saida, compilada]);
   alvo.dispose();
   r.sinal.throwIfAborted();
   const ambiente = pmrem.fromScene(sala, 0.04);
