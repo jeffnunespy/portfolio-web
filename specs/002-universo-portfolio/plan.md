@@ -125,8 +125,8 @@ sem R11F.
 - **Uso normal, sem R11F (cerca de 5 min, sem limitar a CPU):** nenhum registro de falha no kernel; imagem
   equivalente à homologada (diferença máxima de 7 em 255). Em 1920×950: 60 quadros/s nas cenas paradas,
   58,8 no voo, GPU em 26% na abertura, 71% no mapa, 68% no voo e 69% no planeta, preparo de 3,2 s, volta de
-  0,99 s e 191 MB (antes, 184). A nebulosa ficou em 60 quadros/s e 46%, mas com a resolução em 0,82; o
-  motivo não foi determinado. SC-206 (CPU 4×) não foi repetido.
+  0,99 s e 191 MB (antes, 184). A nebulosa ficou em 60 quadros/s e 46%, com a resolução em 0,82: ela
+  cai na chegada e voltou a 1 em cerca de 6 s, em uma observação de 25 s. SC-206 (CPU 4×) não foi repetido.
 
 Testes de sobrecarga nesta máquina foram encerrados por decisão do proprietário. Publicação suspensa até a
 T222. Ela mede se a cena é estável para outros visitantes; não confirma a causa, o que exigiria esta mesma
