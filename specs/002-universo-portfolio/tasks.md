@@ -45,10 +45,14 @@
 - [x] T221 Auditoria e otimização de desempenho da cena, com medição antes e depois (D7)
 - [x] T220 Homologação local com o proprietário (2026-12-23, experiência visual e desempenho do commit
   `873e8b6`; a troca posterior do formato do brilho manteve imagem equivalente e usa um
-  pouco mais de GPU, ver D7; esse desempenho ainda não foi homologado)
+  pouco mais de GPU, ver D7; esse desempenho foi homologado no celular, não no computador, ver T222)
 - [ ] T222 Validar a cena em outras GPUs antes de publicar (D7). Responsável: proprietário. Aceite: uso
   normal por 10 minutos em um celular físico e em um computador com GPU Intel, NVIDIA ou AMD no Windows,
   ao menos um deles modesto, passando por mapa, todos os astros, idas e voltas e giro ou
   redimensionamento. Conta como falha o travamento, a queda para o catálogo e a cena que some e se refaz
   sozinha (a primeira perda de contexto é recuperada). Registrar aparelho, GPU, navegador e duração. Uma
   falha mantém o NO-GO. Fora do teste: Linux com AMD e Mesa anterior ao 26.2.5, risco residual a decidir
+  - Celular (2026-12-23): o proprietário homologou o Preview do commit `dadf011` em um Motorola Edge 60
+    Fusion (GPU Mali-G615, pela ficha do modelo), com experiência visual, navegação e desempenho
+    satisfatórios e nenhuma falha relatada. Navegador, duração e percurso não foram informados.
+  - Computador com Windows: pendente.

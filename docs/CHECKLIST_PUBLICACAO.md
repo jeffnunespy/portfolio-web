@@ -6,9 +6,10 @@ Marcar uma inspeção humana somente depois de executá-la. Testes automatizados
 do agente são evidências complementares.
 
 > [!WARNING]
-> **NO-GO vigente para `feat/universo-portfolio` (2026-12-23):** publicar só depois da T222 da
-> [spec 002](../specs/002-universo-portfolio/tasks.md) e de nova decisão do proprietário sobre a T055,
-> cujo aceite venceu em 04/12/2026.
+> **NO-GO vigente para `feat/universo-portfolio` (2026-12-23):** o celular foi homologado. Faltam o
+> computador com Windows da T222 ([spec 002](../specs/002-universo-portfolio/tasks.md)), a decisão do
+> proprietário sobre o risco em Linux com AMD e Mesa antigo, nova decisão sobre a T055, cujo aceite
+> venceu em 04/12/2026, e a autorização de merge.
 
 ## Versão a validar
 
@@ -84,6 +85,10 @@ Usar o build de produção local e registrar pessoa, data, navegador, sistema e 
 | Pendente | Conteúdo no leitor    | Nana é anunciada como em validação, com código privado e contato; o roadmap permanece planejamento. O diagrama anuncia três etapas em lista; pontos e imagens decorativos não repetem informação.      |
 | Pendente | Aviso de privacidade  | Abrir `/privacidade` pelo rodapé, conferir foco e ordem de leitura, títulos e links de contato com leitor de tela. Conferir zoom real de 200% e leitura em celular.                                    |
 | Pendente | Currículo e links     | Abrir o PDF, conferir uma página e consistência com o perfil. Seguir GitHub, LinkedIn e demonstração de Nana; conferir o destino do e-mail e identificar eventual bloqueio de acesso.                  |
+
+Registro parcial de celular físico: 2026-12-23 · proprietário · Motorola Edge 60 Fusion · Preview de
+`dadf011` · experiência visual, navegação e desempenho satisfatórios. Sistema, navegador e orientação não
+informados; iOS/Safari não testado. A linha segue pendente até completar esses dados.
 
 Modelo de registro: `data · pessoa · dispositivo/SO · navegador/leitor · cenário · resultado · evidência ou problema`.
 

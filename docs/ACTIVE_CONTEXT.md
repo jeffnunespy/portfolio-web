@@ -1,9 +1,10 @@
 # Active Context
 
-## Universo nas rotas internas — candidata local, 2026-12-23
+## Universo nas rotas internas — candidata em PR, 2026-12-23
 
-Branch `feat/universo-portfolio`, base `32994cd`, sem push, PR ou publicação: Production continua na
-versão anterior. A direção visual foi aprovada pelo proprietário em 2026-12-23 e implementada em
+Branch `feat/universo-portfolio`, base `32994cd`, em rascunho no
+[PR #82](https://github.com/jeffnunespy/portfolio-web/pull/82), sem merge: Production continua na versão
+anterior. A direção visual foi aprovada pelo proprietário em 2026-12-23 e implementada em
 todas as rotas internas ([spec 002](../specs/002-universo-portfolio/spec.md), decisões D5 e D6 do
 [plano](../specs/002-universo-portfolio/plan.md)). `content/` não mudou, e a home sem a cena 3D é
 idêntica, pixel a pixel, à do commit `a255625`.
@@ -32,9 +33,11 @@ idêntica, pixel a pixel, à do commit `a255625`.
   commit `873e8b6`. Os posteriores mantiveram imagem equivalente e usam um pouco mais de GPU; os gates
   do commit final ficam no PR.
 - **NO-GO vigente (T222):** a GPU da máquina de referência travou sob sobrecarga artificial, com e
-  sem o formato de textura que foi retirado. A hipótese principal é um defeito do driver; falta validar
-  em outras GPUs. Evidências e limites na decisão D7 do plano.
-- **Falta:** T222; T055 (leitor de tela, aparelho físico, zoom real), cujo aceite venceu em 04/12/2026
+  sem o formato de textura que foi retirado. A hipótese principal é um defeito do driver. O
+  proprietário homologou o Preview no celular (Motorola Edge 60 Fusion) em 2026-12-23, sem falha
+  relatada; falta o computador com Windows. Evidências e limites na decisão D7 do plano.
+- **Falta:** computador da T222; decisão sobre o risco em Linux com AMD e Mesa antigo; T055 (leitor de
+  tela, zoom real e dados que faltam do aparelho físico), cujo aceite venceu em 04/12/2026
   e pela mudança relevante, e exige nova decisão do proprietário; e o Segundo Cérebro, que só existe
   na branch `docs/segundo-cerebro` (parte de T219).
 
