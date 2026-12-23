@@ -55,4 +55,8 @@
   - Celular (2026-12-23): o proprietário homologou o Preview do commit `dadf011` em um Motorola Edge 60
     Fusion (GPU Mali-G615, pela ficha do modelo), com experiência visual, navegação e desempenho
     satisfatórios e nenhuma falha relatada. Navegador, duração e percurso não foram informados.
+  - Celular, defeito posterior (2026-12-23): o proprietário relatou que o planeta Nana Silva sumia ao ser
+    selecionado. A altura do cabeçalho era medida em relação à janela; com a página rolada durante o
+    preparo, a câmera enquadrava qualquer astro fora da tela em larguras abaixo de 900px. Corrigido, com
+    teste em `universo.spec.ts`. A homologação no celular precisa ser refeita.
   - Computador com Windows: pendente.

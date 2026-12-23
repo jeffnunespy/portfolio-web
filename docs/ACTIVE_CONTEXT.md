@@ -34,8 +34,9 @@ idêntica, pixel a pixel, à do commit `a255625`.
   do commit final ficam no PR.
 - **NO-GO vigente (T222):** a GPU da máquina de referência travou sob sobrecarga artificial, com e
   sem o formato de textura que foi retirado. A hipótese principal é um defeito do driver. O
-  proprietário homologou o Preview no celular (Motorola Edge 60 Fusion) em 2026-12-23, sem falha
-  relatada; falta o computador com Windows. Evidências e limites na decisão D7 do plano.
+  proprietário homologou o Preview no celular (Motorola Edge 60 Fusion) em 2026-12-23 e depois relatou
+  que o astro selecionado sumia; corrigido no PR #82, falta homologar de novo no celular e testar o
+  computador com Windows. Evidências e limites na decisão D7 do plano.
 - **Falta:** computador da T222; decisão sobre o risco em Linux com AMD e Mesa antigo; T055 (leitor de
   tela, zoom real e dados que faltam do aparelho físico), cujo aceite venceu em 04/12/2026
   e pela mudança relevante, e exige nova decisão do proprietário; e o Segundo Cérebro, que só existe

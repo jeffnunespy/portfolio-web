@@ -260,6 +260,60 @@ test("a cena desenha o céu e os astros de verdade", async ({ page }) => {
   expect(claros.estrela).toBeGreaterThan(claros.canto + 40);
 });
 
+test("celular: todo astro selecionado aparece acima da leitura, mesmo com a página rolada no preparo", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await aceitarRasterizadorDeTeste(page, { desenhar: true });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("/");
+  // Quem começa pelo texto deixa a página rolada enquanto a cena é medida.
+  await page.getByRole("link", { name: "Ler em texto" }).click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  await esperarCena(page);
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Explorar em 3D" }).click();
+  await expect(rotulo(page, nana.titulo)).toBeVisible();
+
+  const nomes = await mapa(page)
+    .getByRole("button")
+    .evaluateAll((botoes) => botoes.map((botao) => botao.firstChild!.textContent!));
+  expect(nomes.length).toBeGreaterThan(getProjetosImplementados().length);
+  const apagados: string[] = [];
+  for (const nome of nomes) {
+    await rotulo(page, nome).press("Enter");
+    await expect(painel(page).getByRole("heading", { level: 2, name: nome })).toBeFocused();
+    const brilho = await brilhoAcimaDaLeitura(page);
+    if (brilho < 70) apagados.push(`${nome}: ${brilho.toFixed(0)}`);
+    await page.keyboard.press("Escape");
+    await expect(rotulo(page, nome)).toBeVisible();
+  }
+  expect(apagados).toEqual([]);
+});
+
+/** Luminosidade média no centro da faixa entre o cabeçalho e a leitura, onde fica o astro. */
+async function brilhoAcimaDaLeitura(page: Page) {
+  // Movimento reduzido desenha até quatro quadros e esmaece por 320 ms.
+  await page.waitForTimeout(900);
+  const cabecalho = (await page.getByRole("banner").boundingBox())!;
+  const leitura = (await painel(page).boundingBox())!;
+  const meio = (cabecalho.y + cabecalho.height + leitura.y) / 2;
+  const clip = { x: leitura.width / 2 - 24, y: meio - 24, width: 48, height: 48 };
+  const imagem = (await page.screenshot({ clip })).toString("base64");
+  return page.evaluate(async (dados) => {
+    const figura = new Image();
+    figura.src = `data:image/png;base64,${dados}`;
+    await figura.decode();
+    const contexto = new OffscreenCanvas(figura.width, figura.height).getContext("2d")!;
+    contexto.drawImage(figura, 0, 0);
+    const { data } = contexto.getImageData(0, 0, figura.width, figura.height);
+    let soma = 0;
+    for (let i = 0; i < data.length; i += 4) soma += data[i] + data[i + 1] + data[i + 2];
+    return soma / (data.length / 4) / 3;
+  }, imagem);
+}
+
 for (const width of [390, 1280])
   test(`US1 - sem WebGL utilizável, a página avisa, não baixa a cena e mantém tudo em texto em ${width}px`, async ({
     page,

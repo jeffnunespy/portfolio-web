@@ -217,7 +217,10 @@ export default function Universo({ nome, posicionamento, astros, constelacoes, c
           })),
           ponto: () => ponto.current,
           painel: () => painel.current,
-          topo: () => document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0,
+          // Relativo ao palco: a medida também acontece com a página rolada.
+          topo: () =>
+            (document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0) -
+            palco.current!.getBoundingClientRect().top,
           aoSelecionar: (id) => acoes.current.viajar(id),
           aoTocarLua: (nomeLua) => acoes.current.ligarTecnologia(nomeLua),
           aoFormar: () => setFase("mapa"),
