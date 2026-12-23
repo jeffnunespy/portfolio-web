@@ -366,7 +366,7 @@ export const FS_NEBULOSA = /* glsl */ `
 precision highp sampler3D;
 varying vec3 vL,vW;
 uniform sampler3D ruido;uniform vec3 camLocal,corA,corB,corC,forma;
-uniform float t,vida,semente,abre,passos;
+uniform float t,semente,abre,passos;
 float dens(vec3 p,out float veu,out float fio){
   float r=length(p);
   vec3 q=p*forma+semente*3.;
@@ -385,7 +385,8 @@ void main(){
   float b=dot(o,d),c=dot(o,o)-1.,h=b*b-c;if(h<0.)discard;
   h=sqrt(h);float t0=max(-b-h,0.),t1=-b+h;
   float passo=(t1-t0)/passos;
-  vec3 s3=fract(gl_FragCoord.xyx*.1031);s3+=dot(s3,s3.yzx+33.33);float j=fract((s3.x+s3.y)*s3.z);
+  // Início do raio em padrão ordenado: vizinhos se completam quando FS_GAS os soma.
+  float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
   vec3 soma=vec3(0.);float tr=1.,x=t0+passo*j;
   for(int i=0;i<PASSOS;i++){
     if(float(i)>=passos)break;
@@ -404,7 +405,22 @@ void main(){
     soma+=tr*corC*exp(-r*20.)*passo*2.6;
     x+=passo;
   }
-  gl_FragColor=vec4(soma*vida,(1.-tr)*vida);
+  gl_FragColor=vec4(soma,1.-tr);
+}`;
+
+/** Exibe a última captura do volume no lugar dele, vista da câmera atual. */
+export const VS_GAS = /* glsl */ `
+uniform mat4 captura;varying vec4 vC;
+void main(){vC=captura*vec4(position,1.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+
+export const FS_GAS = /* glsl */ `
+varying vec4 vC;uniform sampler2D mapa;uniform vec2 recorte;uniform float vida;
+void main(){
+  if(vC.w<=0.)discard;
+  vec2 u=clamp(vC.xy/vC.w*.5+.5,0.,1.)*recorte,p=.6/vec2(textureSize(mapa,0));
+  vec2 lim=recorte-p;
+  gl_FragColor=(texture2D(mapa,min(u+p,lim))+texture2D(mapa,min(u-p,lim))
+    +texture2D(mapa,min(u+vec2(p.x,-p.y),lim))+texture2D(mapa,min(u+vec2(-p.x,p.y),lim)))*.25*vida;
 }`;
 
 export const VS_PONTOS = /* glsl */ `
@@ -447,19 +463,3 @@ void main(){
   float ponta=smoothstep(0.,.08,vU.y)*smoothstep(1.,.92,vU.y);
   gl_FragColor=vec4(cor*(forca+p*forca*1.5)*ponta,1.);
 }`;
-
-/** Acabamento em espaço de tela: vinheta e grão, que também evita faixas nos escuros. */
-export const ACABAMENTO = {
-  uniforms: { tDiffuse: { value: null }, t: { value: 0 } },
-  vertexShader: /* glsl */ `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader: /* glsl */ `
-    uniform sampler2D tDiffuse;uniform float t;varying vec2 vUv;
-    float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-    void main(){
-      vec2 c=vUv-.5;
-      vec3 r=texture2D(tDiffuse,vUv).rgb;
-      r*=1.-smoothstep(.32,.95,length(c*vec2(1.,.9)))*.45;
-      r+=(h(gl_FragCoord.xy+fract(t)*61.)-.5)*.017;
-      gl_FragColor=vec4(r,1.);
-    }`,
-};

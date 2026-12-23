@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import * as S from "./shaders";
 
 export type Uniformes = Record<string, THREE.IUniform>;
@@ -12,6 +13,18 @@ export interface Recursos {
   leve: boolean;
   sinal: AbortSignal;
   descartaveis: { dispose(): void }[];
+  /** Shaders em compilação. */
+  compilacoes: Promise<unknown>[];
+  /** Resolve quando tudo compilou: desenhar antes trava a página até o fim da fila. */
+  compilado: Promise<void>;
+  /** Texturas ainda em preparo: já podem ser referidas, mas não desenhadas. */
+  fornadas: Promise<unknown>[];
+}
+
+/** Registra um preparo em segundo plano; a falha aparece para quem o aguardar. */
+export function registrar(lista: Promise<unknown>[], preparo: Promise<unknown>) {
+  preparo.catch(() => {});
+  lista.push(preparo);
 }
 
 /** Sorteio determinístico: a mesma composição em toda visita. */
@@ -27,7 +40,20 @@ export const ceder = () => new Promise<void>((ok) => setTimeout(ok));
  * Ruído 3D ladrilhável, base de nuvens, estrela e interior dos planetas.
  * Calculado em fatias curtas, para a página responder enquanto a cena se prepara.
  */
-export async function criarRuido(n: number, sinal: AbortSignal): Promise<THREE.Data3DTexture> {
+export function criarRuido(n: number): THREE.Data3DTexture {
+  const textura = new THREE.Data3DTexture(new Uint8Array(n * n * n), n, n, n);
+  textura.format = THREE.RedFormat;
+  textura.minFilter = textura.magFilter = THREE.LinearFilter;
+  textura.wrapS = textura.wrapT = textura.wrapR = THREE.RepeatWrapping;
+  textura.unpackAlignment = 1;
+  return textura;
+}
+
+export async function encherRuido(textura: THREE.Data3DTexture, sinal: AbortSignal) {
+  await ceder();
+  sinal.throwIfAborted();
+  const n = textura.image.width;
+  const dados = textura.image.data as Uint8Array;
   const sorteio = criarSorteio(4177);
   const perm = Array.from({ length: 256 }, (_, i) => i);
   for (let i = 255; i > 0; i--) {
@@ -73,7 +99,6 @@ export async function criarRuido(n: number, sinal: AbortSignal): Promise<THREE.D
     );
   };
 
-  const dados = new Uint8Array(n * n * n);
   let i = 0;
   let desde = performance.now();
   for (let z = 0; z < n; z++) {
@@ -91,13 +116,7 @@ export async function criarRuido(n: number, sinal: AbortSignal): Promise<THREE.D
       }
   }
 
-  const textura = new THREE.Data3DTexture(dados, n, n, n);
-  textura.format = THREE.RedFormat;
-  textura.minFilter = textura.magFilter = THREE.LinearFilter;
-  textura.wrapS = textura.wrapT = textura.wrapR = THREE.RepeatWrapping;
-  textura.unpackAlignment = 1;
   textura.needsUpdate = true;
-  return textura;
 }
 
 /** Espera a GPU terminar o que já recebeu, sem travar a página. */
@@ -117,15 +136,12 @@ async function aguardarGpu(renderer: THREE.WebGLRenderer) {
 /**
  * Grava um shader em textura esférica uma única vez; o quadro só consulta o resultado.
  * Em faixas: um desenho longo demais faz GPUs integradas derrubarem o contexto.
+ * O shader compila junto com os demais, e só o desenho espera a vez.
  */
-export async function assar(
-  r: Recursos,
-  fragmento: string,
-  largura: number,
-): Promise<THREE.Texture> {
+export function assar(r: Recursos, fragmento: string, largura: number): THREE.Texture {
   const alvo = new THREE.WebGLRenderTarget(largura, largura / 2, {
     type: THREE.HalfFloatType,
-    generateMipmaps: true,
+    generateMipmaps: false,
     minFilter: THREE.LinearMipmapLinearFilter,
     magFilter: THREE.LinearFilter,
     wrapS: THREE.RepeatWrapping,
@@ -146,31 +162,49 @@ export async function assar(
   cena.add(malha);
   r.descartaveis.push(alvo);
   const camera = new THREE.Camera();
-  const altura = largura / 2;
-  const faixas = Math.max(1, Math.round((largura * altura) / 131072));
-  alvo.scissorTest = true;
-  try {
-    // Compila com o alvo ativo, como no desenho, e sem esperar na thread principal.
-    r.renderer.setRenderTarget(alvo);
-    const compilado = r.renderer.compileAsync(cena, camera);
-    r.renderer.setRenderTarget(null);
-    await compilado;
-    r.sinal.throwIfAborted();
-    for (let i = 0; i < faixas; i++) {
-      const de = Math.round((i / faixas) * altura);
-      alvo.scissor.set(0, de, largura, Math.round(((i + 1) / faixas) * altura) - de);
-      r.renderer.setRenderTarget(alvo);
-      r.renderer.render(cena, camera);
-      r.renderer.setRenderTarget(null);
-      await aguardarGpu(r.renderer);
-      r.sinal.throwIfAborted();
+  // Compila com o alvo ativo, como no desenho, e sem esperar na thread principal.
+  r.renderer.setRenderTarget(alvo);
+  registrar(r.compilacoes, r.renderer.compileAsync(cena, camera));
+  r.renderer.setRenderTarget(null);
+
+  async function desenhar() {
+    const altura = largura / 2;
+    // A faixa cresce em GPU folgada e encolhe em GPU lenta; começa pequena por segurança.
+    let linhas = Math.max(1, Math.round(131072 / largura));
+    let liberar = () => {};
+    try {
+      await r.compilado;
+      const vez = filas.get(r.renderer);
+      filas.set(r.renderer, new Promise((ok) => (liberar = ok)));
+      await vez;
+      alvo.scissorTest = true;
+      for (let de = 0; de < altura;) {
+        r.sinal.throwIfAborted();
+        const ate = Math.min(altura, de + linhas);
+        // Os níveis menores saem uma vez só, da textura completa.
+        alvo.texture.generateMipmaps = ate === altura;
+        alvo.scissor.set(0, de, largura, ate - de);
+        const inicio = performance.now();
+        r.renderer.setRenderTarget(alvo);
+        r.renderer.render(cena, camera);
+        r.renderer.setRenderTarget(null);
+        await aguardarGpu(r.renderer);
+        const gasto = performance.now() - inicio;
+        if (gasto < 12) linhas *= 2;
+        else if (gasto > 30 && !document.hidden) linhas = Math.max(8, linhas >> 1);
+        de = ate;
+      }
+    } finally {
+      liberar();
+      geometria.dispose();
+      material.dispose();
     }
-  } finally {
-    geometria.dispose();
-    material.dispose();
   }
+  registrar(r.fornadas, desenhar());
   return alvo.texture;
 }
+/** Um forno por GPU: as faixas de texturas diferentes não se acumulam. */
+const filas = new WeakMap<THREE.WebGLRenderer, Promise<void>>();
 
 const LUZ_ADITIVA = {
   transparent: true,
@@ -195,10 +229,10 @@ const cor = (hex: string) => ({ value: new THREE.Color(hex) });
 
 /* ---------------------------------------------------------------- Céu */
 
-export async function criarCeu(r: Recursos) {
+export function criarCeu(r: Recursos) {
   const grupo = new THREE.Group();
   const vida = { value: 0 };
-  const mapa = await assar(r, S.FS_CEU, 2048);
+  const mapa = assar(r, S.FS_CEU, 2048);
   const abobada = new THREE.Mesh(
     new THREE.SphereGeometry(1500, 48, 32),
     sombreado(
@@ -363,11 +397,7 @@ export interface Planeta {
   temAnel: boolean;
 }
 
-export async function criarPlaneta(
-  r: Recursos,
-  indice: number,
-  estratos: number,
-): Promise<Planeta> {
+export function criarPlaneta(r: Recursos, indice: number, estratos: number): Planeta {
   const pele = PELES[indice % PELES.length];
   const largura = r.leve ? 1024 : 2048;
   const grupo = new THREE.Group();
@@ -383,8 +413,8 @@ export async function criarPlaneta(
   const uniforms: Uniformes = {
     t: r.tempo,
     ruido,
-    mapa: { value: await assar(r, pele.mapa, largura) },
-    dados: { value: pele.dados ? await assar(r, pele.dados, largura) : null },
+    mapa: { value: assar(r, pele.mapa, largura) },
+    dados: { value: pele.dados ? assar(r, pele.dados, largura) : null },
     giro: { value: 0 },
     corte: corteCrosta,
     vida,
@@ -518,14 +548,42 @@ const GASES: { a: string; b: string; c: string; forma: [number, number, number] 
   { a: "#4b5a34", b: "#c7b06a", c: "#fff0c4", forma: [1.2, 1.7, 1] },
 ];
 
+/** Lado da textura de cada nebulosa. De perto o gás é macio e não pede a nitidez da tela. */
+const LADO_GAS = 512;
+const DETALHE_GAS = 1.3;
+
+/**
+ * Trecho da tela, em coordenadas de -1 a 1, coberto por uma esfera em um eixo.
+ * Passa um pouco da borda, para a nuvem não faltar quando a câmera gira.
+ */
+function cobrir(centro: number, z: number, raio: number, escala: number, desvio: number) {
+  const BORDA = 1.15;
+  const distancia = Math.hypot(centro, z);
+  if (distancia < raio * 1.02) return [-BORDA, BORDA];
+  const meio = Math.atan2(centro, -z);
+  const abertura = Math.asin(raio / distancia);
+  const ponta = (angulo: number) =>
+    Math.abs(angulo) > 1.5
+      ? Math.sign(angulo) * BORDA
+      : THREE.MathUtils.clamp(Math.tan(angulo) * escala - desvio, -BORDA, BORDA);
+  return [ponta(meio - abertura), ponta(meio + abertura)];
+}
+
+/**
+ * Nebulosa em duas partes. O volume, caro, é desenhado em textura própria e só
+ * quando a vista ou o gás mudaram; a cena exibe essa textura em uma esfera no
+ * mesmo lugar, que obedece a profundidade e transparência como antes. A matriz
+ * da captura acompanha a câmera entre uma atualização e outra.
+ */
 export function criarNebulosa(r: Recursos, indice: number) {
   const gas = GASES[indice % GASES.length];
   const vida = { value: 1 };
   const abre = { value: 0 };
   const passos = { value: 24 };
   const camLocal = new THREE.Vector3();
-  const malha = new THREE.Mesh(
-    new THREE.SphereGeometry(1, 32, 24),
+  const geometria = new THREE.SphereGeometry(1, 32, 24);
+  const volume = new THREE.Mesh(
+    geometria,
     new THREE.ShaderMaterial({
       vertexShader: S.VS_CORPO,
       fragmentShader: S.FS_NEBULOSA,
@@ -533,7 +591,6 @@ export function criarNebulosa(r: Recursos, indice: number) {
       uniforms: {
         ruido: { value: r.ruido },
         t: r.tempo,
-        vida,
         abre,
         passos,
         camLocal: { value: camLocal },
@@ -544,6 +601,30 @@ export function criarNebulosa(r: Recursos, indice: number) {
         forma: { value: new THREE.Vector3(...gas.forma) },
       },
       side: THREE.BackSide,
+      blending: THREE.NoBlending,
+      depthTest: false,
+      depthWrite: false,
+    }),
+  );
+  volume.frustumCulled = false;
+  volume.matrixAutoUpdate = volume.matrixWorldAutoUpdate = false;
+  const alvo = new THREE.WebGLRenderTarget(LADO_GAS, LADO_GAS, {
+    type: THREE.HalfFloatType,
+    depthBuffer: false,
+  });
+  r.descartaveis.push(alvo, volume.material);
+  const olho = new THREE.Camera();
+  olho.matrixWorldAutoUpdate = false;
+
+  const captura = new THREE.Matrix4();
+  const recorte = { value: new THREE.Vector2(1, 1) };
+  const malha = new THREE.Mesh(
+    geometria,
+    new THREE.ShaderMaterial({
+      vertexShader: S.VS_GAS,
+      fragmentShader: S.FS_GAS,
+      uniforms: { mapa: { value: alvo.texture }, captura: { value: captura }, recorte, vida },
+      side: THREE.BackSide,
       transparent: true,
       depthWrite: false,
       blending: THREE.CustomBlending,
@@ -551,6 +632,81 @@ export function criarNebulosa(r: Recursos, indice: number) {
       blendDst: THREE.OneMinusSrcAlphaFactor,
     }),
   );
+
+  const agora = new THREE.Vector3();
+  const centro = new THREE.Vector3();
+  const corte = new THREE.Matrix4();
+  const giro = new THREE.Quaternion();
+  const vista = { abre: -1, t: 0, cortada: false, p: [0, 0, 0, 0] };
+  const projecao = ({ projectionMatrix: { elements: e } }: THREE.Camera) => [
+    e[0],
+    e[5],
+    e[8],
+    e[9],
+  ];
+  const olhar = (camera: THREE.Camera) =>
+    agora
+      .setFromMatrixPosition(camera.matrixWorld)
+      .sub(grupo.position)
+      .divideScalar(Math.max(grupo.scale.x, 0.001));
+
+  /** O quanto a vista mudou desde a última captura; 0 é a mesma vista. */
+  function defasagem(camera: THREE.Camera) {
+    if (vista.abre < 0) return Infinity;
+    let soma = olhar(camera).distanceTo(camLocal) / Math.max(agora.length(), 0.001);
+    soma += Math.abs(abre.value - vista.abre) * 0.5;
+    const p = projecao(camera);
+    soma += Math.abs(p[0] - vista.p[0]) + Math.abs(p[1] - vista.p[1]);
+    // Só o trecho visível foi gravado: ao girar ou deslocar a tela, entra o que faltava.
+    if (vista.cortada)
+      soma +=
+        giro.angleTo(camera.quaternion) + Math.abs(p[2] - vista.p[2]) + Math.abs(p[3] - vista.p[3]);
+    return soma;
+  }
+  const idade = () => r.tempo.value - vista.t;
+
+  /** `altura` é a da tela, em pixels do aparelho. */
+  function capturar(camera: THREE.PerspectiveCamera, altura: number) {
+    camLocal.copy(olhar(camera));
+    malha.updateWorldMatrix(true, false);
+    volume.matrixWorld.copy(malha.matrixWorld);
+    centro.copy(grupo.position).applyMatrix4(camera.matrixWorldInverse);
+    const p = camera.projectionMatrix.elements;
+    const [x0, x1] = cobrir(centro.x, centro.z, grupo.scale.x, p[0], p[8]);
+    const [y0, y1] = cobrir(centro.y, centro.z, grupo.scale.x, p[5], p[9]);
+    Object.assign(vista, {
+      abre: abre.value,
+      t: r.tempo.value,
+      p: projecao(camera),
+      cortada: [x0, x1, y0, y1].some((v) => Math.abs(v) > 1.149),
+    });
+    giro.copy(camera.quaternion);
+    if (x1 - x0 < 0.001 || y1 - y0 < 0.001) return;
+    const [ex, ey] = [2 / (x1 - x0), 2 / (y1 - y0)];
+    // prettier-ignore
+    corte.set(ex, 0, 0, -(x1 + x0) * ex / 2, 0, ey, 0, -(y1 + y0) * ey / 2, 0, 0, 1, 0, 0, 0, 0, 1);
+    olho.matrixWorld.copy(camera.matrixWorld);
+    olho.matrixWorldInverse.copy(camera.matrixWorldInverse);
+    olho.projectionMatrix.multiplyMatrices(corte, camera.projectionMatrix);
+    captura
+      .multiplyMatrices(olho.projectionMatrix, olho.matrixWorldInverse)
+      .multiply(volume.matrixWorld);
+    const pixels = (parte: number, total: number) =>
+      THREE.MathUtils.clamp(Math.ceil((parte / 2) * total * DETALHE_GAS), 16, LADO_GAS);
+    const w = pixels(x1 - x0, altura * (p[5] / p[0]));
+    const h = pixels(y1 - y0, altura);
+    recorte.value.set(w / LADO_GAS, h / LADO_GAS);
+    alvo.viewport.set(0, 0, w, h);
+    r.renderer.setRenderTarget(alvo);
+    r.renderer.render(volume, olho);
+    r.renderer.setRenderTarget(null);
+  }
+
+  function compilar(camera: THREE.Camera) {
+    r.renderer.setRenderTarget(alvo);
+    registrar(r.compilacoes, r.renderer.compileAsync(volume, camera));
+    r.renderer.setRenderTarget(null);
+  }
 
   // Protoestrelas: o que já começou a se condensar dentro da nuvem.
   const sorteio = criarSorteio(300 + indice * 17);
@@ -570,7 +726,7 @@ export function criarNebulosa(r: Recursos, indice: number) {
   }
   const grupo = new THREE.Group();
   grupo.add(malha, criarPontos(r, pos, cores, dado, vida, 26));
-  return { grupo, vida, abre, passos, camLocal };
+  return { grupo, vida, abre, passos, defasagem, idade, capturar, compilar };
 }
 
 /* -------------------------------------------------------------- Sonda */
@@ -593,6 +749,8 @@ export async function criarSonda(r: Recursos, cena: THREE.Scene) {
   sala.dispose();
   pmrem.dispose();
   r.descartaveis.push(ambiente);
+  await ceder();
+  r.sinal.throwIfAborted();
 
   const metal = (hex: string, roughness: number, metalness: number, intensidade = 0.35) =>
     new THREE.MeshStandardMaterial({
@@ -682,6 +840,21 @@ export async function criarSonda(r: Recursos, cena: THREE.Scene) {
     [-1.36, -0.31, -1.23],
     [0.75, 0, 1.0],
   );
+
+  await ceder();
+  r.sinal.throwIfAborted();
+  // Dezenas de peças, cinco desenhos: o que não se move sozinho é fundido por material.
+  const pecas = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  for (const o of [...corpo.children] as THREE.Mesh<THREE.BufferGeometry, THREE.Material>[]) {
+    if (o === farol) continue;
+    o.updateMatrix();
+    pecas.set(o.material, [...(pecas.get(o.material) ?? []), o.geometry.applyMatrix4(o.matrix)]);
+    corpo.remove(o);
+  }
+  for (const [material, geometrias] of pecas) {
+    corpo.add(new THREE.Mesh(mergeGeometries(geometrias), material));
+    for (const g of geometrias) g.dispose();
+  }
 
   const lampada = new THREE.PointLight("#ffd9b0", 3.4, 0, 0);
   const contra = new THREE.DirectionalLight("#6fa39c", 0.35);

@@ -1,10 +1,6 @@
 import * as THREE from "three";
-import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
-import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
-import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
-import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import type { TipoAstro } from "../../../lib/universo";
+import { criarComposicao } from "./composicao";
 import {
   assar,
   ceder,
@@ -18,10 +14,12 @@ import {
   criarPoeira,
   criarRuido,
   criarSonda,
+  encherRuido,
+  registrar,
   type Planeta,
   type Recursos,
 } from "./corpos";
-import { ACABAMENTO, FS_ROCHA } from "./shaders";
+import { FS_ROCHA } from "./shaders";
 
 export type Camada = "problema" | "decisoes" | "interface";
 
@@ -142,7 +140,8 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
   const renderer = new THREE.WebGLRenderer({ canvas: tela, context: op.contexto });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
-  renderer.setClearColor("#050706", 1);
+  // O céu cobre tudo; o fundo transparente serve às texturas das nebulosas.
+  renderer.setClearColor("#000", 0);
 
   const cena = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 4000);
@@ -173,8 +172,24 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
   }
 
   async function montar(): Promise<Motor> {
-    const ruido = await criarRuido(64, op.sinal);
+    const DENSIDADE_MAXIMA = Math.min(devicePixelRatio || 1, leve ? 1.75 : 2);
+    const DENSIDADE_MINIMA = Math.min(DENSIDADE_MAXIMA, 0.8);
+    let densidade = DENSIDADE_MAXIMA;
+    let medida = "";
+    /** Redimensionar a tela espera a GPU: só quando muda, e antes de haver shaders na fila. */
+    function ajustarTela(w: number, h: number) {
+      const nova = `${w}x${h}@${densidade}`;
+      if (nova === medida) return;
+      medida = nova;
+      renderer.setDrawingBufferSize(w, h, densidade);
+    }
+    ajustarTela(op.palco.clientWidth || 1, op.palco.clientHeight || 1);
+    await ceder();
+    op.sinal.throwIfAborted();
+
+    const ruido = criarRuido(64);
     descartaveis.push(ruido);
+    let liberarDesenho = () => {};
     const recursos: Recursos = {
       renderer,
       tempo,
@@ -183,29 +198,32 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
       leve,
       sinal: op.sinal,
       descartaveis,
+      compilacoes: [],
+      compilado: new Promise((ok) => (liberarDesenho = ok)),
+      fornadas: [],
     };
-
-    const composer = new EffectComposer(
-      renderer,
-      new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: leve ? 2 : 4 }),
-    );
-    composer.addPass(new RenderPass(cena, camera));
-    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.34, 0.6, 1);
-    composer.addPass(bloom);
-    composer.addPass(new OutputPass());
-    const acabamento = new ShaderPass(ACABAMENTO);
-    composer.addPass(acabamento);
+    const composicao = criarComposicao(renderer, cena, camera, leve ? 2 : 4);
+    encerrar.push(() => composicao.dispose());
 
     /* ------------------------------------------------------ Montagem */
-    const ceu = await criarCeu(recursos);
+    registrar(recursos.fornadas, encherRuido(ruido, op.sinal));
+    // O reflexo da sonda compila sem espera assíncrona: vem antes de ocupar a fila.
+    const sondas = new Map<string, Awaited<ReturnType<typeof criarSonda>>>();
+    for (const { id, tipo } of op.astros)
+      if (tipo === "sonda") sondas.set(id, await criarSonda(recursos, cena));
+    await ceder();
+    op.sinal.throwIfAborted();
+    const ceu = criarCeu(recursos);
+    await ceder();
+    op.sinal.throwIfAborted();
     const poeira = criarPoeira(recursos);
     const estrela = criarEstrela(recursos);
     cena.add(ceu.grupo, poeira.pontos, estrela.grupo);
-    const rocha = await assar(recursos, FS_ROCHA, 512);
+    const rocha = assar(recursos, FS_ROCHA, 512);
     const RAIO_ESTRELA = 3.7;
 
     const contagem = { planeta: 0, nebulosa: 0, sonda: 0 };
-    async function criarCorpo(dados: AstroCena): Promise<Corpo> {
+    function criarCorpo(dados: AstroCena): Corpo {
       if (dados.tipo === "estrela")
         return {
           dados,
@@ -241,7 +259,7 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
         trilha: dados.tipo === "nebulosa" ? undefined : criarOrbita(cena),
       };
       if (dados.tipo === "planeta") {
-        const planeta = await criarPlaneta(recursos, i, dados.decisoes);
+        const planeta = criarPlaneta(recursos, i, dados.decisoes);
         const anel = planeta.grupo.getObjectByName("anel");
         if (anel)
           anel.quaternion.setFromUnitVectors(
@@ -285,13 +303,13 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
           altura: [5, 1.4, 4.6, 2.4][i % 4],
         };
       }
-      const sonda = await criarSonda(recursos, cena);
+      const sonda = sondas.get(dados.id)!;
       cena.add(sonda.grupo);
       return { ...base, sonda, grupo: sonda.grupo, folga: 2.7, altura: 0.8 };
     }
     const corpos: Corpo[] = [];
     for (const dados of op.astros) {
-      corpos.push(await criarCorpo(dados));
+      corpos.push(criarCorpo(dados));
       await ceder();
       op.sinal.throwIfAborted();
     }
@@ -348,7 +366,6 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
     let altura = 0;
     let retrato = false;
     let topo = 0;
-    let densidade = Math.min(devicePixelRatio || 1, leve ? 1.75 : 2);
 
     type Eixo = "x" | "y" | "z" | "d" | "a" | "e" | "ox" | "oy";
     const EIXOS: Eixo[] = ["x", "y", "z", "d", "a", "e", "ox", "oy"];
@@ -474,6 +491,8 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
       const primeira = !largura;
       largura = w;
       altura = h;
+      // Redimensionar limpa a tela: o próximo quadro não pode ser pulado.
+      anterior = 0;
       retrato = w / h < 0.82;
       aplicarDensidade();
       camera.aspect = w / h;
@@ -482,10 +501,8 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
       if (primeira || !comecou) saltar();
     }
     function aplicarDensidade() {
-      renderer.setPixelRatio(densidade);
-      renderer.setSize(largura, altura, false);
-      composer.setPixelRatio(densidade);
-      composer.setSize(largura, altura);
+      ajustarTela(largura, altura);
+      composicao.redimensionar(tela.width, tela.height);
       px.value = densidade;
     }
 
@@ -661,7 +678,12 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
 
     /* ------------------------------------------------------- Quadro */
     let anterior = 0;
-    let lentos = 0;
+    /** Duração média recente do quadro, e há quantos segundos ela está ruim ou folgada. */
+    let media = 1 / 60;
+    let lento = 0;
+    let folgado = 0;
+    let espera = 4;
+    let subiu = false;
     let pedido = 0;
     let recuo = 0;
 
@@ -684,9 +706,11 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
      */
     const QUADROS_CALMOS = 4;
     let restantes = 0;
+    /** Um quadro antes do fim do preparo travaria a página à espera dos shaders. */
+    let preparada = false;
     function acordar() {
       restantes = QUADROS_CALMOS;
-      if (!vivo || pausado || document.hidden || pedido) return;
+      if (!vivo || !preparada || pausado || document.hidden || pedido) return;
       anterior = 0;
       pedido = requestAnimationFrame(quadro);
     }
@@ -695,23 +719,60 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
       pedido = 0;
     }
 
+    /**
+     * Aparelho lento perde nitidez antes de perder fluidez, e a recupera quando
+     * sobra folga. A subida é uma tentativa: se falhar, a próxima demora o dobro.
+     */
+    function ajustarDensidade(real: number) {
+      media += (real - media) * Math.min(1, real / 0.5);
+      lento = media > 0.0205 ? lento + real : 0;
+      folgado = media < 0.0175 ? folgado + real : 0;
+      if (lento > 0.8 && densidade > DENSIDADE_MINIMA) {
+        if (subiu) espera = Math.min(espera * 2, 120);
+        densidade = Math.max(DENSIDADE_MINIMA, densidade * 0.82);
+        subiu = false;
+      } else if (folgado > espera && densidade < DENSIDADE_MAXIMA) {
+        densidade = Math.min(DENSIDADE_MAXIMA, densidade / 0.82);
+        subiu = true;
+      } else return;
+      media = 1 / 60;
+      lento = folgado = 0;
+      aplicarDensidade();
+    }
+
+    /**
+     * O volume das nebulosas é o desenho mais caro da cena: no máximo um por
+     * quadro, o mais defasado, e só quando a diferença apareceria na tela.
+     */
+    function atualizarNebulosas() {
+      let pior: Corpo | undefined;
+      let maior = 1;
+      for (const c of corpos) {
+        if (!c.nebulosa || !c.grupo.visible) continue;
+        const atraso = c.nebulosa.defasagem(camera) / 0.002 + c.nebulosa.idade() / 0.4;
+        if (calmo) {
+          if (atraso > 0) c.nebulosa.capturar(camera, tela.height);
+        } else if (atraso > maior) {
+          maior = atraso;
+          pior = c;
+        }
+      }
+      pior?.nebulosa?.capturar(camera, tela.height);
+    }
+
     function quadro(ms: number) {
       pedido = 0;
       if (!vivo || !largura) return;
       if (!calmo || --restantes > 0) pedido = requestAnimationFrame(quadro);
+      // Na abertura só as estrelas cintilam: metade dos quadros basta.
+      if (!comecou && !calmo && anterior && ms - anterior < 30) return;
       const real = anterior ? Math.min((ms - anterior) / 1000, 0.25) : 0.016;
       const dt = Math.min(real, 0.05);
       anterior = ms;
       if (!calmo) tempo.value += dt;
       const t = tempo.value;
 
-      // Aparelho lento perde nitidez antes de perder fluidez.
-      lentos = real > 0.026 ? lentos + 1 : Math.max(0, lentos - 0.5);
-      if (lentos > 40 && densidade > 0.8) {
-        densidade = Math.max(0.8, densidade * 0.82);
-        lentos = 0;
-        aplicarDensidade();
-      }
+      if (comecou) ajustarDensidade(real);
 
       if (comecou && criacao < 1) criacao = calmo ? 1 : Math.min(1, criacao + dt / 5.4);
       if (comecou && !formado && criacao >= 1) {
@@ -764,7 +825,8 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
 
       const passo = calmo ? 1 : 1 - Math.exp(-dt * 4.5);
       recuo += ((foco ? 1 : 0) - recuo) * passo;
-      bloom.strength = 0.34 - 0.14 * recuo + 0.5 * rampa(n, 0.02, 0.18) * (1 - rampa(n, 0.2, 0.7));
+      composicao.forca.value =
+        0.34 - 0.14 * recuo + 0.5 * rampa(n, 0.02, 0.18) * (1 - rampa(n, 0.2, 0.7));
 
       for (const c of corpos) {
         const focado = foco === c;
@@ -798,10 +860,6 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
           // De longe, metade das amostras basta; de perto, todas.
           c.nebulosa.passos.value = focado && !leve ? 40 : leve ? 20 : 24;
           c.nebulosa.vida.value = c.vida * rampa(n, 0.45, 1);
-          c.nebulosa.camLocal
-            .copy(camera.position)
-            .sub(c.pos)
-            .divideScalar(Math.max(escala, 0.001));
           c.nebulosa.abre.value +=
             ((focado ? 1 : 0) - c.nebulosa.abre.value) * (calmo ? 1 : passo * 0.4);
         }
@@ -901,8 +959,9 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
       }
 
       rotular();
-      acabamento.uniforms.t.value = calmo ? 0 : t;
-      composer.render(dt);
+      composicao.t.value = calmo ? 0 : t;
+      atualizarNebulosas();
+      composicao.desenhar();
     }
 
     function concluirAbertura() {
@@ -916,39 +975,49 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
     }
 
     /**
-     * Compila e envia cada corpo à GPU em fatias, antes do primeiro voo: a
-     * abertura não engasga e a página responde durante a preparação.
+     * Compila tudo ao mesmo tempo e envia cada corpo à GPU em fatias, antes do
+     * primeiro voo: a abertura não engasga e a página responde na preparação.
      */
     async function aquecer() {
+      let desde = performance.now();
+      async function respirar() {
+        if (performance.now() - desde > 8) await ceder();
+        op.sinal.throwIfAborted();
+        desde = performance.now();
+      }
       for (const c of corpos) c.planeta?.interior.forEach((o) => (o.visible = true));
       const malhas = cena.children.filter((o) => !(o instanceof THREE.Light) && o.visible);
-      for (const o of malhas) o.visible = false;
-      let desde = performance.now();
+      const nebulosas = corpos.flatMap((c) => c.nebulosa ?? []);
       for (const o of malhas) {
-        renderer.setRenderTarget(composer.readBuffer);
-        const compilado = renderer.compileAsync(o, camera, cena);
+        renderer.setRenderTarget(composicao.alvo);
+        registrar(recursos.compilacoes, renderer.compileAsync(o, camera, cena));
         renderer.setRenderTarget(null);
-        await compilado;
-        op.sinal.throwIfAborted();
+        await respirar();
+      }
+      for (const n of nebulosas) n.compilar(camera);
+      registrar(recursos.compilacoes, composicao.compilar());
+      // Quem sai da página não espera a fila de shaders para devolver a GPU.
+      const saida = new Promise<never>((_, sair) =>
+        op.sinal.addEventListener("abort", () => sair(op.sinal.reason), { once: true }),
+      );
+      await Promise.race([saida, Promise.all(recursos.compilacoes)]);
+      liberarDesenho();
+      await Promise.race([saida, Promise.all(recursos.fornadas)]);
+      op.sinal.throwIfAborted();
+      for (const n of nebulosas) {
+        n.capturar(camera, tela.height);
+        await respirar();
+      }
+      for (const o of malhas) o.visible = false;
+      for (const o of malhas) {
         o.visible = true;
-        renderer.setRenderTarget(composer.readBuffer);
+        renderer.setRenderTarget(composicao.alvo);
         renderer.render(cena, camera);
         renderer.setRenderTarget(null);
         o.visible = false;
-        if (performance.now() - desde > 8) {
-          await ceder();
-          op.sinal.throwIfAborted();
-          desde = performance.now();
-        }
+        await respirar();
       }
-      // Um passe por vez: cada um compila os próprios shaders na primeira execução.
-      for (const passe of composer.passes) {
-        for (const outro of composer.passes) outro.enabled = outro === passe;
-        composer.render(0);
-        await ceder();
-        op.sinal.throwIfAborted();
-      }
-      for (const passe of composer.passes) passe.enabled = true;
+      composicao.desenhar();
       for (const o of malhas) o.visible = true;
       await ceder();
       op.sinal.throwIfAborted();
@@ -972,12 +1041,11 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
       preferencia.removeEventListener("change", aoMudarPreferencia);
       observador.disconnect();
       document.removeEventListener("visibilitychange", aoMudarVisibilidade);
-      for (const passe of composer.passes) passe.dispose();
-      composer.dispose();
     });
 
     medir();
     await aquecer();
+    preparada = true;
     acordar();
 
     return {
