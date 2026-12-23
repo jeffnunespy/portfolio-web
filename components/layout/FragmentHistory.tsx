@@ -30,12 +30,21 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
  * com `location.replace`. Com a URL atual contendo hash, o navegador mantém
  * o documento e o router fica suspenso. Só nesse retorno a uma 404 conhecida
  * exigimos uma recarga real, inclusive quando a entrada tem estado não nulo.
+ *
+ * Voltar a uma entrada com fragmento, vindo de outra rota: Firefox e WebKit
+ * devolvem a posição exata da saída e o Chromium salta para o destino do
+ * fragmento. Os dois levam o visitante de volta ao trecho, e a posição fica com o
+ * navegador. Mas só o Chromium devolve o foco; nos outros ele se perde junto com a
+ * rota desmontada, e o teclado recomeçaria do topo. Aí o foco vai ao destino do
+ * fragmento, sem rolar. Um foco ainda válido (cabeçalho, por exemplo) é mantido.
  */
 function GerenciarFragmentos() {
   const router = useRouter();
   const pathname = usePathname();
   const parametros = useSearchParams();
   const rotas404 = useRef(new Set<string>());
+  // Rota que o retorno espera. Outro retorno pode chegar antes de ela montar.
+  const retornoComFragmento = useRef<string | null>(null);
   const rotaConfirmada = useRef<{
     pathname: string;
     search: string;
@@ -59,9 +68,23 @@ function GerenciarFragmentos() {
   }, [pathname, parametros]);
 
   useEffect(() => {
+    if (pathname === null || retornoComFragmento.current !== pathname) return;
+    retornoComFragmento.current = null;
+    if (document.activeElement && document.activeElement !== document.body) return;
+    let id: string;
+    try {
+      id = decodeURIComponent(window.location.hash.slice(1));
+    } catch {
+      return;
+    }
+    document.getElementById(id)?.focus({ preventScroll: true });
+  }, [pathname]);
+
+  useEffect(() => {
     function aoNavegarNoHistorico(evento: PopStateEvent) {
       const { pathname: destino, hash } = window.location;
       const atual = rotaConfirmada.current;
+      retornoComFragmento.current = hash && atual?.pathname !== destino ? destino : null;
       if (
         hash &&
         rotas404.current.has(destino) &&
