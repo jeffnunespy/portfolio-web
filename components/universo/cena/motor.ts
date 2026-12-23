@@ -729,9 +729,16 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
      * sobra folga. A subida é uma tentativa: se falhar, a próxima demora o dobro.
      */
     function ajustarDensidade(real: number) {
-      media += (real - media) * Math.min(1, real / 0.5);
+      // Um engasgo isolado pesa pouco: só lentidão que persiste reduz a nitidez.
+      const amostra = Math.min(real, 0.05);
+      media += (amostra - media) * (amostra / 0.5);
       lento = media > 0.0205 ? lento + real : 0;
       folgado = media < 0.0175 ? folgado + real : 0;
+      // A subida deu certo: um tropeço posterior não conta como tentativa falha.
+      if (subiu && folgado > 30) {
+        subiu = false;
+        espera = 4;
+      }
       if (lento > 0.8 && densidade > DENSIDADE_MINIMA) {
         if (subiu) espera = Math.min(espera * 2, 120);
         densidade = Math.max(DENSIDADE_MINIMA, densidade * 0.82);

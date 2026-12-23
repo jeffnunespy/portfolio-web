@@ -58,6 +58,19 @@ Consequência prática: adicionar uma competência ao perfil sem projeto que a c
 Rotas e slugs inexistentes têm páginas de recuperação. Componentes de apresentação em
 `components/layout/` e `components/project/`. Estilos em `app/globals.css` (CSS puro).
 
+**Cena 3D (home).** `components/universo/Catalogo.tsx` é a página completa, no servidor; a cena é um
+acréscimo. `Universo.tsx` cuida do ciclo de vida e importa `cena/motor.ts` (Three.js) sob demanda, só
+na home. Decisões e números em `specs/002-universo-portfolio/plan.md` (D1 a D7). Ao mexer em `cena/`:
+
+- não desenhe nem redimensione a tela enquanto há shaders compilando: consultar a GPU nessa hora
+  trava a página até o fim da fila;
+- toda espera do preparo também observa a saída da página (`recursos.saida`), para devolver a GPU;
+- passes de tela cheia não usam suavização, e o volume das nebulosas só é refeito quando muda;
+- não use `R11F_G11F_B10F` nem teste com sobrecarga artificial na máquina do proprietário: a GPU
+  travou (plano, D7);
+- desempenho se mede com `scripts/medir-cena.mjs` em GPU real; o Playwright troca o rasterizador e
+  descarta os desenhos. Mudança visível exige aprovação do proprietário.
+
 **Testes.** `tests/unit/` (Vitest + Testing Library, jsdom) cobre sobretudo a validação de conteúdo. `tests/e2e/` (Playwright, Chromium) cobre navegação, metadados (`metadata.spec.ts`), responsividade e acessibilidade — os arquivos `*.a11y.spec.ts` usam `@axe-core/playwright` contra WCAG 2.1 A/AA.
 
 ## Processo (spec-kit)

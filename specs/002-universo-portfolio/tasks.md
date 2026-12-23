@@ -43,4 +43,6 @@
 - [ ] T219 Atualizar documentação, contexto e memória (falta a memória: o Segundo Cérebro só existe na
   branch `docs/segundo-cerebro`)
 - [x] T221 Auditoria e otimização de desempenho da cena, com medição antes e depois (D7)
-- [ ] T220 Homologação local com o proprietário
+- [x] T220 Homologação local com o proprietário (2026-12-23, experiência visual e desempenho do commit
+  `abdf423`; a troca posterior do formato do brilho manteve imagem equivalente, ver D7)
+- [ ] T222 Validar a cena em outras GPUs antes de publicar (D7, travamento da GPU)

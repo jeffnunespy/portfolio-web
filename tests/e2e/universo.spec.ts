@@ -146,34 +146,45 @@ test.describe("com a cena 3D", () => {
     await expect(page.locator("canvas")).toHaveCount(1);
   });
 
-  test("FR-210 - sair durante o preparo devolve a GPU sem esperar os shaders", async ({ page }) => {
-    // A compilação nunca termina: só a saída da página pode encerrar o preparo.
-    await page.addInitScript(() => {
-      const prototipo = WebGL2RenderingContext.prototype;
-      const { getExtension, getProgramParameter } = prototipo;
-      const COMPLETION_STATUS_KHR = 0x91b1;
-      Object.assign(window, { compilando: false, devolvida: false });
-      prototipo.getProgramParameter = function (programa: WebGLProgram, nome: number) {
-        if (nome !== COMPLETION_STATUS_KHR) return getProgramParameter.call(this, programa, nome);
-        return Reflect.set(window, "compilando", true) && false;
-      };
-      Reflect.set(prototipo, "getExtension", function (this: WebGL2RenderingContext, nome: string) {
-        const extensao: unknown = getExtension.call(this, nome as "OCULUS_multiview");
-        if (nome === "KHR_parallel_shader_compile") return extensao ?? {};
-        if (nome === "WEBGL_lose_context")
-          return { loseContext: () => Reflect.set(window, "devolvida", true) };
-        return extensao;
-      });
+  // O reflexo da sonda compila primeiro; o primeiro desenho marca o início da etapa seguinte.
+  for (const etapa of ["reflexo", "astros"])
+    test(`FR-210 - sair na compilação (${etapa}) devolve a GPU sem esperar os shaders`, async ({
+      page,
+    }) => {
+      // A compilação da etapa nunca termina: só a saída da página pode encerrar o preparo.
+      await page.addInitScript((alvo) => {
+        const prototipo = WebGL2RenderingContext.prototype;
+        const { getExtension, getProgramParameter } = prototipo;
+        const COMPLETION_STATUS_KHR = 0x91b1;
+        Object.assign(window, { retida: false, devolvida: false });
+        prototipo.getProgramParameter = function (programa: WebGLProgram, nome: number) {
+          if (nome !== COMPLETION_STATUS_KHR) return getProgramParameter.call(this, programa, nome);
+          if (alvo === "astros" && !Reflect.get(window, "__desenhos")) return true;
+          Reflect.set(window, "retida", true);
+          return false;
+        };
+        Reflect.set(
+          prototipo,
+          "getExtension",
+          function (this: WebGL2RenderingContext, nome: string) {
+            const extensao: unknown = getExtension.call(this, nome as "OCULUS_multiview");
+            if (nome === "KHR_parallel_shader_compile") return extensao ?? {};
+            if (nome === "WEBGL_lose_context")
+              return { loseContext: () => Reflect.set(window, "devolvida", true) };
+            return extensao;
+          },
+        );
+      }, etapa);
+      const estado = (nome: string) =>
+        page.evaluate((n) => Reflect.get(window, n) as boolean, nome);
+      await page.goto("/");
+      await expect.poll(() => estado("retida"), { timeout: 30_000 }).toBe(true);
+      await expect(page.locator("canvas")).toHaveCount(1);
+      expect(await estado("devolvida")).toBe(false);
+      await page.getByRole("banner").getByRole("link", { name: "Sobre" }).click();
+      await expect(page.getByRole("heading", { level: 1, name: "Sobre" })).toBeVisible();
+      await expect.poll(() => estado("devolvida")).toBe(true);
     });
-    const estado = (nome: string) => page.evaluate((n) => Reflect.get(window, n) as boolean, nome);
-    await page.goto("/");
-    await expect.poll(() => estado("compilando")).toBe(true);
-    await expect(page.locator("canvas")).toHaveCount(1);
-    expect(await estado("devolvida")).toBe(false);
-    await page.getByRole("banner").getByRole("link", { name: "Sobre" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Sobre" })).toBeVisible();
-    await expect.poll(() => estado("devolvida")).toBe(true);
-  });
 
   test("FR-211 - nenhum quadro é desenhado com o catálogo aberto ou sem mudança", async ({
     page,

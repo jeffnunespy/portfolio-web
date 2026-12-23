@@ -76,18 +76,16 @@ export function criarComposicao(
     samples: amostras,
     resolveDepthBuffer: false,
   });
-  // Sem transparência a guardar, o brilho cabe em metade da memória onde houver suporte.
-  const enxuto = renderer.extensions.has("EXT_color_buffer_float")
-    ? ({ format: THREE.RGBFormat, type: THREE.UnsignedInt101111Type } as const)
-    : ({ type: THREE.HalfFloatType } as const);
-  const criarAlvo = () => new THREE.WebGLRenderTarget(1, 1, { ...enxuto, depthBuffer: false });
+  // `R11F_G11F_B10F` caberia em metade da memória, mas a GPU travou mais com ele (plan.md, D7).
+  const criarAlvo = () =>
+    new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
   const claro = criarAlvo();
   const niveis = NUCLEOS.map(() => [criarAlvo(), criarAlvo()] as const);
 
   const material = (
     fragmentShader: string,
     uniforms: Record<string, THREE.IUniform>,
-    defines?: Record<string, number>,
+    defines: Record<string, number> = {},
   ) =>
     new THREE.ShaderMaterial({
       vertexShader: VS_FORNO,

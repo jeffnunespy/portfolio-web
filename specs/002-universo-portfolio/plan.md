@@ -84,9 +84,9 @@ integrada) apontou quatro gargalos, e cada um recebeu a menor correção que o r
 - **Nebulosas:** o volume era recalculado em cada pixel a cada quadro (cerca de 40 ms em foco). Agora
   vai para uma textura de até 512 px e só é refeito quando a vista muda ou a cada 0,4 s, no máximo uma
   por quadro.
-- **Preparo:** os shaders compilavam um a um, e o laço já desenhava antes da hora. Agora compilam
-  juntos, e nada é desenhado até terminarem.
-- **Laço e resolução:** a abertura desenha metade dos quadros; a resolução, que só caía, também se
+- **Preparo:** os shaders compilavam um a um, e o laço já desenhava antes da hora. Agora, depois do
+  reflexo da sonda, compilam juntos, e nada é desenhado até terminarem.
+- **Laço e resolução:** a abertura desenha até cerca de 30 quadros por segundo; a resolução, que só caía, também se
   recupera; as peças da sonda foram fundidas por material.
 
 | 1920×950, antes → depois | quadros/s  | uso da GPU |
@@ -105,6 +105,28 @@ planetas, estrela e sonda são equivalentes na comparação quadro a quadro. **L
 volta à home o processo gráfico do navegador retém alguns megabytes (cerca de 7 MB, antes 10 MB), mesmo
 com todos os recursos apagados; o heap e o DOM se estabilizam. Rejeitado: manter o contexto vivo fora
 da home (FR-210).
+
+**Travamento da GPU, em aberto (2026-12-23):** sob sobrecarga artificial de CPU na Radeon 610M, o kernel
+registrou leitura de endereço inválido pela GPU e reiniciou o driver; a página caiu para o catálogo.
+
+| Versão                    | Exposição aproximada | Travamentos |
+| ------------------------- | -------------------- | ----------- |
+| Anterior à otimização     | 305 s                | 0           |
+| Otimizada, brilho em R11F | 170 a 200 s          | 4           |
+| Otimizada, sem R11F       | 530 s                | 1           |
+
+- **Do site:** o R11F parece aumentar a frequência e foi retirado. A amostra não distingue a versão sem
+  R11F da anterior: não prova regressão nem a afasta.
+- **Do equipamento:** o Mesa 26.2.5 passou a invalidar os caches de shader no início de cada lote em
+  todas as gerações ("radeonsi: invalidate I$/SMEM$/VMEM$ at IB start on all gfx levels",
+  [notas](https://docs.mesa3d.org/relnotes/26.2.5.html)). A máquina usa o 25.2.8, anterior a ela, e a
+  assinatura (`SQC (data)`, endereço inválido) é compatível. É a causa mais provável, não confirmada aqui.
+- **Uso normal, sem R11F:** nenhum registro de falha no kernel; imagem equivalente à homologada (diferença
+  máxima de 7 em 255), 60 quadros/s nas cenas paradas e memória de 184 para 191 MB.
+
+Testes de sobrecarga nesta máquina foram encerrados por decisão do proprietário. Publicação suspensa até a
+validação em outras GPUs. Reservas, só com nova evidência: não recuperar a resolução depois de reduzi-la
+(a versão anterior nunca recuperava) ou reduzi-la sem recriar as texturas.
 
 ## Project Structure
 

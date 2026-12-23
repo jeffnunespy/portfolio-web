@@ -28,8 +28,14 @@ idêntica, pixel a pixel, à do commit `a255625`.
   Terceira revisão independente sem P0/P1, com P2 e P3 comprovados corrigidos.
   Regressão completa: 177 unitários, 239 funcionais e 37 de acessibilidade no Chromium; Firefox sem
   falhas; no WebKit, só `AUD03-001` e `frame-ancestors`, como na base.
-- **Falta:** homologação do proprietário (T220), T055 (leitor de tela, aparelho físico, zoom real) e
-  o Segundo Cérebro, que só existe na branch `docs/segundo-cerebro` (parte de T219).
+- **Homologação (T220):** o proprietário aprovou em 2026-12-23 a experiência visual e o desempenho do
+  commit `abdf423`. Os commits posteriores mantiveram imagem equivalente.
+- **NO-GO vigente (T222):** a GPU da máquina de referência travou sob sobrecarga artificial. O formato
+  de textura que mais travava foi retirado, e há um defeito provável do driver; falta validar em outras
+  GPUs. Evidências e limites na decisão D7 do plano.
+- **Falta:** T222; T055 (leitor de tela, aparelho físico, zoom real), cujo aceite venceu em 04/12/2026
+  e pela mudança relevante, e exige nova decisão do proprietário; e o Segundo Cérebro, que só existe
+  na branch `docs/segundo-cerebro` (parte de T219).
 
 ## Publicação do aviso de privacidade — 2026-11-24
 

@@ -33,6 +33,7 @@ Aplique todas as regras que casarem. Não rode nada fora delas.
 | `app/layout.tsx`, `app/globals.css` | Todo o E2E (layout e estilos são globais), incluindo `responsive.spec.ts` |
 | `app/not-found.tsx` | `project-not-found.spec.ts` |
 | `components/layout/**` | E2E de todas as rotas + `responsive.spec.ts` |
+| `components/universo/**` | `universo.spec.ts`, `universo.a11y.spec.ts`, `home.spec.ts` e `home.a11y.spec.ts`; em `cena/`, também `node scripts/medir-cena.mjs <origem>` em GPU real |
 | `components/project/**` | `home.spec.ts`, `project-detail.spec.ts` e os `.a11y.spec.ts` correspondentes |
 | `public/images/**` | `project-detail.spec.ts` (verifica renderização de imagem) |
 | Somente `specs/**`, `*.md`, `docs/**` | Nenhuma verificação de código. Reporte isso e pare. |
