@@ -249,6 +249,36 @@ test.describe("com a cena 3D", () => {
     expect(Math.abs(empe.y - 216)).toBeLessThan(70);
   });
 
+  for (const [width, height] of [
+    [683, 325],
+    [844, 390],
+  ])
+    for (const reducedMotion of ["reduce", "no-preference"] as const)
+      test(`FR-208 - fechar o astro na horizontal devolve o foco ao nome em ${width}x${height} (${reducedMotion})`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion });
+        await page.setViewportSize({ width, height });
+        await page.goto("/");
+        await esperarCena(page);
+        await page.getByRole("button", { name: "Ir direto ao mapa" }).click();
+        await rotulo(page, nana.titulo).press("Enter");
+        await expect(
+          painel(page).getByRole("heading", { level: 2, name: nana.titulo }),
+        ).toBeFocused();
+        // A câmera precisa ter chegado: é de perto que o nome fica fora da tela.
+        await page.waitForTimeout(1500);
+        await page.keyboard.press("Escape");
+        await expect(rotulo(page, nana.titulo)).toBeFocused();
+        if (height > 352) return;
+        // Na lista, o último astro fica abaixo da dobra e precisa voltar à vista.
+        await rotulo(page, "Contato").press("Enter");
+        await expect(painel(page).getByRole("heading", { name: "Contato" })).toBeFocused();
+        await page.keyboard.press("Escape");
+        await expect(rotulo(page, "Contato")).toBeFocused();
+        await expect(rotulo(page, "Contato")).toBeInViewport({ ratio: 0.99 });
+      });
+
   test("toque: a abertura rola a página e a ação principal ocupa a coluna em 320px", async ({
     page,
   }) => {
@@ -364,8 +394,17 @@ test("celular: girar o aparelho mantém o astro visível, com a leitura ao lado 
 
 /** Luminosidade média no centro da área livre do cabeçalho e da leitura, onde fica o astro. */
 async function brilhoDoAstro(page: Page) {
-  // Movimento reduzido desenha até quatro quadros e esmaece por 320 ms.
-  await page.waitForTimeout(900);
+  // Movimento reduzido desenha até quatro quadros e esmaece por 320 ms. Em máquina
+  // lenta o quadro novo pode demorar: a medida se repete antes de valer como falha.
+  let brilho = 0;
+  for (let i = 0; i < 6 && brilho <= 70; i++) {
+    await page.waitForTimeout(900);
+    brilho = await medirBrilho(page);
+  }
+  return brilho;
+}
+
+async function medirBrilho(page: Page) {
   const cabecalho = (await page.getByRole("banner").boundingBox())!;
   const leitura = (await painel(page).boundingBox())!;
   const { width, height } = page.viewportSize()!;

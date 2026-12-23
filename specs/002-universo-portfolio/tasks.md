@@ -62,5 +62,6 @@
   - Computador com Windows: pendente.
 - [ ] T223 Leitura ao lado do astro na horizontal (autorizada pelo proprietário em 2026-12-23). A posição
   depende da largura e da altura da cena, em `rem`: a partir de 40rem de largura e até 35rem de altura, o
-  painel fica ao lado; com menos de 17rem de altura, ou sem espaço ao lado nem acima, só a leitura
-  aparece. Retrato e computador não mudam. Falta a homologação no celular
+  painel fica ao lado; até 18rem de altura, ou até 30rem em tela estreita, só a leitura aparece. Em
+  retrato acima de 30rem e em computador acima de 35rem nada muda; em janela larga e baixa, o astro desce
+  meia altura do cabeçalho e, até 22rem, passa a aparecer. Falta a homologação no celular

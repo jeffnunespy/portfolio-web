@@ -299,13 +299,19 @@ export default function Universo({ nome, posicionamento, astros, constelacoes, c
     focoAnterior.current = foco;
     if (foco) return titulo.current?.focus({ preventScroll: true });
     if (!anterior || modo !== "viagem") return;
-    // O rótulo só reaparece no quadro seguinte da cena; até lá não recebe foco.
+    // O rótulo só recebe foco quando aparece: no quadro seguinte ou, em tela baixa, depois
+    // que a câmera se afasta. Nessa espera o foco fica na lista, se ninguém o levar dali.
     let quadros = 0;
     let pedido = requestAnimationFrame(function tentar() {
       const rotulo = rotulos.current.get(anterior);
-      if (rotulo?.style.visibility === "visible") rotulo.focus({ preventScroll: true });
-      else if (++quadros < 20) pedido = requestAnimationFrame(tentar);
-      else listaAstros.current?.focus({ preventScroll: true });
+      const lista = listaAstros.current;
+      if (quadros > 20 && document.activeElement !== lista) return;
+      // O valor calculado inclui a lista de tela pequena, que mostra todos os nomes e rola.
+      const estilo = rotulo && getComputedStyle(rotulo);
+      if (estilo?.visibility === "visible")
+        return rotulo?.focus({ preventScroll: estilo.position === "absolute" });
+      if (++quadros === 20) lista?.focus({ preventScroll: true });
+      if (quadros < 240) pedido = requestAnimationFrame(tentar);
     });
     return () => cancelAnimationFrame(pedido);
   }, [foco, modo]);
