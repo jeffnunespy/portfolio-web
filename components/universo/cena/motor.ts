@@ -104,7 +104,8 @@ interface Lua {
 
 const FOV = 38;
 const TAN = Math.tan(((FOV / 2) * Math.PI) / 180);
-const LARGO = 900;
+/** Abaixo desta altura o cabeçalho ocupa parte sensível da tela e sai da área do astro. */
+const BAIXO = 560;
 const rad = Math.PI / 180;
 const lim = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const rampa = (v: number, a: number, b: number) => {
@@ -371,6 +372,8 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
     let altura = 0;
     let retrato = false;
     let topo = 0;
+    /** Leitura ao lado do astro, e não abaixo dele. Quem decide é a folha de estilos. */
+    let lado = false;
 
     type Eixo = "x" | "y" | "z" | "d" | "a" | "e" | "ox" | "oy";
     const EIXOS: Eixo[] = ["x", "y", "z", "d", "a", "e", "ox", "oy"];
@@ -436,10 +439,11 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
         return;
       }
       const painel = op.painel()?.getBoundingClientRect();
-      const lado = largura >= LARGO;
+      lado = !!painel && painel.left > 0;
       const livreL = painel && lado ? painel.left : largura;
-      const acima = lado ? 0 : topo;
-      const livreA = painel && !lado ? painel.top - acima : altura;
+      const acima = lado && altura > BAIXO ? 0 : topo;
+      // Sem espaço algum acima da leitura, a distância precisa continuar finita.
+      const livreA = Math.max((painel && !lado ? painel.top : altura) - acima, 1);
       const { x, y, z } = foco.pos;
       const raio = foco.raio * escalaDe(foco);
       const desvio =
@@ -463,7 +467,7 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
         a: cam.a + Math.atan2(Math.sin(azimute - cam.a), Math.cos(azimute - cam.a)),
         e: foco.dados.tipo === "planeta" ? 0.2 : 0.26,
         ox: (largura - livreL) / 2,
-        oy: lado ? 0 : (altura - livreA) / 2 - acima,
+        oy: (altura - livreA) / 2 - acima,
       });
       foco.frente = meta.a - 0.3;
     }
@@ -498,12 +502,15 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
       altura = h;
       // Redimensionar limpa a tela: o próximo quadro não pode ser pulado.
       anterior = 0;
+      const arranjo = [retrato, lado];
       retrato = w / h < 0.82;
       aplicarDensidade();
       camera.aspect = w / h;
       for (const c of corpos) posicionar(c, comecou ? 1 : 0);
       enquadrar();
-      if (primeira || !comecou) saltar();
+      // Ao girar o aparelho, a câmera anterior não serve de partida: o astro sairia do quadro.
+      const girou = formado && (arranjo[0] !== retrato || arranjo[1] !== lado);
+      if (primeira || !comecou || girou) saltar();
     }
     function aplicarDensidade() {
       ajustarTela(largura, altura);
@@ -939,10 +946,10 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
               l.malha.scale.x * p.escala +
               5
             ).toFixed(1)}px,0)`;
-            const limite = largura >= LARGO ? largura - cam.ox * 2 : largura;
+            const limite = lado ? largura - cam.ox * 2 : largura;
             if (p.x + w / 2 > limite || p.x - w / 2 < 4) opaco = 0;
             // A lua se apaga ao passar por trás da leitura.
-            if (largura >= LARGO) l.uniforms.vida.value *= 1 - rampa(p.x, limite - 90, limite - 15);
+            if (lado) l.uniforms.vida.value *= 1 - rampa(p.x, limite - 90, limite - 15);
           }
           l.rotulo.style.opacity = opaco.toFixed(2);
         }

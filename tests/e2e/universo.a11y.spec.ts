@@ -14,6 +14,7 @@ test.describe("cena 3D", () => {
 
   for (const [width, height] of [
     [390, 844],
+    [740, 340],
     [1280, 800],
   ]) {
     test(`@a11y SC-209 - abertura, mapa, painéis e catálogo sem violações em ${width}px`, async ({
@@ -49,6 +50,7 @@ test.describe("cena 3D", () => {
 
   for (const [width, height] of [
     [320, 640],
+    [844, 390],
     [1280, 800],
   ]) {
     test(`@a11y FR-212 - viagem com texto a 200% continua legível em ${width}px`, async ({

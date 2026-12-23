@@ -213,6 +213,42 @@ test.describe("com a cena 3D", () => {
     await parado();
   });
 
+  test("girar o celular com movimento leva a câmera direto ao novo enquadramento", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.setViewportSize({ width: 390, height: 700 });
+    await page.goto("/#nana-silva");
+    await esperarCena(page);
+    await expect(painel(page).getByRole("heading", { level: 2, name: nana.titulo })).toBeFocused();
+    // Em média, os nomes das luas ficam em torno do planeta. O intervalo é curto de
+    // propósito: a viagem comum da câmera ainda estaria no começo.
+    const centroDasLuas = (largura: number) =>
+      page.evaluate(
+        async ({ quantas, largura }) => {
+          const quadro = () => new Promise((ok) => requestAnimationFrame(ok));
+          while (document.querySelector("canvas")!.clientWidth !== largura) await quadro();
+          for (let i = 0; i < 3; i++) await quadro();
+          const nomes = [...document.querySelectorAll('[class*="nomesLuas"] > span')];
+          const caixas = nomes.slice(0, quantas).map((el) => el.getBoundingClientRect());
+          const media = (valores: number[]) => valores.reduce((a, b) => a + b, 0) / valores.length;
+          return {
+            x: media(caixas.map((c) => c.x + c.width / 2)),
+            y: media(caixas.map((c) => c.y + c.height / 2)),
+          };
+        },
+        { quantas: nana.tecnologias.length, largura },
+      );
+    await page.setViewportSize({ width: 844, height: 390 });
+    const deitado = await centroDasLuas(844);
+    expect(Math.abs(deitado.x - 220)).toBeLessThan(90);
+    expect(Math.abs(deitado.y - 239)).toBeLessThan(70);
+    await page.setViewportSize({ width: 390, height: 700 });
+    const empe = await centroDasLuas(390);
+    expect(Math.abs(empe.x - 195)).toBeLessThan(90);
+    expect(Math.abs(empe.y - 216)).toBeLessThan(70);
+  });
+
   test("toque: a abertura rola a página e a ação principal ocupa a coluna em 320px", async ({
     page,
   }) => {
@@ -284,7 +320,7 @@ test("celular: todo astro selecionado aparece acima da leitura, mesmo com a pág
   for (const nome of nomes) {
     await rotulo(page, nome).press("Enter");
     await expect(painel(page).getByRole("heading", { level: 2, name: nome })).toBeFocused();
-    const brilho = await brilhoAcimaDaLeitura(page);
+    const brilho = await brilhoDoAstro(page);
     if (brilho < 70) apagados.push(`${nome}: ${brilho.toFixed(0)}`);
     await page.keyboard.press("Escape");
     await expect(rotulo(page, nome)).toBeVisible();
@@ -292,14 +328,51 @@ test("celular: todo astro selecionado aparece acima da leitura, mesmo com a pág
   expect(apagados).toEqual([]);
 });
 
-/** Luminosidade média no centro da faixa entre o cabeçalho e a leitura, onde fica o astro. */
-async function brilhoAcimaDaLeitura(page: Page) {
+test("celular: girar o aparelho mantém o astro visível, com a leitura ao lado na horizontal", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await aceitarRasterizadorDeTeste(page, { desenhar: true });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/#nana-silva");
+  await esperarCena(page);
+  const titulo = (nome: string) => painel(page).getByRole("heading", { level: 2, name: nome });
+  await expect(titulo(nana.titulo)).toBeFocused();
+  expect(await brilhoDoAstro(page)).toBeGreaterThan(70);
+  expect((await painel(page).boundingBox())!.x).toBe(0);
+
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(titulo(nana.titulo)).toBeFocused();
+  expect(await brilhoDoAstro(page)).toBeGreaterThan(70);
+  expect((await painel(page).boundingBox())!.x).toBeGreaterThan(844 * 0.45);
+
+  // Com a barra do navegador, o mapa vira lista; o astro escolhido nela continua em 3D.
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 667, height: 331 });
+  await expect(page.locator("canvas")).toBeHidden();
+  await rotulo(page, plataforma.titulo).press("Enter");
+  await expect(titulo(plataforma.titulo)).toBeFocused();
+  expect(await brilhoDoAstro(page)).toBeGreaterThan(70);
+  expect((await painel(page).boundingBox())!.x).toBeGreaterThan(667 * 0.45);
+
+  await page.setViewportSize({ width: 390, height: 700 });
+  await expect(titulo(plataforma.titulo)).toBeFocused();
+  expect(await brilhoDoAstro(page)).toBeGreaterThan(70);
+  expect((await painel(page).boundingBox())!.x).toBe(0);
+});
+
+/** Luminosidade média no centro da área livre do cabeçalho e da leitura, onde fica o astro. */
+async function brilhoDoAstro(page: Page) {
   // Movimento reduzido desenha até quatro quadros e esmaece por 320 ms.
   await page.waitForTimeout(900);
   const cabecalho = (await page.getByRole("banner").boundingBox())!;
   const leitura = (await painel(page).boundingBox())!;
-  const meio = (cabecalho.y + cabecalho.height + leitura.y) / 2;
-  const clip = { x: leitura.width / 2 - 24, y: meio - 24, width: 48, height: 48 };
+  const { width, height } = page.viewportSize()!;
+  const aoLado = leitura.x > 0;
+  const x = (aoLado ? leitura.x : width) / 2;
+  const y = (cabecalho.y + cabecalho.height + (aoLado ? height : leitura.y)) / 2;
+  const clip = { x: x - 24, y: y - 24, width: 48, height: 48 };
   const imagem = (await page.screenshot({ clip })).toString("base64");
   return page.evaluate(async (dados) => {
     const figura = new Image();

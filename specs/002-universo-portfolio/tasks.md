@@ -60,3 +60,7 @@
     preparo, a câmera enquadrava qualquer astro fora da tela em larguras abaixo de 900px. Corrigido, com
     teste em `universo.spec.ts`. A homologação no celular precisa ser refeita.
   - Computador com Windows: pendente.
+- [ ] T223 Leitura ao lado do astro na horizontal (autorizada pelo proprietário em 2026-12-23). A posição
+  depende da largura e da altura da cena, em `rem`: a partir de 40rem de largura e até 35rem de altura, o
+  painel fica ao lado; com menos de 17rem de altura, ou sem espaço ao lado nem acima, só a leitura
+  aparece. Retrato e computador não mudam. Falta a homologação no celular
