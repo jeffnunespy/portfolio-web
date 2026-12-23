@@ -146,7 +146,7 @@ test.describe("com a cena 3D", () => {
     await expect(page.locator("canvas")).toHaveCount(1);
   });
 
-  // O reflexo da sonda compila primeiro; o primeiro desenho marca o início da etapa seguinte.
+  // O reflexo da sonda compila primeiro; o passe da tela é o último, já com o preparo à espera de todos.
   for (const etapa of ["reflexo", "astros"])
     test(`FR-210 - sair na compilação (${etapa}) devolve a GPU sem esperar os shaders`, async ({
       page,
@@ -159,7 +159,10 @@ test.describe("com a cena 3D", () => {
         Object.assign(window, { retida: false, devolvida: false });
         prototipo.getProgramParameter = function (programa: WebGLProgram, nome: number) {
           if (nome !== COMPLETION_STATUS_KHR) return getProgramParameter.call(this, programa, nome);
-          if (alvo === "astros" && !Reflect.get(window, "__desenhos")) return true;
+          const ultimo = this.getAttachedShaders(programa)?.some((s) =>
+            this.getShaderSource(s)?.includes("uniform sampler2D mapa,brilho"),
+          );
+          if (alvo === "astros" && !ultimo) return true;
           Reflect.set(window, "retida", true);
           return false;
         };

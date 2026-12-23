@@ -5,6 +5,11 @@ Este roteiro operacionaliza T055 e o
 Marcar uma inspeção humana somente depois de executá-la. Testes automatizados e capturas
 do agente são evidências complementares.
 
+> [!WARNING]
+> **NO-GO vigente para `feat/universo-portfolio` (2026-12-23):** publicar só depois da T222 da
+> [spec 002](../specs/002-universo-portfolio/tasks.md) e de nova decisão do proprietário sobre a T055,
+> cujo aceite venceu em 04/12/2026.
+
 ## Versão a validar
 
 Registrar o SHA, o preview e a execução de CI correspondentes ao candidato em validação.

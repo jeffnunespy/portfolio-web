@@ -1,6 +1,8 @@
 // Mede a cena 3D da home na GPU da máquina, em um servidor de produção aberto:
-// tarefas longas na preparação (CPU 4×), fluidez no mapa e recursos após idas e
-// voltas. Uso: node scripts/medir-cena.mjs <origem> [argumentos do Chromium]
+// tarefas longas na preparação, fluidez no mapa e recursos após idas e voltas.
+// Uso: node scripts/medir-cena.mjs <origem> [argumentos do Chromium]
+// CPU=4 simula um processador 4× mais lento, como em SC-206. Não use na máquina do
+// proprietário: a GPU dela travou sob sobrecarga (specs/002, plano, D7).
 import { chromium } from "@playwright/test";
 
 const [origem, ...extras] = process.argv.slice(2);
@@ -11,6 +13,7 @@ if (!origem) {
 const args = extras.length
   ? extras
   : ["--use-angle=gl-egl", "--enable-gpu", "--ignore-gpu-blocklist"];
+const cpu = Number(process.env.CPU) || 1;
 const mediana = (v) => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)];
 
 const navegador = await chromium.launch({ args });
@@ -20,7 +23,7 @@ const esperar = (pagina) =>
     timeout: 60_000,
   });
 
-async function preparar(viewport, cpu) {
+async function preparar(viewport) {
   const pagina = await navegador.newPage({ viewport });
   const cdp = await pagina.context().newCDPSession(pagina);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: cpu });
@@ -62,8 +65,8 @@ for (const [nome, viewport] of [
   ["desktop 1280×800", { width: 1280, height: 800 }],
   ["celular 390×844", { width: 390, height: 844 }],
 ]) {
-  const { pagina, cdp, carga, pronta, longas } = await preparar(viewport, 4);
-  console.log(`\n${nome}: carga ${carga} ms, cena pronta ${pronta} ms (CPU 4×)`);
+  const { pagina, cdp, carga, pronta, longas } = await preparar(viewport);
+  console.log(`\n${nome}: carga ${carga} ms, cena pronta ${pronta} ms (CPU ${cpu}×)`);
   console.log(`  tarefas longas [início, duração]: ${JSON.stringify(longas)}`);
   await pagina.getByRole("button", { name: "Ir direto ao mapa" }).click();
   await pagina.waitForTimeout(3000);

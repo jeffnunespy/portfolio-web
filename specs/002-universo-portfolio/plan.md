@@ -97,7 +97,7 @@ integrada) apontou quatro gargalos, e cada um recebeu a menor correção que o r
 | Planeta                  | 60 → 60    | 84% → 59%  |
 | Nebulosa em foco         | 24,7 → 60  | 93% → 61%  |
 
-O antes já rodava com a resolução reduzida a 0,8 fora da abertura; o depois fica na resolução cheia. A
+Números do commit `abdf423`, com o brilho ainda em R11F. O antes já rodava com a resolução reduzida a 0,8 fora da abertura; o depois fica na resolução cheia. A
 primeira preparação caiu de 6,0 s para 3,2 s e o retorno à home, de cerca de 1,35 s para 1,03 s.
 
 **Compromisso visual:** o gás das nebulosas perde o granulado e fica um pouco mais macio. Abertura,
@@ -107,7 +107,8 @@ com todos os recursos apagados; o heap e o DOM se estabilizam. Rejeitado: manter
 da home (FR-210).
 
 **Travamento da GPU, em aberto (2026-12-23):** sob sobrecarga artificial de CPU na Radeon 610M, o kernel
-registrou leitura de endereço inválido pela GPU e reiniciou o driver; a página caiu para o catálogo.
+registrou leitura de endereço inválido pela GPU e reiniciou o driver; a página caiu para o catálogo. O problema apareceu com e
+sem R11F.
 
 | Versão                    | Exposição aproximada | Travamentos |
 | ------------------------- | -------------------- | ----------- |
@@ -117,15 +118,19 @@ registrou leitura de endereço inválido pela GPU e reiniciou o driver; a págin
 
 - **Do site:** o R11F parece aumentar a frequência e foi retirado. A amostra não distingue a versão sem
   R11F da anterior: não prova regressão nem a afasta.
-- **Do equipamento:** o Mesa 26.2.5 passou a invalidar os caches de shader no início de cada lote em
+- **Do equipamento (hipótese principal, não confirmada aqui):** o Mesa 26.2.5 passou a invalidar os caches de shader no início de cada lote em
   todas as gerações ("radeonsi: invalidate I$/SMEM$/VMEM$ at IB start on all gfx levels",
   [notas](https://docs.mesa3d.org/relnotes/26.2.5.html)). A máquina usa o 25.2.8, anterior a ela, e a
-  assinatura (`SQC (data)`, endereço inválido) é compatível. É a causa mais provável, não confirmada aqui.
-- **Uso normal, sem R11F:** nenhum registro de falha no kernel; imagem equivalente à homologada (diferença
-  máxima de 7 em 255), 60 quadros/s nas cenas paradas e memória de 184 para 191 MB.
+  assinatura (`SQC (data)`, endereço inválido) é compatível.
+- **Uso normal, sem R11F (cerca de 5 min, sem limitar a CPU):** nenhum registro de falha no kernel; imagem
+  equivalente à homologada (diferença máxima de 7 em 255). Em 1920×950: 60 quadros/s nas cenas paradas,
+  58,8 no voo, GPU em 26% na abertura, 71% no mapa, 68% no voo e 69% no planeta, preparo de 3,2 s, volta de
+  0,99 s e 191 MB (antes, 184). A nebulosa ficou em 60 quadros/s e 46%, mas com a resolução em 0,82; o
+  motivo não foi determinado. SC-206 (CPU 4×) não foi repetido.
 
 Testes de sobrecarga nesta máquina foram encerrados por decisão do proprietário. Publicação suspensa até a
-validação em outras GPUs. Reservas, só com nova evidência: não recuperar a resolução depois de reduzi-la
+T222. Ela mede se a cena é estável para outros visitantes; não confirma a causa, o que exigiria esta mesma
+GPU com Mesa 26.2.5 ou posterior. Reservas, só com nova evidência: não recuperar a resolução depois de reduzi-la
 (a versão anterior nunca recuperava) ou reduzi-la sem recriar as texturas.
 
 ## Project Structure

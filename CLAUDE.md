@@ -68,7 +68,7 @@ na home. Decisões e números em `specs/002-universo-portfolio/plan.md` (D1 a D7
 - passes de tela cheia não usam suavização, e o volume das nebulosas só é refeito quando muda;
 - não use `R11F_G11F_B10F` nem teste com sobrecarga artificial na máquina do proprietário: a GPU
   travou (plano, D7);
-- desempenho se mede com `scripts/medir-cena.mjs` em GPU real; o Playwright troca o rasterizador e
+- desempenho se mede com `scripts/medir-cena.mjs` em GPU real, sem `CPU=4` nessa máquina; o Playwright troca o rasterizador e
   descarta os desenhos. Mudança visível exige aprovação do proprietário.
 
 **Testes.** `tests/unit/` (Vitest + Testing Library, jsdom) cobre sobretudo a validação de conteúdo. `tests/e2e/` (Playwright, Chromium) cobre navegação, metadados (`metadata.spec.ts`), responsividade e acessibilidade — os arquivos `*.a11y.spec.ts` usam `@axe-core/playwright` contra WCAG 2.1 A/AA.

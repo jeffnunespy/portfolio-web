@@ -26,13 +26,14 @@ idêntica, pixel a pixel, à do commit `a255625`.
   integrada. Gargalos, números e compromisso visual na decisão D7 do plano. SC-203 a SC-208
   conferidos; SC-208 vale para os recursos da página, com o resíduo do navegador descrito em D7.
   Terceira revisão independente sem P0/P1, com P2 e P3 comprovados corrigidos.
-  Regressão completa: 177 unitários, 239 funcionais e 37 de acessibilidade no Chromium; Firefox sem
+  Regressão completa desse build: 177 unitários, 239 funcionais e 37 de acessibilidade no Chromium; Firefox sem
   falhas; no WebKit, só `AUD03-001` e `frame-ancestors`, como na base.
 - **Homologação (T220):** o proprietário aprovou em 2026-12-23 a experiência visual e o desempenho do
-  commit `abdf423`. Os commits posteriores mantiveram imagem equivalente.
-- **NO-GO vigente (T222):** a GPU da máquina de referência travou sob sobrecarga artificial. O formato
-  de textura que mais travava foi retirado, e há um defeito provável do driver; falta validar em outras
-  GPUs. Evidências e limites na decisão D7 do plano.
+  commit `abdf423`. Os posteriores mantiveram imagem equivalente e usam um pouco mais de GPU; os gates
+  do commit final ficam no PR.
+- **NO-GO vigente (T222):** a GPU da máquina de referência travou sob sobrecarga artificial, com e
+  sem o formato de textura que foi retirado. A hipótese principal é um defeito do driver; falta validar
+  em outras GPUs. Evidências e limites na decisão D7 do plano.
 - **Falta:** T222; T055 (leitor de tela, aparelho físico, zoom real), cujo aceite venceu em 04/12/2026
   e pela mudança relevante, e exige nova decisão do proprietário; e o Segundo Cérebro, que só existe
   na branch `docs/segundo-cerebro` (parte de T219).
@@ -56,8 +57,8 @@ T124 concluída com aceite formal e ressalvas jurídicas registradas.
   com promoção observada nos PRs [#63](https://github.com/jeffnunespy/portfolio-web/pull/63) e [#69](https://github.com/jeffnunespy/portfolio-web/pull/69). A1/O1 permanece em rascunho no [#62](https://github.com/jeffnunespy/portfolio-web/pull/62).
 - A AUD14 foi encerrada técnica e operacionalmente. Production serve o BUILD_ID
   `VRjPxOjJj9-yUMuRK6X-E` após o Deployment Check do merge. [Evidências do PR #71](https://github.com/jeffnunespy/portfolio-web/pull/71#issuecomment-7145829772).
-- T055 segue aberta, sob responsabilidade do proprietário, com revisão até 04/12/2026
-  ou mudança relevante. O [roteiro humano](CHECKLIST_PUBLICACAO.md#inspeção-humana-local--t055)
+- T055 segue aberta, sob responsabilidade do proprietário, com aceite vencido em 04/12/2026
+  e à espera de nova decisão. O [roteiro humano](CHECKLIST_PUBLICACAO.md#inspeção-humana-local--t055)
   inclui `/privacidade`. F5, R05, #49 e a ressalva A1 do #53 seguem em acompanhamento.
 
 ## Reconciliação operacional — 2026-11-06
