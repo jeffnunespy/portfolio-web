@@ -214,7 +214,13 @@ test("navegação, hidratação e recursos legítimos funcionam sob CSP aplicada
       erros.push(mensagem.text());
     }
   });
-  page.on("requestfailed", (r) => falhas.push(r.url()));
+  page.on("requestfailed", (r) => {
+    // Rolar até as imagens antecipa rotas, e sair da página cancela a antecipação em
+    // curso. Só esse cancelamento é esperado: bloqueio por CSP tem outro motivo.
+    const cancelada = /ERR_ABORTED|NS_BINDING_ABORTED|request cancelled/;
+    if (r.headers()["next-router-prefetch"] && cancelada.test(r.failure()?.errorText ?? "")) return;
+    falhas.push(r.url());
+  });
   page.on("response", (r) => {
     if (r.status() >= 400 && !r.request().isNavigationRequest()) falhas.push(r.url());
     if (new URL(r.url()).origin !== new URL(baseURL!).origin) externos.push(r.url());
@@ -232,14 +238,16 @@ test("navegação, hidratação e recursos legítimos funcionam sob CSP aplicada
   ]) {
     await page.goto(rota);
     await page.waitForLoadState("networkidle");
-    expect(
-      await page
-        .locator("img")
-        .evaluateAll((imgs) =>
-          imgs.every((i) => i instanceof HTMLImageElement && i.complete && i.naturalWidth > 0),
-        ),
-      rota,
-    ).toBe(true);
+    // Imagem com carregamento adiado só é pedida perto da janela, e a distância muda
+    // entre navegadores: aproxima cada uma antes de exigir que tenha carregado.
+    for (const imagem of await page.locator("img:visible").all()) {
+      await imagem.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => imagem.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth), {
+          message: rota,
+        })
+        .toBeGreaterThan(0);
+    }
   }
   await page.goto("/");
   await page.locator('.site-header a[href="/curriculo"]').click();

@@ -30,6 +30,17 @@ export async function aceitarRasterizadorDeTeste(page: Page, { desenhar = false 
   }, desenhar);
 }
 
+/**
+ * Navegador sem WebGL. O Chromium de teste já cai nesse caso; Firefox e WebKit
+ * podem alcançar a GPU da máquina ou ocultar o rasterizador, e abririam a cena em
+ * testes que tratam só do documento.
+ */
+export async function negarWebgl(page: Page) {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+}
+
 export const contarDesenhos = (page: Page) =>
   page.evaluate(() => Reflect.get(window, "__desenhos") as number);
 

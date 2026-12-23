@@ -1,5 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { negarWebgl } from "./cena";
+import { medirContraste } from "./contraste";
 import { getProjetosImplementados } from "../../lib/content";
 
 const publicRoutes = [
@@ -18,11 +20,57 @@ for (const route of publicRoutes) {
   test(`@a11y ${route} não possui violações automáticas WCAG 2.2 A/AA`, async ({ page }) => {
     await page.goto(route);
 
-    const results = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"])
-      .analyze();
-    expect(results.violations).toEqual([]);
-    expect(results.incomplete.filter((item) => item.id === "color-contrast")).toEqual([]);
+    const axe = () =>
+      new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"])
+        .analyze();
+    expect((await axe()).violations).toEqual([]);
+
+    // O axe não calcula contraste sobre imagem e devolve "incomplete" para todo texto
+    // diante do céu. Sem a decoração ele precisa concluir tudo; com ela, quem mede é
+    // o teste de pixels abaixo.
+    await page.addStyleTag({ content: ".ceu, .astro { display: none !important }" });
+    const semDecoracao = await axe();
+    expect(semDecoracao.violations).toEqual([]);
+    expect(semDecoracao.incomplete.filter((item) => item.id === "color-contrast")).toEqual([]);
+  });
+}
+
+for (const width of [320, 390, 768, 1280]) {
+  test(`@a11y textos das rotas internas contrastam com o céu e os astros em ${width}px`, async ({
+    page,
+  }) => {
+    test.slow();
+    const height = 900;
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const route of publicRoutes.filter((rota) => rota !== "/")) {
+      await page.goto(route);
+      await page.evaluate(() => document.fonts.ready);
+      const altura = await page.evaluate(() => document.documentElement.scrollHeight);
+      for (let y = 0; y < altura; y += height - 150) {
+        await page.evaluate((topo) => scrollTo(0, topo), y);
+        // Só vale medir com os astros da janela já desenhados.
+        await expect
+          .poll(() =>
+            page.evaluate(() =>
+              Array.from(document.images)
+                .filter((imagem) => {
+                  const caixa = imagem.getBoundingClientRect();
+                  return caixa.height > 0 && caixa.bottom > 0 && caixa.top < innerHeight;
+                })
+                .every((imagem) => imagem.complete && imagem.naturalWidth > 0),
+            ),
+          )
+          .toBe(true);
+        const trechos = await medirContraste(page);
+        expect(trechos.length, `${route} @${y}`).toBeGreaterThan(0);
+        expect(
+          trechos.filter((trecho) => trecho.razao < trecho.minimo),
+          `${route} @${y}`,
+        ).toEqual([]);
+      }
+    }
   });
 }
 
@@ -67,6 +115,8 @@ test("@a11y primeiro Tab alcança o skip link e segue a ordem visual da navegaç
 test("@a11y todas as rotas permitem percorrer os controles por teclado sem armadilha", async ({
   page,
 }) => {
+  // Um Tab e duas leituras por controle, em todas as rotas: no WebKit passa de 20 s sem carga.
+  test.slow();
   const seletorInterativo = [
     "a[href]",
     "summary",
@@ -77,6 +127,7 @@ test("@a11y todas as rotas permitem percorrer os controles por teclado sem armad
     '[tabindex]:not([tabindex="-1"])',
   ].join(", ");
 
+  await negarWebgl(page);
   for (const route of publicRoutes) {
     await page.goto(route);
     // O portal de ferramentas do Next.js é injetado fora da aplicação e entra

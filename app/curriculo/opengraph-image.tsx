@@ -9,6 +9,7 @@ export default function Image() {
   const perfil = getPerfil();
 
   return renderOgImage({
+    astro: "estrela",
     indice: "Registro 003 · Currículo",
     titulo: "Currículo",
     descricao: truncar(perfil.tituloPosicionamento, 160),

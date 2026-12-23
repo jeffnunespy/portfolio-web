@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Astro from "../../components/layout/Astro";
+import { ESTRELA } from "../../lib/astros";
 import { getPerfil } from "../../lib/content";
 
 export function generateMetadata(): Metadata {
@@ -25,14 +27,22 @@ export default function AboutPage() {
 
   return (
     <article className="about-page">
+      <Astro
+        imagem={ESTRELA}
+        className="estrela"
+        sizes="(max-width: 800px) 29rem, 76rem"
+        imediata
+      />
       <header>
         <h1>Sobre</h1>
         <p className="about-page__lead">{perfil.tituloPosicionamento}</p>
       </header>
 
       <section aria-labelledby="about-positioning">
-        <h2 id="about-positioning">Apresentação</h2>
-        <p>{perfil.descricaoPosicionamento}</p>
+        <h2 id="about-positioning" className="visually-hidden">
+          Apresentação
+        </h2>
+        <p className="about-page__statement">{perfil.descricaoPosicionamento}</p>
       </section>
 
       <section aria-labelledby="about-method">

@@ -8,6 +8,7 @@ const atalhosFicha = [
   ["Contexto", "contexto"],
   ["Minha responsabilidade", "minha-responsabilidade"],
   ["Decisões", "decisoes"],
+  ["Entrega", "entrega"],
   ["Limitações", "limitacoes"],
 ] as const;
 
@@ -47,7 +48,7 @@ test.describe("atalhos da ficha sem JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
   for (const projeto of projetosImplementados) {
-    test(`US2 - teclado alcança e ativa os quatro atalhos de ${projeto.slug}`, async ({ page }) => {
+    test(`US2 - teclado alcança e ativa todos os atalhos de ${projeto.slug}`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(`/projetos/${projeto.slug}`);
       const links = page.getByRole("navigation", { name: "Nesta ficha" }).getByRole("link");
@@ -63,6 +64,72 @@ test.describe("atalhos da ficha sem JavaScript", () => {
       }
     });
   }
+});
+
+test("US2 - o índice e a camada do planeta acompanham a leitura da ficha", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await page.goto("/projetos/nana-silva");
+  const atual = page
+    .getByRole("navigation", { name: "Nesta ficha" })
+    .locator('[aria-current="true"]');
+  const camada = page.locator(".project-detail__planeta .astro--aberto img");
+  for (const [rotulo, id, arquivo] of [
+    ["Contexto", "contexto", "nucleo"],
+    ["Decisões", "decisoes", "manto"],
+    ["Entrega", "entrega", "crosta"],
+    ["Contexto", "contexto", "nucleo"],
+  ]) {
+    await page.locator(`h2#${id}`).evaluate((el) => el.scrollIntoView());
+    await expect(atual).toHaveCount(1);
+    await expect(atual).toHaveAccessibleName(rotulo);
+    await expect(camada).toHaveAttribute("src", new RegExp(`nana-silva-${arquivo}\\.webp$`));
+  }
+});
+
+test("US4 - o ponteiro sobre a próxima ficha não leva o planeta para trás do título", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 640, height: 844 });
+  await page.goto("/projetos/nana-silva");
+  const vizinha = page.locator(".project-record-footer__project-link").first();
+  await vizinha.locator("strong").hover();
+  await expect(vizinha.locator(".astro")).toHaveCSS("translate", "none");
+  const titulo = await vizinha.locator("strong").boundingBox();
+  const astro = await vizinha.locator(".astro").boundingBox();
+  expect(astro!.y).toBeGreaterThanOrEqual(titulo!.y + titulo!.height);
+});
+
+test.describe("telefone de tela densa", () => {
+  test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
+
+  test("US4 - a ilustração da primeira tela usa o arquivo menor", async ({ page }) => {
+    for (const rota of ["/projetos", "/projetos/nana-silva", "/roadmap", "/sobre", "/curriculo"]) {
+      await page.goto(rota);
+      await expect
+        .poll(
+          () =>
+            page
+              .locator(".astro img")
+              .first()
+              .evaluate((i: HTMLImageElement) => i.currentSrc),
+          { message: rota },
+        )
+        .toMatch(/-640\.webp$/);
+    }
+  });
+});
+
+test("SC-008 - o catálogo separa e rotula o escopo planejado", async ({ page }) => {
+  await page.goto("/projetos");
+  const formacao = page.getByRole("region", { name: "Ainda em formação" });
+  const itens = formacao.getByRole("listitem");
+  await expect(itens).toHaveCount(projetosPlanejados.length);
+  for (const [indice, projeto] of projetosPlanejados.entries()) {
+    await expect(itens.nth(indice)).toContainText(projeto.titulo);
+    await expect(itens.nth(indice)).toContainText("Projeto futuro");
+  }
+  await expect(formacao.getByTestId("project-card")).toHaveCount(0);
+  await expect(page.getByTestId("project-card")).toHaveCount(projetosImplementados.length);
 });
 
 test("US2 - abre um projeto pela home e exibe todas as seções obrigatórias", async ({ page }) => {

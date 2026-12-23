@@ -18,6 +18,8 @@
   --type-headline: clamp(2rem, 3.8vw, 2.5rem);
   --type-title: clamp(1.5rem, 2.9vw, 2.375rem);
   --type-callout: clamp(2.5rem, 6vw, 4.75rem);
+  --type-route: clamp(2.75rem, 6vw, 5.5rem);
+  --header-height: 5.5rem;
   color-scheme: dark;
 }
 
@@ -598,54 +600,286 @@ details[open] > summary {
   font-size: 0.8125rem;
 }
 
-/* As rotas preservam a mesma medida, leitura e dados da home. */
+/*
+ * Rotas internas: o mesmo universo da home, sem 3D (spec 002, US4). Fora da home,
+ * o fundo é o espaço da cena e cada rota tem um astro como ilustração. Regras que
+ * a home também usa são restritas a `:not(:has([data-universo]))`.
+ */
+@media screen and (forced-colors: none) {
+  :root:not(:has([data-universo])) {
+    --ground: #050706;
+  }
+}
+.ceu {
+  display: none;
+}
+body:not(:has([data-universo])) {
+  position: relative;
+  isolation: isolate;
+}
+body:not(:has([data-universo])) > .ceu {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: block;
+  background: url("/images/universo/ceu.png") 0 0 / 900px;
+  pointer-events: none;
+}
+body:not(:has([data-universo])) > .site-header {
+  position: relative;
+  z-index: 2;
+}
+body:not(:has([data-universo])) > .site-main {
+  overflow-x: clip;
+}
+@supports not selector(:has(*)) {
+  .site-main {
+    overflow-x: clip;
+  }
+}
+.site-main > :not([data-universo]) :is(.button, .text-link, .project-detail__nav a),
+.resume-contact a,
+.project-record-footer__orientation a,
+.privacy-page a,
+body:not(:has([data-universo])) .site-footer a {
+  text-decoration-color: rgb(231 228 218 / 0.45);
+  text-underline-offset: 0.35em;
+}
+.site-main > :not([data-universo]) .button--primary,
+body:not(:has([data-universo])) .site-footer .button--primary {
+  text-decoration-color: currentColor;
+}
+.site-main > :not([data-universo]) .button,
+body:not(:has([data-universo])) .site-footer .button {
+  font-size: 1rem;
+}
+.site-main > :not([data-universo]) .button::after,
+body:not(:has([data-universo])) .site-footer .button::after {
+  display: none;
+}
+.site-main > :not([data-universo]) .button--solid {
+  justify-content: center;
+  padding-inline: 1.75rem;
+  background: var(--accent);
+  color: var(--ground);
+  text-align: center;
+  text-decoration: none;
+}
+
 .page-section,
 .project-detail,
 .about-page,
 .resume-page,
 .privacy-page,
 .message-page {
-  padding-top: 3rem;
+  position: relative;
+  isolation: isolate;
   padding-bottom: 2rem;
 }
+.page-section,
+.about-page,
+.resume-page,
+.privacy-page {
+  padding-top: clamp(3.5rem, 12vh, 7.5rem);
+}
+:is(.page-section, .about-page, .resume-page, .privacy-page, .message-page, .project-detail) h1 {
+  font-size: var(--type-route);
+  font-weight: 200;
+  letter-spacing: -0.03em;
+}
+.astro {
+  display: block;
+  pointer-events: none;
+}
+.astro img {
+  width: 100%;
+  height: auto;
+}
+/* A moldura do quadro não pode aparecer como corte reto na nebulosa. */
+.astro--nebulosa {
+  mask: radial-gradient(closest-side, #000 78%, transparent);
+}
+.page-intro__aside .text-link,
+.resume-timeline .text-link {
+  font-size: inherit;
+}
+.resume-timeline h3:has(.text-link) {
+  margin-bottom: 0;
+  font-size: 1.1875rem;
+}
 .page-intro__meta {
-  margin-top: 1rem;
+  margin-top: 1.25rem;
+  font-size: 0.9375rem;
 }
 .page-intro__lead,
 .project-detail__lead,
-.about-page__lead,
 .privacy-page__lead {
-  max-width: 62ch;
+  max-width: 36em;
   margin-top: 1.25rem;
-  color: var(--muted);
-  font-size: 1.25rem;
-}
-.page-intro > .project-grid,
-.roadmap-list {
-  margin-top: 3rem;
+  color: var(--ink);
+  font-size: 1.1875rem;
+  line-height: 1.55;
 }
 .page-intro__aside {
   max-width: var(--reading-measure);
-  margin-top: 3rem;
   color: var(--muted);
-  font-size: 0.95rem;
 }
+
+.site-main > :not([data-universo]) :is(p, li, dd) {
+  text-wrap: pretty;
+}
+
+/* Projetos: cada planeta divide a tela com o seu texto. */
+.planetas,
+.em-formacao ul,
 .roadmap-list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
   padding: 0;
   list-style: none;
 }
+.planetas {
+  display: grid;
+  gap: 6rem;
+  margin-top: 4rem;
+}
+/* O item vai até a borda da tela para conter o sangramento do astro. */
+.planeta,
+.roadmap-entry {
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+}
+.planeta {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 2rem;
+}
+.planeta > .astro {
+  position: sticky;
+  top: 2rem;
+  width: calc(100% + var(--gutter) + 2rem);
+  margin-left: calc(-1 * var(--gutter));
+}
+.planeta:nth-child(even) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+}
+.planeta:nth-child(even) > .astro {
+  grid-area: 1 / 2;
+  width: calc(100% + var(--gutter));
+  margin-left: 0;
+}
+.planeta:nth-child(even) > .project-card {
+  grid-area: 1 / 1;
+}
+.planeta > .project-card:only-child {
+  grid-column: 1 / -1;
+}
+.planeta .project-card,
+.planeta .project-card__body {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+.planeta .project-card {
+  padding: 0;
+  border: 0;
+}
+.planeta .project-card__story {
+  display: grid;
+  gap: 1.25rem;
+}
+.planeta .project-card h2 {
+  margin: 0;
+  font-size: clamp(2.25rem, 4.2vw, 4rem);
+  font-weight: 200;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+.planeta .project-mark {
+  display: none;
+}
+.planeta .project-card__meta,
+.project-detail .project-card__meta {
+  gap: 0.25rem 1.5rem;
+  color: var(--ink);
+  font-size: 0.9375rem;
+}
+.planeta .project-card__summary {
+  max-width: 32em;
+  color: var(--ink);
+  font-size: 1.1875rem;
+  line-height: 1.55;
+}
+.planeta .project-card__problem {
+  margin: 0;
+  font-size: 1rem;
+}
+.planeta .chip-list,
+.project-detail .chip-list {
+  gap: 0.35rem 1.5rem;
+  font-size: 1rem;
+}
+.planeta .project-card__evidence,
+.planeta .project-card__actions > :not(.button) {
+  font-size: 0.9375rem;
+}
+.planeta .project-card__evidence {
+  margin-top: 1.5rem;
+}
+.planeta .project-image,
+.project-detail .project-image {
+  max-width: 26rem;
+}
+.em-formacao {
+  display: grid;
+  gap: 1rem;
+  padding-top: 8rem;
+}
+.em-formacao ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 2rem;
+  margin-top: 1rem;
+}
+.em-formacao li p {
+  margin-top: 0.75rem;
+}
+.em-formacao .muted-label {
+  display: block;
+}
+
+/* Roadmap: nebulosas, matéria que ainda não virou planeta. */
+.roadmap-list {
+  display: grid;
+  gap: 2rem;
+}
 .roadmap-entry {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 2rem var(--column-gap);
+}
+.roadmap-entry > .astro {
+  grid-area: 1 / 2;
+  margin-right: calc(-0.6 * var(--gutter));
+}
+.roadmap-entry:nth-child(even) {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+.roadmap-entry:nth-child(even) > .astro {
+  grid-area: 1 / 1;
+  margin-inline: calc(-0.6 * var(--gutter)) 0;
+}
+.roadmap-entry__texto {
+  display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-  padding-block: 2.75rem;
-  border-top: 1px solid var(--line);
+  gap: 1.1rem;
+}
+.roadmap-entry > .roadmap-entry__texto:only-child {
+  grid-column: 1 / -1;
 }
 .roadmap-entry h2 {
-  font-size: var(--type-title);
-  font-weight: 300;
+  font-size: clamp(2rem, 3.8vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
 }
 .roadmap-entry__index {
   display: flex;
@@ -658,71 +892,143 @@ details[open] > summary {
   max-width: var(--reading-measure);
   color: var(--muted);
 }
+.roadmap-entry__problem {
+  color: var(--ink);
+  font-size: 1.1875rem;
+  line-height: 1.55;
+}
+.roadmap-entry__problem strong {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 300;
+}
 .roadmap-stack {
   margin-top: 0.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--line);
 }
 .roadmap-stack h3 {
-  font-size: 0.875rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.0625rem;
   font-weight: 400;
   letter-spacing: normal;
-  margin-bottom: 1rem;
 }
 .roadmap-stack__groups {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: 1.5rem 3rem;
+  gap: 1rem;
 }
 .roadmap-stack__group dt {
-  margin-bottom: 0.5rem;
+  color: var(--muted);
   font-size: 0.875rem;
 }
 .roadmap-stack__group ul {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  padding: 0;
-  list-style: none;
-  color: var(--muted);
-  font-size: 0.95rem;
-}
-.project-detail__hero .project-card__meta {
-  margin-top: 1.5rem;
-}
-.project-detail__nav {
-  margin-top: 1.5rem;
-}
-.project-detail__nav ul {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.5rem;
   padding: 0;
   list-style: none;
 }
+.roadmap-list + .page-intro__aside {
+  margin-top: 5rem;
+}
+
+/* Ficha: o planeta acompanha a leitura e se fecha camada a camada. */
+.project-detail__palco {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  margin-top: calc(-1 * var(--header-height));
+}
+.project-detail__planeta {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+}
+.project-detail__planeta .astro {
+  position: absolute;
+  top: 50%;
+  right: max(-4vw, -2.5rem);
+  width: min(62vw, 58rem, 118vh);
+  opacity: 0;
+  translate: 0 -50%;
+  scale: 0.97;
+  transition:
+    opacity 900ms cubic-bezier(0.16, 1, 0.3, 1),
+    scale 1400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* O anel sai do quadro à esquerda: esmaece em vez de terminar em corte reto. */
+.project-detail__planeta .astro,
+.message-page .astro {
+  mask: linear-gradient(to right, transparent, #000 7%);
+}
+.project-detail__planeta .astro--aberto {
+  opacity: 1;
+  scale: 1;
+}
+/* Projeto sem ilustração: a leitura ocupa a largura. */
+.project-detail__palco:not(:has(.project-detail__planeta)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.project-detail__leitura {
+  grid-column: -2;
+  position: relative;
+  min-width: 0;
+  padding-left: 2rem;
+}
+.project-detail__hero {
+  display: grid;
+  align-content: center;
+  min-height: min(100svh, 52rem);
+  padding-top: var(--header-height);
+}
+.project-detail h1 {
+  font-size: clamp(2.75rem, 4.6vw, 4.5rem);
+}
+.project-detail__hero .project-card__meta {
+  margin-top: 0.75rem;
+}
+.project-detail__nav {
+  margin-top: 1.75rem;
+}
+.project-detail__nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.85rem;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+.project-detail__nav li {
+  display: grid;
+  margin-bottom: -1px;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid transparent;
+}
 .project-detail__nav a {
-  display: inline-flex;
-  align-items: center;
+  display: flex;
+  align-items: end;
   min-width: 44px;
   min-height: 44px;
-  color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.4;
+  text-decoration: none;
 }
-.project-detail__nav a:hover {
-  color: var(--accent);
+.project-detail__nav small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 300;
+}
+.project-detail__nav li:has([aria-current]) {
+  border-color: var(--accent);
 }
 .project-detail__visual-index {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: 1.5rem var(--column-gap);
-  padding-block: 3rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  padding-bottom: 2rem;
 }
 .project-detail__visual-index h2 {
-  grid-column: 1 / -1;
   font-size: 1.5rem;
-  font-weight: 300;
-}
-.project-detail__visual-index--textual {
-  grid-template-columns: minmax(0, 1fr);
 }
 .project-detail__visual-index-sources {
   min-width: 0;
@@ -731,28 +1037,31 @@ details[open] > summary {
   display: flex;
   flex-wrap: wrap;
   align-items: start;
-  gap: 1rem 2rem;
-  margin-top: 0.5rem;
+  gap: 0.5rem 2rem;
 }
 .private-code-note {
-  max-width: 62ch;
+  max-width: var(--reading-measure);
   color: var(--muted);
-  font-size: 0.95rem;
 }
 .project-detail__content {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--column-gap);
+  grid-template-columns: minmax(0, 1fr);
 }
 .project-detail__content > section {
   min-width: 0;
-  padding-block: 2rem;
-  border-top: 1px solid var(--line);
+  padding-top: 5.5rem;
+}
+.project-detail__content > .project-detail__sub {
+  padding-top: 2.5rem;
 }
 .project-detail__content h2 {
-  font-size: 1.5rem;
-  font-weight: 300;
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
+}
+.project-detail__content > .project-detail__sub h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.1875rem;
+  font-weight: 400;
+  letter-spacing: normal;
 }
 .project-detail__content p,
 .project-detail__content ul {
@@ -762,56 +1071,44 @@ details[open] > summary {
 .project-detail__content ul:not(.chip-list) {
   max-width: var(--reading-measure);
 }
-.project-detail__content p + p {
-  margin-top: 1rem;
-}
-.project-detail__content strong {
+.project-detail__content .chip-list,
+.project-detail__content .project-detail__problem {
   color: var(--ink);
 }
+.project-detail__content .project-detail__problem {
+  margin-bottom: 1.25rem;
+  font-size: 1.3125rem;
+  line-height: 1.5;
+}
+.project-detail__problem strong {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 300;
+}
 .project-detail__content ul:not(.chip-list),
-.resume-skills ul,
-.privacy-rights {
+.resume-skills ul {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.5rem;
+  gap: 0.9rem;
   padding: 0;
   list-style: none;
 }
-.project-detail__content ul:not(.chip-list) li,
-.resume-skills li,
-.privacy-rights li {
-  padding-left: 1rem;
-  border-left: 1px solid var(--line);
-  min-width: 0;
-}
-.project-detail__wide,
-.project-detail__content > section:last-child {
-  grid-column: 1 / -1;
-}
 .decision-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: 1.5rem 3rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.25rem;
 }
 .decision-card h3 {
-  font-size: 1.0625rem;
+  margin-bottom: 0.4rem;
+  font-size: 1.1875rem;
   font-weight: 400;
+  line-height: 1.4;
   letter-spacing: normal;
-  margin-bottom: 0.75rem;
 }
-.decision-card h3::before {
-  content: "";
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  margin-right: 0.6rem;
-  background: var(--accent);
-  vertical-align: middle;
-}
+
 .project-record-footer {
-  margin-top: 3rem;
-  border-top: 1px solid var(--line);
+  margin-top: 6rem;
 }
 .project-record-footer__orientation {
   display: flex;
@@ -819,12 +1116,10 @@ details[open] > summary {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 2rem;
-  min-height: 3.25rem;
-  font-size: 0.875rem;
 }
 .project-record-footer__position {
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
 }
 .project-record-footer__orientation a,
 .resume-contact a {
@@ -832,29 +1127,35 @@ details[open] > summary {
   align-items: center;
   min-height: 44px;
 }
-.project-record-footer__navigation {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid var(--line);
-}
 .project-record-footer__project-link {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.35rem;
-  padding-block: 1.5rem;
+  align-content: center;
+  gap: 0.5rem;
+  min-height: 34rem;
+  margin-right: calc(-1 * var(--gutter));
+  padding: 3rem var(--gutter) 3rem 0;
+  outline-offset: -4px;
   text-decoration: none;
 }
 .project-record-footer__project-link span {
-  font-size: 0.8125rem;
   color: var(--muted);
 }
 .project-record-footer__project-link strong {
-  text-decoration: underline;
+  max-width: min(12em, 50%);
+  font-size: clamp(2rem, 5vw, 4.25rem);
+  font-weight: 200;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
 }
-.project-record-footer__project-link--next {
-  grid-column: 2;
-  padding-left: 1.5rem;
-  text-align: right;
+.project-record-footer__project-link .astro {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: 0;
+  width: min(50vw, 44rem);
+  translate: 0 -50%;
+  transition: translate 900ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .project-record-footer__resume {
   display: flex;
@@ -862,49 +1163,50 @@ details[open] > summary {
   align-items: center;
   justify-content: space-between;
   gap: 1rem 3rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--line);
 }
 .project-record-footer__resume h2 {
-  font-size: 1.5rem;
-  font-weight: 300;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
 }
 .project-record-footer__resume p {
-  max-width: 55ch;
+  max-width: 36em;
   color: var(--muted);
-  font-size: 0.95rem;
 }
-.message-page__layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 3rem;
-}
-.message-page__body,
+
+/* Recuperação: a sonda sozinha, fora do mapa. */
 .message-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 3rem;
+  min-height: calc(100svh - var(--header-height));
+}
+.sonda {
+  margin-left: calc(-1 * var(--gutter));
+  rotate: -14deg;
+}
+.message-page__layout,
+.message-page__body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
 }
+.message-page__layout {
+  gap: 2.5rem;
+}
 .message-page p:not([class]),
 .message-page [role="alert"] {
-  max-width: 62ch;
-  color: var(--muted);
+  max-width: 36em;
+  font-size: 1.1875rem;
+  line-height: 1.55;
+}
+.message-page .page-intro__meta {
+  margin-top: 0;
 }
 .message-page__record {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
-  font-size: 0.875rem;
-}
-.message-page__record > div {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.25rem 1rem;
+  gap: 0.75rem 2.5rem;
+  font-size: 0.9375rem;
 }
 .message-page__record dt {
   color: var(--muted);
@@ -915,37 +1217,127 @@ details[open] > summary {
   flex-wrap: wrap;
   gap: 0.5rem 2rem;
 }
-.about-page,
-.resume-page,
-.privacy-page {
+
+/* Sobre, currículo e privacidade: leitura longa, à luz da estrela. */
+.estrela {
+  position: absolute;
+  z-index: -1;
+  mask: radial-gradient(closest-side, #000 42%, transparent 88%);
+}
+.about-page .estrela {
+  top: -17.5rem;
+  right: calc(-45rem + var(--gutter) / 2 - 50vw + 50%);
+  width: 76rem;
+}
+.resume-page .estrela {
+  top: -12rem;
+  right: calc(-24rem + var(--gutter) / 2 - 50vw + 50%);
+  width: 42rem;
+}
+/* A caixa de 1px cortaria o próprio texto; aqui só o recorte o esconde. */
+.about-page h2.visually-hidden {
+  width: auto;
+  height: auto;
+  font-size: 1rem;
+}
+.about-page__lead,
+.resume-page__role {
+  margin-top: 1.25rem;
+}
+.about-page {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--section-space);
+  gap: 4.5rem;
 }
-.about-page > section,
-.resume-page > section,
-.privacy-page > section {
+.about-page > section {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-  align-items: start;
-  gap: 1.25rem 3rem;
-  border-top: 1px solid var(--line);
-  padding-top: 1.5rem;
+  gap: 1.25rem;
 }
-.about-page > section > h2,
-.resume-page > section > h2,
-.privacy-page > section > h2 {
-  font-size: 1.5rem;
-  font-weight: 300;
+.about-page__statement {
+  max-width: 21em;
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-weight: 200;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
 }
-.about-page > section > p,
-.resume-page > section > p,
+.about-page > header + section {
+  margin-top: -1.75rem;
+}
+.about-page > section > p:not([class]),
+.resume-page > section > p:not([class]),
 .resume-timeline p:not([class]) {
   max-width: var(--reading-measure);
   color: var(--muted);
 }
-/* Aviso de privacidade: mesma grade de Sobre e currículo, com a coluna de
-   leitura limitada à medida do sistema e destaques em marfim. */
+.resume-page > section,
+.privacy-page > section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 1.25rem 3rem;
+  padding-top: 6.5rem;
+}
+.resume-page > section > h2,
+.privacy-page > section > h2 {
+  font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+}
+.resume-page > section > h2 {
+  grid-row: span 3;
+}
+.resume-page__header .button,
+.resume-page__header .availability-note {
+  margin-top: 1.75rem;
+}
+.resume-page__statement {
+  max-width: 34em;
+  font-size: 1.3125rem;
+  line-height: 1.5;
+}
+.resume-timeline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  padding: 0;
+  list-style: none;
+}
+.resume-timeline li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem 2rem;
+}
+.resume-timeline li:has(> .resume-timeline__period) {
+  grid-template-columns: 12.5rem minmax(0, 1fr);
+}
+.resume-timeline h3,
+.resume-skills h3 {
+  margin-bottom: 0.4rem;
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.7;
+  letter-spacing: normal;
+}
+.resume-skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 2.5rem 2rem;
+  min-width: 0;
+}
+.resume-skills > div {
+  min-width: 0;
+}
+.resume-skills ul {
+  gap: 0;
+}
+.resume-skills li {
+  color: var(--muted);
+}
+.resume-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
+  padding: 0;
+  list-style: none;
+}
 .privacy-page__body {
   display: grid;
   gap: 1rem;
@@ -953,8 +1345,15 @@ details[open] > summary {
   min-width: 0;
   color: var(--muted);
 }
-.privacy-page__body code {
+.privacy-page__body code,
+.privacy-page__body a {
   color: var(--ink);
+}
+.privacy-rights {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
 }
 .privacy-providers {
   display: grid;
@@ -964,72 +1363,6 @@ details[open] > summary {
   margin-bottom: 0.25rem;
   color: var(--ink);
   font-weight: 400;
-}
-.resume-page__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem 3rem;
-}
-.resume-page__header > div {
-  min-width: 0;
-}
-.resume-page__role {
-  margin-top: 1rem;
-  color: var(--muted);
-  font-size: 1.25rem;
-}
-.resume-page > section > h2 {
-  grid-row: span 3;
-}
-.resume-timeline {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
-  list-style: none;
-  padding: 0;
-}
-.resume-timeline li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.5rem;
-}
-.resume-timeline__period {
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-.resume-timeline h3 {
-  font-size: 1.0625rem;
-  font-weight: 400;
-  letter-spacing: normal;
-  margin-bottom: 0.5rem;
-}
-.resume-skills {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  gap: 1.5rem 2.5rem;
-  min-width: 0;
-}
-.resume-skills > div {
-  min-width: 0;
-}
-.resume-skills h3 {
-  font-size: 0.95rem;
-  font-weight: 400;
-  letter-spacing: normal;
-  margin-bottom: 0.5rem;
-}
-.resume-skills li {
-  color: var(--muted);
-}
-.resume-contact {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
-  list-style: none;
-  padding: 0;
-  font-size: 0.95rem;
 }
 
 .site-footer {
@@ -1073,6 +1406,23 @@ details[open] > summary {
 .site-footer__inner > p {
   grid-column: 1 / -1;
   font-size: 0.8125rem;
+}
+body:not(:has([data-universo])) .site-footer {
+  border: 0;
+}
+body:not(:has([data-universo])) .site-footer__inner {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+body:not(:has([data-universo])) .footer-contact h2 {
+  color: var(--ink);
+}
+body:not(:has([data-universo])) .footer-contact p {
+  max-width: 36em;
+  font-size: 1rem;
+}
+body:not(:has([data-universo])) .footer-nav {
+  margin-top: 2.5rem;
 }
 
 @media (max-width: 1050px) {
@@ -1129,17 +1479,8 @@ details[open] > summary {
   .project-card,
   .project-card--textual .project-card__body,
   .detail-content,
-  .project-detail__visual-index,
-  .project-detail__content,
-  .message-page__layout,
-  .about-page > section,
-  .resume-page > section,
-  .privacy-page > section,
   .site-footer__inner {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .resume-page > section > h2 {
-    grid-row: auto;
   }
   .project-card__actions,
   .message-page__actions,
@@ -1153,22 +1494,137 @@ details[open] > summary {
     width: 100%;
     justify-content: space-between;
   }
-  .project-detail__wide,
-  .project-detail__content > section:last-child {
-    grid-column: auto;
+}
+@media (max-width: 800px) {
+  .planetas {
+    gap: 4rem;
+    margin-top: 1rem;
   }
-  .project-record-footer__navigation {
+  .planeta,
+  .planeta:nth-child(even),
+  .roadmap-entry,
+  .roadmap-entry:nth-child(even) {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
   }
-  .project-record-footer__project-link--next {
+  .planeta > .astro,
+  .planeta:nth-child(even) > .astro {
+    position: static;
+    grid-area: auto;
+    width: calc(100% + 2 * var(--gutter));
+    margin-inline: calc(-1 * var(--gutter));
+  }
+  .planeta:nth-child(even) > .project-card,
+  .roadmap-entry > .astro,
+  .roadmap-entry:nth-child(even) > .astro {
+    grid-area: auto;
+    margin-inline: 0;
+  }
+  .em-formacao {
+    padding-top: 5rem;
+  }
+  .em-formacao ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .roadmap-list {
+    gap: 4rem;
+  }
+  .project-detail__palco {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 0;
+  }
+  .project-detail__planeta {
+    position: relative;
+    height: 14rem;
+    margin-top: -1.5rem;
+    overflow: clip;
+    overflow-clip-margin: 0;
+    margin-inline: calc(-1 * var(--gutter));
+    mask: linear-gradient(#000 80%, transparent);
+  }
+  .project-detail__planeta .astro {
+    top: 0;
+    right: auto;
+    /* A matriz termina na borda esquerda: ela encosta na página, nunca no meio. */
+    left: min(50%, 12.4rem);
+    width: 24rem;
+    opacity: 1;
+    translate: -52% 0;
+    scale: 1;
+  }
+  .project-detail__planeta .astro:not(:first-child) {
+    display: none;
+  }
+  /* Com as legendas em duas linhas, o índice ainda cabe na primeira tela do celular. */
+  .project-detail__nav li {
+    padding-bottom: 0.25rem;
+  }
+  .project-detail__leitura {
     grid-column: auto;
     padding-left: 0;
-    text-align: left;
-    border-top: 1px solid var(--line);
   }
-  .project-record-footer__resume .button {
-    width: 100%;
-    justify-content: space-between;
+  .project-detail__hero {
+    min-height: 0;
+    padding-block: 0.5rem 3rem;
+  }
+  .project-detail__content > section {
+    padding-top: 3.5rem;
+  }
+  .project-detail__content > .project-detail__sub {
+    padding-top: 2rem;
+  }
+  .project-record-footer {
+    margin-top: 4rem;
+  }
+  .project-record-footer__project-link {
+    min-height: 0;
+    padding-block: 2rem;
+  }
+  .project-record-footer__project-link strong {
+    max-width: none;
+  }
+  /* Abaixo do texto: em tela estreita o planeta ficaria atrás do título. */
+  .project-record-footer__project-link .astro {
+    position: static;
+    justify-self: end;
+    width: 88%;
+    margin-right: calc(-1 * var(--gutter));
+    translate: none;
+  }
+  .message-page {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 0;
+  }
+  .about-page,
+  .resume-page {
+    padding-top: 9rem;
+  }
+  .about-page .estrela {
+    /* A coroa fica abaixo da navegação, para o contraste de "Currículo". */
+    top: -7rem;
+    right: -17.75rem;
+    width: 29rem;
+  }
+  .resume-page .estrela {
+    top: -6.25rem;
+    right: -13.5rem;
+    width: 22rem;
+  }
+  .about-page {
+    gap: 3.5rem;
+  }
+  .resume-page > section,
+  .privacy-page > section,
+  .resume-timeline li:has(> .resume-timeline__period) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .resume-page > section,
+  .privacy-page > section {
+    padding-top: 4rem;
+  }
+  .resume-page > section > h2 {
+    grid-row: auto;
   }
 }
 @media (max-width: 360px) {
@@ -1185,9 +1641,28 @@ details[open] > summary {
   .skip-link:hover {
     color: var(--ground);
   }
+  .site-main > :not([data-universo]) .button--solid:hover {
+    background: var(--ink);
+    color: var(--ground);
+  }
+}
+/* Em tela estreita o planeta fica sob o título: deslocado, passaria por trás dele. */
+@media (hover: hover) and (min-width: 801px) and (prefers-reduced-motion: no-preference) {
+  .project-record-footer__project-link:hover .astro {
+    translate: -2.5vw -50%;
+  }
+}
+@media (max-width: 360px) {
+  .project-detail__planeta {
+    height: 12.5rem;
+  }
+  .about-page .estrela {
+    right: -21.5rem;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  a {
+  a,
+  .site-main > :not([data-universo]) .astro {
     transition: none;
   }
 }
@@ -1221,9 +1696,50 @@ details[open] > summary {
     background: currentColor;
     forced-color-adjust: none;
   }
-  .project-mark,
-  .decision-card h3::before {
+  .project-mark {
     background: CanvasText;
+  }
+  .site-main > :not([data-universo]) .button--solid {
+    background: ButtonFace;
+    color: ButtonText;
+  }
+  /* Sem o espaço e as nebulosas, o filete volta a separar as entradas. */
+  .astro,
+  body:not(:has([data-universo])) > .ceu {
+    display: none;
+  }
+  .roadmap-entry {
+    padding-block: 2rem;
+    border-top: 1px solid CanvasText;
+  }
+  .roadmap-entry,
+  .planeta,
+  .message-page {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .project-detail__planeta {
+    display: none;
+  }
+  .project-detail__palco {
+    display: block;
+    margin-top: 0;
+  }
+  .project-detail__leitura {
+    padding-left: 0;
+  }
+  .project-detail__hero,
+  .project-record-footer__project-link {
+    min-height: 0;
+  }
+  .project-detail__nav li {
+    border-color: Canvas;
+  }
+  .project-detail__nav li:has([aria-current]) {
+    border-color: Highlight;
+  }
+  .roadmap-entry > *,
+  .planeta > * {
+    grid-area: auto !important;
   }
   .site-nav a[aria-current="page"] {
     text-decoration: underline;
@@ -1266,6 +1782,9 @@ details[open] > summary {
     color-scheme: light;
   }
   .skip-link,
+  body:not(:has([data-universo])) > .ceu,
+  .astro,
+  .project-detail__planeta,
   .site-header,
   .site-footer,
   .resume-page__header .button {
@@ -1278,8 +1797,31 @@ details[open] > summary {
     width: 100%;
     padding-top: 0;
   }
+  .project-detail__palco,
+  .roadmap-entry.roadmap-entry,
+  .planeta.planeta {
+    display: block;
+    margin: 0;
+  }
+  .roadmap-entry,
+  .planeta {
+    padding: 1.5rem 0;
+  }
+  .project-detail__hero {
+    min-height: 0;
+    padding: 0;
+  }
+  .project-record-footer__project-link {
+    min-height: 0;
+  }
   .resume-page > section,
   .project-detail__content > section {
     break-inside: avoid;
+  }
+}
+/* Fora das cores forçadas, a classificação das rotas internas é só texto. */
+@media (forced-colors: none) {
+  .site-main > :not([data-universo]) .project-status-badge::before {
+    display: none;
   }
 }

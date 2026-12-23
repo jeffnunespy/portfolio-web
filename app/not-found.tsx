@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import Astro from "../components/layout/Astro";
+import { SONDA } from "../lib/astros";
 import { getProjetosImplementados, getRoadmap } from "../lib/content";
 
 export const metadata: Metadata = {
@@ -14,17 +16,20 @@ export default function NotFound() {
 
   return (
     <section className="message-page message-page--not-found" data-generic-not-found>
+      <Astro imagem={SONDA} className="sonda" sizes="(max-width: 800px) 90vw, 50vw" imediata />
       <div className="message-page__layout">
         <div className="message-page__body">
           <h1>Página não encontrada</h1>
           <p className="page-intro__meta">HTTP 404 · Registro inexistente</p>
           <p>A página que você procura não existe ou foi removida.</p>
-          <Link className="button button--primary" href="/">
-            Voltar para a página inicial
-          </Link>
-          <Link className="button button--secondary" href="/projetos">
-            Ver todos os projetos
-          </Link>
+          <div className="message-page__actions">
+            <Link className="button button--primary button--solid" href="/">
+              Voltar para a página inicial
+            </Link>
+            <Link className="button button--secondary" href="/projetos">
+              Ver todos os projetos
+            </Link>
+          </div>
         </div>
         <dl className="message-page__record">
           <div>

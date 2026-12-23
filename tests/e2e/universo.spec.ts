@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { getPerfil, getProjetosImplementados, getRoadmap } from "../../lib/content";
-import { aceitarRasterizadorDeTeste, contarDesenhos, esperarCena } from "./cena";
+import { aceitarRasterizadorDeTeste, contarDesenhos, esperarCena, negarWebgl } from "./cena";
 
 const perfil = getPerfil();
 const planejado = getRoadmap()[0];
@@ -222,12 +222,8 @@ for (const width of [390, 1280])
     page,
     browserName,
   }) => {
-    // O Chromium de teste cai no rasterizador de CPU, que o site recusa. Os outros
-    // navegadores podem alcançar a GPU da máquina: neles o WebGL é negado aqui.
-    if (browserName !== "chromium")
-      await page.addInitScript(() => {
-        HTMLCanvasElement.prototype.getContext = () => null;
-      });
+    // No Chromium vale a recusa real do rasterizador de CPU.
+    if (browserName !== "chromium") await negarWebgl(page);
     await page.setViewportSize({ width, height: 844 });
     const scripts: string[] = [];
     page.on("request", (r) => r.resourceType() === "script" && scripts.push(r.url()));

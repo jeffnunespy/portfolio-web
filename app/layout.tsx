@@ -64,6 +64,8 @@ export default function RootLayout({
           linkLinkedin={perfil.linkLinkedin}
           contatoEmail={perfil.contato.valor}
         />
+        {/* Céu das rotas internas; na home, a própria cena o desenha. */}
+        <div className="ceu" aria-hidden="true" />
         <FragmentHistory />
       </body>
     </html>

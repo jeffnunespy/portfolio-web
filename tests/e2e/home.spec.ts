@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { negarWebgl } from "./cena";
 import { getPerfil, getProjetosImplementados } from "../../lib/content";
 
 const perfil = getPerfil();
@@ -199,8 +200,9 @@ for (const width of [390, 1280]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 844 });
+    await negarWebgl(page);
     await page.goto("/");
-    // Sem cena no navegador de teste: as ações do 3D saem antes de contar os Tabs.
+    // Sem cena, as ações do 3D saem antes de contar os Tabs.
     await expect(page.locator('[data-cena="indisponivel"]')).toBeVisible();
     await page.getByRole("link", { name: "Ler em texto" }).focus();
     await page.keyboard.press("Enter");
