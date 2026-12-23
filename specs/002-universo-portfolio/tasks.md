@@ -44,7 +44,7 @@
   branch `docs/segundo-cerebro`)
 - [x] T221 Auditoria e otimização de desempenho da cena, com medição antes e depois (D7)
 - [x] T220 Homologação local com o proprietário (2026-12-23, experiência visual e desempenho do commit
-  `abdf423`; a troca posterior do formato do brilho manteve imagem equivalente e usa um
+  `873e8b6`; a troca posterior do formato do brilho manteve imagem equivalente e usa um
   pouco mais de GPU, ver D7; esse desempenho ainda não foi homologado)
 - [ ] T222 Validar a cena em outras GPUs antes de publicar (D7). Responsável: proprietário. Aceite: uso
   normal por 10 minutos em um celular físico e em um computador com GPU Intel, NVIDIA ou AMD no Windows,

@@ -97,7 +97,7 @@ integrada) apontou quatro gargalos, e cada um recebeu a menor correção que o r
 | Planeta                  | 60 → 60    | 84% → 59%  |
 | Nebulosa em foco         | 24,7 → 60  | 93% → 61%  |
 
-Números do commit `abdf423`, com o brilho ainda em R11F. O antes já rodava com a resolução reduzida a 0,8 fora da abertura; o depois fica na resolução cheia. A
+Números do commit `873e8b6`, com o brilho ainda em R11F. O antes já rodava com a resolução reduzida a 0,8 fora da abertura; o depois fica na resolução cheia. A
 primeira preparação caiu de 6,0 s para 3,2 s e o retorno à home, de cerca de 1,35 s para 1,03 s.
 
 **Compromisso visual:** o gás das nebulosas perde o granulado e fica um pouco mais macio. Abertura,

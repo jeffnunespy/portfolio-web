@@ -29,7 +29,7 @@ idêntica, pixel a pixel, à do commit `a255625`.
   Regressão completa desse build: 177 unitários, 239 funcionais e 37 de acessibilidade no Chromium; Firefox sem
   falhas; no WebKit, só `AUD03-001` e `frame-ancestors`, como na base.
 - **Homologação (T220):** o proprietário aprovou em 2026-12-23 a experiência visual e o desempenho do
-  commit `abdf423`. Os posteriores mantiveram imagem equivalente e usam um pouco mais de GPU; os gates
+  commit `873e8b6`. Os posteriores mantiveram imagem equivalente e usam um pouco mais de GPU; os gates
   do commit final ficam no PR.
 - **NO-GO vigente (T222):** a GPU da máquina de referência travou sob sobrecarga artificial, com e
   sem o formato de textura que foi retirado. A hipótese principal é um defeito do driver; falta validar
