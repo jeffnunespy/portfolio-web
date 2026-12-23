@@ -48,5 +48,7 @@
   pouco mais de GPU, ver D7; esse desempenho ainda não foi homologado)
 - [ ] T222 Validar a cena em outras GPUs antes de publicar (D7). Responsável: proprietário. Aceite: uso
   normal por 10 minutos em um celular físico e em um computador com GPU Intel, NVIDIA ou AMD no Windows,
-  passando por mapa, todos os astros, idas e voltas e giro ou redimensionamento; nenhum travamento e
-  nenhuma queda para o catálogo. Registrar aparelho, GPU, navegador e duração. Uma falha mantém o NO-GO
+  ao menos um deles modesto, passando por mapa, todos os astros, idas e voltas e giro ou
+  redimensionamento. Conta como falha o travamento, a queda para o catálogo e a cena que some e se refaz
+  sozinha (a primeira perda de contexto é recuperada). Registrar aparelho, GPU, navegador e duração. Uma
+  falha mantém o NO-GO. Fora do teste: Linux com AMD e Mesa anterior ao 26.2.5, risco residual a decidir
