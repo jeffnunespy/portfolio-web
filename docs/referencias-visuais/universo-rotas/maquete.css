@@ -1,0 +1,622 @@
+@font-face {
+  font-family: Geologica;
+  src: url(geologica.woff2) format("woff2");
+  font-weight: 100 900;
+}
+:root {
+  --espaco: #050706;
+  --ink: #e7e4da;
+  --muted: #a9aea6;
+  --line: #34403a;
+  --accent: #ff9a6b;
+  --focus: #f2c46b;
+  --margem: clamp(1.25rem, 5vw, 5rem);
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  background: var(--espaco);
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  overflow-x: clip;
+  background:
+    url(img/estrelas.png) 0 0 / 900px,
+    var(--espaco);
+  color: var(--ink);
+  font:
+    300 1rem/1.65 Geologica,
+    system-ui,
+    sans-serif;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+ul[role],
+ol[role] {
+  list-style: none;
+}
+h1,
+h2 {
+  font-weight: 200;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.75rem, 6vw, 5.5rem);
+}
+h2 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+}
+h3 {
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+p {
+  max-width: 36em;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+a {
+  color: var(--ink);
+  text-underline-offset: 0.35em;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  text-decoration-color: currentColor;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+img {
+  display: block;
+  pointer-events: none;
+}
+main {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+.so-leitor {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.lead {
+  font-size: 1.1875rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.problema {
+  font-size: 1.3125rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  font-size: 0.9375rem;
+  color: var(--ink);
+}
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 2rem;
+  max-width: none;
+}
+.acoes a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.acao {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+.botao {
+  padding: 0 1.75rem;
+  background: var(--accent);
+  color: var(--espaco);
+  font-weight: 400;
+  text-decoration: none;
+}
+.corrida {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+}
+
+.topo {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding: 1.25rem var(--margem);
+}
+.marca {
+  font-size: 1.0625rem;
+  text-decoration: none;
+}
+.marca i {
+  color: var(--accent);
+}
+.topo ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.375rem;
+}
+.topo li a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+.topo li a:hover,
+.topo [aria-current] {
+  color: var(--ink);
+}
+.topo [aria-current] {
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+}
+.topo li:last-child a {
+  color: var(--accent);
+}
+.cabeca {
+  display: grid;
+  gap: 1.5rem;
+  padding: clamp(9rem, 20vh, 13rem) var(--margem) 3rem;
+}
+footer {
+  display: grid;
+  gap: 1rem;
+  padding: 6rem var(--margem) 3rem;
+  position: relative;
+}
+footer .nota {
+  font-size: 0.875rem;
+  margin-top: 3rem;
+}
+
+/* Ficha ---------------------------------------------------------------- */
+.ficha {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+.ficha .astro {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.ficha .astro img {
+  position: absolute;
+  top: 50%;
+  right: -4vw;
+  width: min(62vw, 135vh);
+  translate: 0 -50%;
+  opacity: 0;
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    scale 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+  scale: 0.97;
+}
+.ficha .astro img.ativa {
+  opacity: 1;
+  scale: 1;
+}
+.leitura {
+  position: relative;
+  z-index: 1;
+  padding: 0 var(--margem) 8rem 2rem;
+}
+.leitura > header {
+  display: grid;
+  align-content: center;
+  gap: 1.5rem;
+  min-height: 100vh;
+  padding-block: 7rem 2rem;
+}
+.leitura h1 {
+  font-size: clamp(2.75rem, 4.6vw, 4.5rem);
+}
+.leitura > section {
+  display: grid;
+  gap: 1.25rem;
+  padding-block: 5rem;
+  scroll-margin-top: 0;
+}
+.leitura > section h3 {
+  margin-top: 1.5rem;
+}
+.camadas ul {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  margin-top: 1rem;
+}
+.camadas li {
+  flex: 1;
+}
+.camadas a {
+  display: grid;
+  padding: 0.5rem 0 0.75rem;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  text-decoration: none;
+  font-weight: 400;
+}
+.camadas small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 300;
+}
+.camadas [aria-current] {
+  border-color: var(--accent);
+}
+.decisoes {
+  display: grid;
+  gap: 2.25rem;
+}
+.decisoes h3 {
+  font-size: 1.1875rem;
+  margin: 0 0 0.4rem !important;
+}
+.linhas {
+  display: grid;
+  gap: 0.9rem;
+  color: var(--muted);
+  max-width: 36em;
+}
+.proximo {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 0.5rem;
+  min-height: 38rem;
+  padding: 3rem var(--margem);
+  overflow: clip;
+  text-decoration: none;
+}
+.proximo span {
+  color: var(--muted);
+}
+.proximo strong {
+  font-size: clamp(2rem, 5vw, 4.25rem);
+  font-weight: 200;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  max-width: 12em;
+}
+.proximo img {
+  position: absolute;
+  z-index: -1;
+  right: -4vw;
+  top: 50%;
+  width: min(50vw, 44rem);
+  translate: 0 -50%;
+  transition: translate 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.proximo:hover img {
+  translate: -2.5vw -50%;
+}
+
+/* Projetos --------------------------------------------------------------- */
+.planeta {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 2rem;
+  min-height: 46rem;
+  padding-inline: 0 var(--margem);
+}
+.planeta .astro img {
+  width: 118%;
+  margin-left: -6%;
+}
+.planeta > div {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+}
+.planeta h2 {
+  font-size: clamp(2.25rem, 4.2vw, 4rem);
+}
+.planeta h2 a {
+  text-decoration: none;
+}
+.planeta:nth-child(even) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  padding-inline: var(--margem) 0;
+}
+.planeta:nth-child(even) .astro {
+  order: 2;
+}
+.planeta:nth-child(even) .astro img {
+  margin-left: 4%;
+}
+.berco {
+  padding: 5rem var(--margem) 0;
+  display: grid;
+  gap: 1rem;
+}
+.berco ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem 2rem;
+  margin-top: 1rem;
+}
+.berco li {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+.berco img {
+  width: 100%;
+  opacity: 0.85;
+}
+
+/* Roadmap ---------------------------------------------------------------- */
+.nebulosa {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 40rem;
+  padding: 3rem var(--margem);
+}
+.nebulosa img {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: min(54vw, 48rem);
+  translate: 0 -50%;
+}
+.nebulosa > div {
+  position: relative;
+  display: grid;
+  gap: 1.1rem;
+  width: min(100%, 34rem);
+}
+.nebulosa h2 {
+  font-size: clamp(2rem, 3.8vw, 3.5rem);
+}
+.nebulosa h3 {
+  margin-top: 0.75rem;
+}
+.nebulosa .corrida {
+  color: var(--muted);
+}
+.nebulosa:nth-child(even) > div {
+  justify-self: end;
+}
+.nebulosa:nth-child(even) img {
+  right: auto;
+  left: -4vw;
+}
+.saida {
+  padding: 3rem var(--margem);
+  max-width: none;
+}
+
+/* Sobre e currículo -------------------------------------------------------- */
+.estrela {
+  position: absolute;
+  z-index: -1;
+  top: -12rem;
+  right: -45rem;
+  width: 76rem;
+  max-width: none;
+  mask: radial-gradient(closest-side, #000 42%, transparent 88%);
+}
+.corrido section,
+.corrido > .acoes {
+  padding: 0 var(--margem) 4.5rem;
+}
+.corrido section {
+  display: grid;
+  gap: 1.25rem;
+}
+.grande {
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-weight: 200;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  max-width: 21em;
+}
+.p-curriculo .estrela {
+  width: 42rem;
+  top: -6.5rem;
+  right: -24rem;
+}
+.curriculo section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 1.5rem 3rem;
+  padding: 3.5rem var(--margem);
+}
+.curriculo section > div:not(.areas) {
+  display: grid;
+  gap: 1.25rem;
+}
+.curriculo h2 {
+  font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+}
+.orbita {
+  display: grid;
+  gap: 2.5rem;
+}
+.orbita li {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 0.25rem 2rem;
+}
+.quando {
+  color: var(--ink);
+}
+.areas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem 2rem;
+  color: var(--muted);
+}
+.areas h3 {
+  color: var(--ink);
+  margin-bottom: 0.4rem;
+}
+
+/* 404 ----------------------------------------------------------------------- */
+.perdida {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 3rem;
+  min-height: 100vh;
+  padding: 8rem var(--margem) 4rem 0;
+}
+.perdida img {
+  width: 100%;
+  rotate: -14deg;
+}
+.perdida > div {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (max-width: 800px) {
+  .topo {
+    padding-top: 1rem;
+  }
+  .topo nav {
+    width: 100%;
+  }
+  .topo ul {
+    justify-content: space-between;
+    gap: 0 0.5rem;
+  }
+  .topo li a {
+    font-size: 0.875rem;
+  }
+  .cabeca {
+    padding-top: 10rem;
+  }
+  .ficha {
+    display: block;
+  }
+  .ficha .astro {
+    position: relative;
+    height: 26rem;
+    overflow: clip;
+    mask: linear-gradient(#000 82%, transparent);
+  }
+  .ficha .astro img {
+    right: auto;
+    left: 50%;
+    top: 64%;
+    width: 26rem;
+    translate: -52% -50%;
+  }
+  .leitura {
+    padding: 0 var(--margem) 3rem;
+  }
+  .leitura > header {
+    min-height: 0;
+    padding-block: 1rem;
+  }
+  .leitura > section {
+    padding-block: 3rem;
+  }
+  .planeta,
+  .planeta:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    min-height: 0;
+    padding: 1rem var(--margem) 4rem;
+  }
+  .planeta:nth-child(even) .astro {
+    order: 0;
+  }
+  .planeta .astro img,
+  .planeta:nth-child(even) .astro img {
+    width: 112%;
+    margin: 0 -6% 0.5rem;
+  }
+  .berco ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nebulosa {
+    min-height: 0;
+    padding-block: 0 4rem;
+  }
+  .nebulosa img,
+  .nebulosa:nth-child(even) img {
+    position: static;
+    translate: none;
+    width: 100%;
+    margin-bottom: -2rem;
+  }
+  .nebulosa:nth-child(even) > div {
+    justify-self: start;
+  }
+  .estrela {
+    width: 29rem;
+    top: -2.5rem;
+    right: -16rem;
+  }
+  .p-curriculo .estrela {
+    width: 22rem;
+    top: -1rem;
+    right: -12rem;
+  }
+  .p-sobre .cabeca,
+  .p-curriculo .cabeca {
+    padding-top: 17rem;
+  }
+  .curriculo section,
+  .orbita li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .perdida {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 8rem var(--margem) 2rem;
+    align-content: center;
+  }
+  .proximo {
+    min-height: 20rem;
+  }
+  .proximo img {
+    width: 30rem;
+    right: -14rem;
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    transition: none !important;
+  }
+}

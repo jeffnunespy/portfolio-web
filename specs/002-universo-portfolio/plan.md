@@ -56,6 +56,23 @@ de `/`, para não reativar a pendência registrada da History API durante uma tr
 
 `lib/universo.ts` projeta cada `Projeto` nos campos que o painel usa.
 
+### D5 — Rotas internas com quadros da cena, sem 3D
+
+As ilustrações são quadros da própria cena, em duas larguras WebP (`scripts/preparar-astros.mjs`),
+com as matrizes em `docs/referencias-visuais/universo-rotas/img/`. `lib/astros.ts` liga cada slug à
+imagem; projeto novo sem ilustração aparece só com texto e não quebra o build. Rejeitados: a cena em
+todas as rotas (peso, SC-204) e planetas em CSS (não reproduzem os da home).
+
+O telefone (até 500 px) recebe sempre o arquivo de 640 px. Em tela densa o navegador escolheria o
+maior, e o LCP das rotas internas em celular simulado chegava a 4,0 s; com o menor fica entre 0,7 e
+1,8 s, sem diferença visível em densidade 3. O texto aparece no mesmo tempo da base (cerca de 0,7 s).
+
+### D6 — Foco devolvido em Voltar
+
+`FragmentHistory` só age quando o foco se perdeu com a rota desmontada, e foca sem rolar. Rejeitado:
+rolar por script em todos os motores, porque isso descartaria a posição que Firefox e WebKit
+restauram corretamente.
+
 ## Project Structure
 
 ```text

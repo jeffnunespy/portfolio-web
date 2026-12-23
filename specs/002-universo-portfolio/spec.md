@@ -22,6 +22,17 @@ rotas, currículo, SEO, privacidade, segurança e acessibilidade.
 - Q: Como seguir sem o relatório técnico de 22/12/2026, não localizado? → A: Usar o estado
   verificado no código, no Git e no GitHub.
 
+### Session 2026-12-23
+
+- Q: As maquetes das rotas internas estão aprovadas? → A: Sim, com a ordem de implementar todas as
+  rotas, preservar a identidade da home e manter a totalidade dos conteúdos e das funcionalidades.
+- Q: O que prevalece quando a maquete omite um conteúdo existente? → A: O conteúdo. Competências,
+  "Escolhas e limites", aviso de código privado, índice ilustrativo, metadados, rotas no rodapé e
+  "Minha responsabilidade" no índice da ficha foram mantidos.
+- Q: O que Voltar deve devolver em um endereço com fragmento? → A: O trecho que o visitante lia e o
+  foco no destino do fragmento. A posição exata fica com o navegador: Firefox e WebKit devolvem o
+  ponto de saída, e o Chromium, o título do fragmento. Voltar ao topo ou perder o foco é defeito.
+
 ## Emendas à spec 001
 
 Aprovadas pelo proprietário em 2026-12-22 junto com o plano. A Constituição não muda. Os
@@ -31,7 +42,8 @@ demais requisitos da spec 001 continuam vigentes.
 | -------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | FR-002, FR-003, SC-001 | Descrição e competências na primeira dobra da home     | Nome e título de posicionamento na abertura; descrição e competências a uma ação, na estrela e no catálogo. A ordem das áreas de FR-003 é mantida                                   |
 | SC-002               | Projeto implementado a 1 clique da home                | Até 2 ações a partir da abertura                                                                                                                                                   |
-| FR-004, FR-004b, SC-008 | Itens planejados somente em `/roadmap`              | Também como nebulosas e no catálogo da home, sempre rotulados "Projeto futuro", em linguagem de intenção, sem status de entrega, competências, imagem, repositório ou ficha própria |
+| FR-004, FR-004b, SC-008 | Itens planejados somente em `/roadmap`              | Também como nebulosas e no catálogo da home e, por título, na seção "Ainda em formação" de `/projetos`, sempre rotulados "Projeto futuro", em linguagem de intenção, sem status de entrega, competências, imagem, repositório ou ficha própria |
+| FR-006, FR-006a      | Imagem de apresentação por projeto; Nana Silva sem prévia | Mantidos. Ilustração de astro é decorativa (`alt=""`), não conta como imagem de apresentação e não mostra a interface de Nana Silva |
 | FR-018               | Rodapé visível em toda página                          | Na home, o rodapé encerra o catálogo; o contato também está no topo ou na sonda                                                                                                    |
 
 ## User Scenarios & Testing
