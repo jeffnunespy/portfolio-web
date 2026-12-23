@@ -1,5 +1,29 @@
 # Active Context
 
+## Universo nas rotas internas — candidata local, 2026-12-23
+
+Branch `feat/universo-portfolio`, base `32994cd`, sem push, PR ou publicação: Production continua na
+versão anterior. A direção visual foi aprovada pelo proprietário em 2026-12-23 e implementada em
+todas as rotas internas ([spec 002](../specs/002-universo-portfolio/spec.md), decisões D5 e D6 do
+[plano](../specs/002-universo-portfolio/plan.md)). `content/` não mudou, e a home sem a cena 3D é
+idêntica, pixel a pixel, à do commit `a255625`.
+
+- **Voltar com fragmento (R05):** a posição sempre voltou nos três motores; em Firefox e WebKit o
+  foco se perdia. Agora ele vai ao destino do fragmento, sem mexer na rolagem.
+- **Gates (Node 24.22.3, build `eJ-z0_7fewPREncVtR_GE`):** auditoria, formatação, lint, tipos,
+  177 unitários, build, 239 E2E funcionais e 37 de acessibilidade no Chromium.
+- **Outros motores (fora do CI):** Firefox 274 de 275, com uma A1 por tempo; WebKit 228 de 228, sem
+  contar `AUD03-001` e `frame-ancestors`, que já falham na base por limite do Playwright. As duas
+  suítes rodaram antes das últimas correções de hover e impressão; as fichas e a acessibilidade
+  foram repetidas depois, com 92 de 92.
+- **Ressalva A1 (#53):** segue sem causa determinada. Sob carga, atual e base falharam igual no
+  Chromium (4 em 40 cada).
+- **Desempenho em celular simulado:** LCP de 0,67 s na home e de 0,7 a 1,8 s nas internas, onde a
+  base tinha cerca de 0,7 s; o acréscimo é a ilustração, não o texto.
+- **Revisão independente:** duas passadas, sem P0/P1; os P2 foram corrigidos.
+- **Falta:** homologação do proprietário (T220), T055 (leitor de tela, aparelho físico, zoom real) e
+  o Segundo Cérebro, que só existe na branch `docs/segundo-cerebro` (parte de T219).
+
 ## Publicação do aviso de privacidade — 2026-11-24
 
 O aviso `/privacidade` foi publicado automaticamente após o `quality` da

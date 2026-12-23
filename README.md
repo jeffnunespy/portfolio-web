@@ -70,10 +70,10 @@ separar com clareza **o que já está implementado** do que ainda é **escopo pl
 | Área                  | O que o projeto faz                                                                                                           |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | 🧾 **Conteúdo**       | JSON versionado em `content/`, lido e validado em tempo de build por `lib/content.ts`. Conteúdo inválido quebra o build.      |
-| ♿ **Acessibilidade** | Testes com `@axe-core/playwright` contra WCAG 2.1 A/AA, incluindo modo de cores forçadas.                                     |
+| ♿ **Acessibilidade** | Testes com `@axe-core/playwright` contra WCAG 2.2 A/AA, contraste medido em pixels sobre imagens e modo de cores forçadas.    |
 | 🧪 **Qualidade**      | Vitest + Testing Library para unidade, Playwright (Chromium) para navegação, metadados, responsividade e desempenho de carga. |
 | 🔍 **SEO**            | `generateMetadata` por rota, Open Graph gerado, `sitemap.xml` e `robots.txt` a partir da URL pública configurada.             |
-| 🎨 **Design**         | Sistema visual "Minimalismo escuro" em CSS puro, sem framework, documentado em [`DESIGN.md`](DESIGN.md).                      |
+| 🎨 **Design**         | Direção "Universo": cena 3D na home e ilustrações dela nas rotas internas, em CSS puro. Ver [`DESIGN.md`](DESIGN.md).         |
 | 🔁 **CI/CD**          | GitHub Actions com auditoria npm, formatação, lint, tipos, testes, build e E2E; Dependabot semanal; deploy na Vercel.         |
 | 🔒 **Segurança**      | Headers HTTP e CSP em `next.config.js`, scripts de instalação controlados por `allowScripts`, actions fixadas por SHA.        |
 | 🕶️ **Privacidade**    | Sem coleta de dados de navegação, sem área administrativa e sem dependência externa em runtime.                               |
@@ -86,6 +86,7 @@ separar com clareza **o que já está implementado** do que ainda é **escopo pl
 | Framework        | Next.js 16 (App Router, build com Turbopack) + React 19                  |
 | Linguagem        | TypeScript 5 (`strict`)                                                  |
 | Estilos          | CSS puro em `app/globals.css`; fonte Geologica via `next/font/google`    |
+| Cena 3D          | `three`, baixado sob demanda e só na home                                |
 | Testes unitários | Vitest 4 + Testing Library + jsdom                                       |
 | Testes E2E       | Playwright (Chromium) + `@axe-core/playwright`                           |
 | Qualidade        | ESLint 10 (flat config, `next/core-web-vitals` + TypeScript) + Prettier  |
@@ -131,8 +132,8 @@ diretamente; recebem dados já validados e tipados.
 
 | Rota               | Descrição                                                                    |
 | ------------------ | ---------------------------------------------------------------------------- |
-| `/`                | Home: posicionamento, projetos em destaque e evidências do build             |
-| `/projetos`        | Lista dos projetos implementados                                             |
+| `/`                | Universo 3D sobre um catálogo HTML completo, legível sem JavaScript ou WebGL |
+| `/projetos`        | Projetos implementados e, em seção própria, os futuros rotulados             |
 | `/projetos/[slug]` | Estudo de caso, com decisões relevantes, competências e links de evidência   |
 | `/roadmap`         | Escopo planejado, mantido separado do que já foi entregue                    |
 | `/sobre`           | Biografia e método de trabalho                                               |
@@ -240,6 +241,15 @@ npm run dev                     # http://localhost:3000
 | `npm run test:e2e`            | Playwright completo (build + start na porta 3001) |
 | `npm run test:e2e:functional` | E2E exceto os marcados `@a11y`                    |
 | `npm run test:e2e:a11y`       | Somente os testes de acessibilidade (`@a11y`)     |
+
+Medição e geração de ativos, fora do CI:
+
+| Comando                                             | O que faz                                                       |
+| --------------------------------------------------- | --------------------------------------------------------------- |
+| `node scripts/medir-contraste.mjs <origem> [rotas]` | Contraste em pixels da cena ou, com rotas, das páginas internas |
+| `node scripts/medir-desempenho.mjs`                 | Peso, LCP e CLS das rotas                                       |
+| `node scripts/medir-cena.mjs`                       | Tarefas longas, quadros por segundo e recursos da GPU na cena   |
+| `node scripts/preparar-astros.mjs`                  | Gera as ilustrações de `public/images/universo/` e `assets/og/` |
 
 Para rodar um único arquivo ou teste:
 
@@ -444,23 +454,24 @@ Na prática:
 
 ## Documentação
 
-| Documento                                                                                                | Conteúdo                                               |
-| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md)                                                                     | Fluxo de pull request e regras de proteção da `master` |
-| [`.github/SECURITY.md`](.github/SECURITY.md)                                                             | Como relatar vulnerabilidades                          |
-| [`docs/audits/PROCESSO.md`](docs/audits/PROCESSO.md)                                                     | Níveis de risco, gates e autorização de merge          |
-| [`docs/audits/STATUS.md`](docs/audits/STATUS.md)                                                         | Estado das auditorias e pendências abertas             |
-| [`docs/audits/auditoria-02-etapa4-next-http.md`](docs/audits/auditoria-02-etapa4-next-http.md)           | Headers HTTP e CSP: decisões, exceções e verificações  |
-| [`docs/audits/auditoria-02-followup-node-runtime.md`](docs/audits/auditoria-02-followup-node-runtime.md) | Correção do runtime Node.js e validação local          |
-| [`docs/PROJECT.md`](docs/PROJECT.md)                                                                     | Visão geral do projeto                                 |
-| [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md)                                                   | Plano de desenvolvimento                               |
-| [`docs/ACTIVE_CONTEXT.md`](docs/ACTIVE_CONTEXT.md)                                                       | Contexto ativo da implementação                        |
-| [`docs/CHECKLIST_PUBLICACAO.md`](docs/CHECKLIST_PUBLICACAO.md)                                           | Roteiro e evidências de publicação                     |
-| [`docs/PLANO_AVALIACAO_SEGURANCA.md`](docs/PLANO_AVALIACAO_SEGURANCA.md)                                 | Adoção futura de ZAP, WSTG e Nuclei                    |
-| [`docs/audits/`](docs/audits/)                                                                           | Auditorias de reprodutibilidade, design e dependências |
-| [`DESIGN.md`](DESIGN.md)                                                                                 | Sistema visual "Minimalismo escuro"                    |
-| [`PRODUCT.md`](PRODUCT.md)                                                                               | Visão de produto                                       |
-| [`specs/001-experiencia-publica-inicial/`](specs/001-experiencia-publica-inicial/)                       | Especificação, plano, tarefas, contratos e checklists  |
+| Documento                                                                                                | Conteúdo                                                |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md)                                                                     | Fluxo de pull request e regras de proteção da `master`  |
+| [`.github/SECURITY.md`](.github/SECURITY.md)                                                             | Como relatar vulnerabilidades                           |
+| [`docs/audits/PROCESSO.md`](docs/audits/PROCESSO.md)                                                     | Níveis de risco, gates e autorização de merge           |
+| [`docs/audits/STATUS.md`](docs/audits/STATUS.md)                                                         | Estado das auditorias e pendências abertas              |
+| [`docs/audits/auditoria-02-etapa4-next-http.md`](docs/audits/auditoria-02-etapa4-next-http.md)           | Headers HTTP e CSP: decisões, exceções e verificações   |
+| [`docs/audits/auditoria-02-followup-node-runtime.md`](docs/audits/auditoria-02-followup-node-runtime.md) | Correção do runtime Node.js e validação local           |
+| [`docs/PROJECT.md`](docs/PROJECT.md)                                                                     | Visão geral do projeto                                  |
+| [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md)                                                   | Plano de desenvolvimento                                |
+| [`docs/ACTIVE_CONTEXT.md`](docs/ACTIVE_CONTEXT.md)                                                       | Contexto ativo da implementação                         |
+| [`docs/CHECKLIST_PUBLICACAO.md`](docs/CHECKLIST_PUBLICACAO.md)                                           | Roteiro e evidências de publicação                      |
+| [`docs/PLANO_AVALIACAO_SEGURANCA.md`](docs/PLANO_AVALIACAO_SEGURANCA.md)                                 | Adoção futura de ZAP, WSTG e Nuclei                     |
+| [`docs/audits/`](docs/audits/)                                                                           | Auditorias de reprodutibilidade, design e dependências  |
+| [`DESIGN.md`](DESIGN.md)                                                                                 | Sistema visual "Universo"                               |
+| [`PRODUCT.md`](PRODUCT.md)                                                                               | Visão de produto                                        |
+| [`specs/002-universo-portfolio/`](specs/002-universo-portfolio/)                                         | Universo na home e rotas internas: spec, plano, tarefas |
+| [`specs/001-experiencia-publica-inicial/`](specs/001-experiencia-publica-inicial/)                       | Especificação, plano, tarefas, contratos e checklists   |
 
 ## Contribuição, conduta e segurança
 

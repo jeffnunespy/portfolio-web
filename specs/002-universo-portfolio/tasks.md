@@ -33,12 +33,13 @@
 
 ## Phase 6: US4 — rotas internas
 
-- [ ] T215 [US4] Maquetes navegáveis de ficha, lista e leitura longa
-- [ ] T216 [US4] **Aprovação visual do proprietário**
-- [ ] T217 [US4] Implementar as rotas, os cartões Open Graph e o ícone
+- [x] T215 [US4] Maquetes navegáveis de ficha, lista e leitura longa
+- [x] T216 [US4] **Aprovação visual do proprietário** (2026-12-23)
+- [x] T217 [US4] Implementar as rotas, os cartões Open Graph e o ícone
 
 ## Phase 7: Encerramento
 
-- [ ] T218 Gates completos, revisão independente e correções
-- [ ] T219 Atualizar documentação, contexto e memória
+- [x] T218 Gates completos, revisão independente e correções
+- [ ] T219 Atualizar documentação, contexto e memória (falta a memória: o Segundo Cérebro só existe na
+  branch `docs/segundo-cerebro`)
 - [ ] T220 Homologação local com o proprietário
