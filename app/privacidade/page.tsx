@@ -4,12 +4,13 @@ import { emailConfigurado } from "../../lib/labels";
 
 /*
   Aviso de privacidade (FR-030, AUD13-001). O texto descreve somente práticas
-  confirmadas pelo proprietário em 2026-11-23 e o que as políticas oficiais dos
+  confirmadas pelo proprietário em 2026-11-23, a preferência de movimento (FR-214
+  da spec 002, texto aprovado em 2026-12-23) e o que as políticas oficiais dos
   provedores declaram. Não atribui à Vercel ou ao Google papel de operador nem
   prazos de retenção que essas fontes não informam. Ao mudar qualquer prática,
   atualize o texto e ULTIMA_ATUALIZACAO juntos.
 */
-const ULTIMA_ATUALIZACAO = { iso: "2026-11-23", texto: "23 de novembro de 2026" };
+const ULTIMA_ATUALIZACAO = { iso: "2026-12-23", texto: "23 de dezembro de 2026" };
 
 const LINKS = {
   lgpd: "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm",
@@ -72,6 +73,10 @@ export default function PrivacyPage() {
             ferramentas de rastreamento. Dados pessoais chegam por dois caminhos: os dados técnicos
             que a hospedagem recebe para entregar as páginas e as mensagens que você escolhe enviar
             por e-mail.
+          </p>
+          <p>
+            Se você pausar o movimento da página inicial, essa escolha fica guardada apenas no seu
+            navegador e é apagada quando você o retoma.
           </p>
         </div>
       </section>
