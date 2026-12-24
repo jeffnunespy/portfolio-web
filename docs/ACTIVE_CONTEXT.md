@@ -37,6 +37,9 @@ idêntica, pixel a pixel, à do commit `a255625`.
   proprietário homologou o Preview no celular (Motorola Edge 60 Fusion) em 2026-12-23 e depois relatou
   que o astro selecionado sumia; corrigido no PR #82, falta homologar de novo no celular e testar o
   computador com Windows. Evidências e limites na decisão D7 do plano.
+- **Correções da auditoria e da crítica (T224):** homologadas integralmente pelo proprietário em 2026-12-23,
+  na versão local. O botão "Pausar movimento" (T225, WCAG 2.2.2) foi autorizado na mesma data, com emenda a
+  FR-213 para lembrar a escolha no navegador; falta homologá-lo no Preview.
 - **Falta:** computador da T222; decisão sobre o risco em Linux com AMD e Mesa antigo; T055 (leitor de
   tela, zoom real e dados que faltam do aparelho físico), cujo aceite venceu em 04/12/2026
   e pela mudança relevante, e exige nova decisão do proprietário; e o Segundo Cérebro, que só existe

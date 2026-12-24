@@ -33,9 +33,19 @@ rotas, currículo, SEO, privacidade, segurança e acessibilidade.
   foco no destino do fragmento. A posição exata fica com o navegador: Firefox e WebKit devolvem o
   ponto de saída, e o Chromium, o título do fragmento. Voltar ao topo ou perder o foco é defeito.
 
+- Q: Quais correções da auditoria e da crítica de design estão aprovadas? → A: Os itens 1 a 9 da
+  auditoria e os itens 1 e 2 da crítica. O mapa dá prioridade visual aos projetos implementados, cuja
+  legenda passa a "Implementado · <situação>"; o painel do planeta mostra as provas (demonstração,
+  código e ficha) antes das camadas e inclui a responsabilidade e a primeira limitação registradas no
+  conteúdo. Textos institucionais e profissionais não mudam.
+- Q: Como atender a WCAG 2.2.2 (nível A), já que a cena se move sozinha por mais de cinco segundos ao lado
+  do texto? → A: Um botão "Pausar movimento", que alterna para "Retomar movimento", na abertura e na viagem.
+  A escolha é lembrada no navegador do visitante, o que emenda FR-213. O movimento reduzido do sistema
+  prevalece sempre: com ele não há o que pausar, e o botão não aparece.
+
 ## Emendas à spec 001
 
-Aprovadas pelo proprietário em 2026-12-22 junto com o plano. A Constituição não muda. Os
+Aprovadas pelo proprietário em 2026-12-22 junto com o plano; a de FR-030, em 2026-12-23. A Constituição não muda. Os
 demais requisitos da spec 001 continuam vigentes.
 
 | Requisito            | Texto anterior                                         | Emenda                                                                                                                                                                             |
@@ -44,6 +54,7 @@ demais requisitos da spec 001 continuam vigentes.
 | SC-002               | Projeto implementado a 1 clique da home                | Até 2 ações a partir da abertura                                                                                                                                                   |
 | FR-004, FR-004b, SC-008 | Itens planejados somente em `/roadmap`              | Também como nebulosas e no catálogo da home e, por título, na seção "Ainda em formação" de `/projetos`, sempre rotulados "Projeto futuro", em linguagem de intenção, sem status de entrega, competências, imagem, repositório ou ficha própria |
 | FR-006, FR-006a      | Imagem de apresentação por projeto; Nana Silva sem prévia | Mantidos. Ilustração de astro é decorativa (`alt=""`), não conta como imagem de apresentação e não mostra a interface de Nana Silva |
+| FR-030               | Sem armazenamento no navegador nos fluxos normais       | Mantido, exceto a preferência de FR-214, que só existe depois de o visitante acionar "Pausar movimento" |
 | FR-018               | Rodapé visível em toda página                          | Na home, o rodapé encerra o catálogo; o contato também está no topo ou na sonda                                                                                                    |
 
 ## User Scenarios & Testing
@@ -150,7 +161,12 @@ visual, sem carregar 3D.
 - **FR-211**: A cena NÃO DEVE processar quadros com a aba oculta ou o catálogo aberto.
 - **FR-212**: Zoom do navegador (`Ctrl` + roda) e texto a 200% DEVEM continuar funcionando.
 - **FR-213**: Nenhuma origem externa, cookie ou armazenamento DEVE ser introduzido (FR-027), e a CSP
-  permanece inalterada.
+  permanece inalterada. Exceção autorizada pelo proprietário em 2026-12-23: a preferência de FR-214, no
+  `localStorage`, gravada só quando o visitante aciona o botão, apagada ao retomar e nunca enviada.
+- **FR-214**: Enquanto a cena se mover sozinha, o visitante DEVE poder pausá-la e retomá-la por um botão com
+  nome acessível, alcançável por teclado (WCAG 2.2.2). A preferência DEVE valer nas visitas seguintes, sem
+  impedir o uso quando o armazenamento estiver bloqueado. Pausada, a cena responde às ações do visitante e
+  NÃO DEVE processar quadros sem mudança.
 
 ### Key Entities
 

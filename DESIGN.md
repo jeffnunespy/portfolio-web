@@ -147,8 +147,25 @@ sonda para contato e recuperação.
 As maquetes aprovadas das rotas internas estão em
 [`docs/referencias-visuais/universo-rotas/`](docs/referencias-visuais/universo-rotas/).
 
+### Regras do mapa
+
+- **O que existe vem primeiro.** Planetas são maiores, próximos e iluminados também no lado da noite.
+  Nebulosas ficam ao fundo, menores e com menos cor, e só recuperam a cor plena quando escolhidas.
+- **A legenda diz a diferença.** "Implementado · em andamento" no planeta, "Projeto futuro" na nebulosa.
+- **Nome não some nem cobre outro.** Cada nome procura lugar em volta do astro, entre o cabeçalho e a
+  barra. Onde a altura não basta, o mapa vira lista.
+- **Constelações sem rolagem escondida.** A lista quebra em linhas; no celular, abre a pedido por
+  "12 tecnologias" e se recolhe ao escolher, para o resultado aparecer no mapa.
+- **O movimento tem botão.** "Pausar movimento" acompanha "Ler em texto" na abertura e na viagem, em texto
+  simples; abaixo de 1100px fica só o ícone, com o mesmo nome acessível. Com movimento reduzido no sistema,
+  não há o que pausar e ele não aparece.
+- **Prova antes da explicação.** No painel do planeta, demonstração ou código-fonte vem em laranja, logo após
+  o resumo e fora das abas.
+
 ### Regras das rotas internas
 
+- **Texto ampliado conta como tela estreita.** As quebras são por contêiner, em `rem`; títulos têm teto em
+  `vw`, para a maior palavra caber; a estrela é medida em pixels e não cresce sobre a leitura.
 - **O astro ilustra; o texto informa.** As imagens têm `alt=""` e repetem uma classificação
   escrita ao lado. Não substituem `imagemApresentacao`: Nana Silva segue sem captura (FR-006a).
 - **Planeta só para entrega.** Escopo planejado é sempre nebulosa e traz o rótulo "Projeto futuro"

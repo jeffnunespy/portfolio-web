@@ -65,3 +65,15 @@
   painel fica ao lado; até 18rem de altura, ou até 30rem em tela estreita, só a leitura aparece. Em
   retrato acima de 30rem e em computador acima de 35rem nada muda; em janela larga e baixa, o astro desce
   meia altura do cabeçalho e, até 22rem, passa a aparecer. Falta a homologação no celular
+- [x] T224 Correções da auditoria e da crítica de design (autorizadas pelo proprietário em 2026-12-23):
+  nomes do mapa sempre visíveis e sem sobreposição, constelações em lista recolhível no celular,
+  planetas à frente das nebulosas, painel com provas, responsabilidade e limitação, estrela e planetas
+  fora da leitura com texto a 200%, respiros do roadmap e das fichas, títulos sem palavras partidas e
+  ações da abertura visíveis no celular deitado. Testes em `universo.spec.ts`, `universo.a11y.spec.ts`,
+  `responsive.spec.ts` e `accessibility.a11y.spec.ts`. Homologadas integralmente pelo proprietário em
+  2026-12-23, na versão local servida para comparação
+- [ ] T225 Botão "Pausar movimento" / "Retomar movimento" (WCAG 2.2.2, nível A; FR-214), autorizado pelo
+  proprietário em 2026-12-23. Na abertura e na viagem, com a escolha lembrada no navegador e o movimento
+  reduzido do sistema sempre respeitado. Usa o modo calmo que a cena já tinha: pausada, ela só desenha em
+  resposta ao visitante. Testes em `universo.spec.ts` e `universo.a11y.spec.ts`. Revisão independente
+  sem P0, P1 ou P2. Falta a homologação do botão no Preview
