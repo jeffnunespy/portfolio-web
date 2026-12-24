@@ -9,7 +9,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
  *
  * A navegação nativa por fragmento cria uma entrada de histórico com
  * `history.state === null`, e o App Router ignora `popstate` com estado nulo
- * (vercel/next.js#75072, aberta; sem correção até 16.5.0-canary.36). Ao voltar
+ * (vercel/next.js#75072, aberta; ainda ocorre no 16.5.3). Ao voltar
  * a essa entrada depois de trocar de rota, a URL mudava e a página não.
  *
  * O fragmento continua nativo — rolagem, foco, `:target` e `hashchange` ficam
@@ -18,7 +18,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
  * entrada sem estado) e pede ao router a rota da URL atual, substituindo a
  * entrada. A árvore gravada é a que o router resolve para a URL, e uma
  * navegação em andamento é substituída por esta. Esse comportamento foi
- * verificado no Next.js 16.4.2; ao atualizar o Next.js (sobretudo se #75072 for
+ * verificado no Next.js 16.5.3; ao atualizar o Next.js (sobretudo se #75072 for
  * corrigida), rode `tests/e2e/historico-fragmentos.spec.ts` em todos os motores.
  *
  * Não use `history.replaceState` aqui: numa entrada sem árvore o App Router
@@ -26,10 +26,9 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
  * transição, e grava essa associação errada como estado válido (F1-CODEX-01).
  * `scroll: false` deixa rolagem e foco como o navegador os deixou.
  *
- * A1: a 404 genérica responde RSC 404 e o Next tenta uma navegação de documento
- * com `location.replace`. Com a URL atual contendo hash, o navegador mantém
- * o documento e o router fica suspenso. Só nesse retorno a uma 404 conhecida
- * exigimos uma recarga real, inclusive quando a entrada tem estado não nulo.
+ * A1: entrar na 404 genérica já era navegação de documento; desde o Next.js
+ * 16.5, sair dela também é (vercel/next.js#100592). Quem traz a 404 de volta é o
+ * navegador, e aqui só restam os fragmentos dentro da própria 404.
  *
  * Voltar a uma entrada com fragmento, vindo de outra rota: Firefox e WebKit
  * devolvem a posição exata da saída e o Chromium salta para o destino do
@@ -42,7 +41,6 @@ function GerenciarFragmentos() {
   const router = useRouter();
   const pathname = usePathname();
   const parametros = useSearchParams();
-  const rotas404 = useRef(new Set<string>());
   // Rota que o retorno espera. Outro retorno pode chegar antes de ela montar.
   const retornoComFragmento = useRef<string | null>(null);
   const rotaConfirmada = useRef<{
@@ -53,7 +51,7 @@ function GerenciarFragmentos() {
   } | null>(null);
 
   // Só classifica após o commit, não pela URL/árvore de uma transição pendente.
-  // O marcador pertence à 404 genérica; a 404 de projeto não participa de A1.
+  // O marcador é o da 404 genérica, que também atende slug de projeto inexistente.
   useLayoutEffect(() => {
     if (pathname === null) return;
     const generica404 = !!document.querySelector("main#main-content > [data-generic-not-found]");
@@ -63,8 +61,6 @@ function GerenciarFragmentos() {
       generica404,
       estado: window.history.state,
     };
-    if (generica404) rotas404.current.add(pathname);
-    else rotas404.current.delete(pathname);
   }, [pathname, parametros]);
 
   useEffect(() => {
@@ -85,21 +81,6 @@ function GerenciarFragmentos() {
       const { pathname: destino, hash } = window.location;
       const atual = rotaConfirmada.current;
       retornoComFragmento.current = hash && atual?.pathname !== destino ? destino : null;
-      if (
-        hash &&
-        rotas404.current.has(destino) &&
-        !(atual?.pathname === destino && atual.generica404)
-      ) {
-        // Precede o listener do Next: ele não deve iniciar o fallback MPA que
-        // suspende o conteúdo enquanto esta recarga já está em andamento.
-        evento.stopImmediatePropagation();
-        // reload não cria entrada nem emite popstate: uma recuperação por
-        // evento, sem um bloqueio persistente que sobreviva a uma carga abortada.
-        window.location.reload();
-        return;
-      }
-      // Na própria 404, mantém a F1: ela também cancela uma navegação pendente
-      // se o visitante voltar entre fragmentos antes do commit de outra rota.
       if (evento.state !== null) return;
       if (
         atual?.pathname === destino &&
@@ -107,9 +88,9 @@ function GerenciarFragmentos() {
         atual.generica404 &&
         atual.estado !== null
       ) {
-        // Restaura a árvore da 404 já confirmada, inclusive para cancelar uma
-        // navegação pendente. Resolver a URL outra vez pede RSC 404 e o fallback
-        // MPA do Next repete o fragmento, roubando o foco após o Tab (#45).
+        // Restaura a árvore da 404 já confirmada. Resolver a URL outra vez pede
+        // RSC 404 e o fallback MPA do Next repete o fragmento, roubando o foco
+        // após o Tab (#45).
         // O estado é opaco e veio do commit, nunca da transição em andamento.
         // Não reescreve a entrada nativa: o Next recebe apenas o evento de
         // restauração que ignora quando o popstate original tem estado nulo.

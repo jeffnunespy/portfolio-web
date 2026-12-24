@@ -18,7 +18,7 @@ Faixas conforme `package.json` da `master`; versões resolvidas ficam em `packag
 | Camada           | Tecnologia                                                    | Observação                                        |
 | ---------------- | ------------------------------------------------------------- | ------------------------------------------------- |
 | Runtime          | Node.js `^24.22.3`, `.nvmrc` 24.22.3, npm `>=11.16.0`         | `engine-strict` em `.npmrc`; DEC-009              |
-| Framework        | Next.js `^16.4.6` (App Router, Turbopack)                     | Pré-renderização, sem `output: "export"`; DEC-003 |
+| Framework        | Next.js `^16.5.3` (App Router, Turbopack)                     | Pré-renderização, sem `output: "export"`; DEC-003 |
 | UI               | React / React DOM `^19.3.1`                                   | Server Components predominantes                   |
 | Cena 3D          | `three` `^0.188.0`, `@types/three`                            | Pacote próprio, sob demanda e só na home; DEC-020 |
 | Linguagem        | TypeScript `^5.6.3`; `@types/node` `^24.19.2`                 | Tipos alinhados à major do runtime (#60)          |
