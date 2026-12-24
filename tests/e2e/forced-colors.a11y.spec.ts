@@ -117,6 +117,31 @@ test("@a11y /roadmap preserva estrutura e foco em forced-colors", async ({ page 
   expect(focusStyles.outlineWidth).toBeGreaterThanOrEqual(3);
 });
 
+test("@a11y a ficha ocupa a largura e marca a seção em leitura em forced-colors", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/projetos/nana-silva");
+
+  await expect(page.locator(".project-detail__planeta")).toBeHidden();
+  const ficha = (await page.locator(".project-detail").boundingBox())!;
+  const leitura = (await page.locator(".project-detail__leitura").boundingBox())!;
+  expect(leitura.x).toBeCloseTo(ficha.x, 0);
+
+  const cores = await page
+    .locator(".project-detail__nav li")
+    .evaluateAll((itens) =>
+      itens.map((item) => [
+        Boolean(item.querySelector("[aria-current]")),
+        getComputedStyle(item).borderBottomColor,
+      ]),
+    );
+  const atual = cores.filter(([marcada]) => marcada).map(([, cor]) => cor);
+  expect(atual).toHaveLength(1);
+  expect(cores.filter(([marcada]) => !marcada).map(([, cor]) => cor)).not.toContain(atual[0]);
+});
+
 test("@a11y navegação atual e estados continuam distinguíveis em forced-colors", async ({
   page,
   browserName,

@@ -5,6 +5,7 @@
 A constituição em `.specify/memory/constitution.md` prevalece sobre este arquivo.
 Leia a spec e o plano correspondentes em `specs/`, identifique a tarefa e preserve
 os requisitos aprovados. Registre divergências antes de implementar.
+Para a cena 3D da home, leia antes a seção "Cena 3D" de `CLAUDE.md`.
 
 O fluxo de contribuição está em `CONTRIBUTING.md`; os gates, critérios de
 encerramento e reaproveitamento estão em `docs/audits/PROCESSO.md`.

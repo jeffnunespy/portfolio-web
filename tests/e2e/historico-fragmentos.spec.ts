@@ -1,4 +1,11 @@
-import { test, expect, type Browser, type Page, type Request } from "@playwright/test";
+import {
+  test,
+  expect,
+  type Browser,
+  type Locator,
+  type Page,
+  type Request,
+} from "@playwright/test";
 import {
   esperarHistoricoFragmentos,
   observarHistoricoFragmentos,
@@ -45,9 +52,9 @@ async function esperarRota(page: Page, browser: Browser, url: string) {
   if (ref.navAtual) await expect(atual).toHaveAttribute("href", ref.navAtual);
   else await expect(atual).toHaveCount(0);
   // Ao voltar de outra rota, só o Chromium atualizou `:target` nas execuções da
-  // AUD03; Firefox e WebKit do Playwright o deixaram nulo, e o Voltar comum do
-  // App Router também não restaura a rolagem nesses casos. O projeto não usa
-  // `:target` em CSS, então a coerência é verificada por URL e conteúdo.
+  // AUD03; Firefox e WebKit do Playwright o deixaram nulo. O projeto não usa
+  // `:target` em CSS, então a coerência é verificada por URL e conteúdo; posição
+  // e foco no retorno são cobrados em `esperarRetornoAoTrecho`.
   if (fragmento && browser.browserType().name() === "chromium") {
     await expect
       .poll(() => page.evaluate(() => document.querySelector(":target")?.id))
@@ -167,9 +174,8 @@ test("F1 - skip link: Voltar e Avançar mantêm URL e conteúdo coerentes", asyn
   await esperarRota(page, browser, "/");
 });
 
-// A1: a 404 genérica usa o fallback de documento do Next. A recuperação deve
-// distinguir entradas nulas e não nulas sem recarregar fragmentos na própria
-// 404 nem substituir a F1 nas rotas válidas.
+// A1: entrar na 404 genérica ou sair dela é navegação de documento (Next.js 16.5,
+// T231). Fragmentos na própria 404 não recarregam, e a F1 vale nas rotas válidas.
 async function esperar404Generica(page: Page, url: string) {
   await expect(page).toHaveURL((u) => u.pathname + u.hash === url);
   await expect(page.locator("h1")).toHaveText("Página não encontrada");
@@ -275,14 +281,18 @@ for (const entrada of ["skip", "hash direto", "location.hash", "pré-hidrataçã
     await page.keyboard.press("Enter");
     await expect(page.locator("h1")).toHaveText("Sobre");
     await expect(page).toHaveTitle("Sobre | Portfólio");
-    expect(await observacao.documento()).toBe(inicial);
+    // T231: uma única carga por navegação, e o teclado recomeça pelo skip link.
+    expect(await observacao.documento()).not.toBe(inicial);
+    await observacao.conferirEstabilidade();
+    expect(observacao.documentos.map((d) => d.status)).toEqual([404, 200]);
+    await page.keyboard.press("Tab");
+    await expect(page.locator("a.skip-link")).toBeFocused();
 
     await page.goBack();
     await esperar404Generica(page, url);
     expect(await observacao.documento()).not.toBe(inicial);
     expect(await page.evaluate(() => history.length)).toBe(entradas + 1);
-    expect(observacao.documentos).toHaveLength(2);
-    expect(observacao.documentos[1].status).toBe(404);
+    expect(observacao.documentos.map((d) => d.status)).toEqual([404, 200, 404]);
     // A recarga pode restaurar BODY (histórico salvo antes da hidratação) ou
     // MAIN (abertura do hash), como nos controles nativos da mesma 404.
     const foco = await page.evaluate(() => ({
@@ -306,6 +316,9 @@ for (const entrada of ["skip", "hash direto", "location.hash", "pré-hidrataçã
     await page.goForward();
     await expect(page).toHaveURL(/\/sobre$/);
     await expect(page.locator("h1")).toHaveText("Sobre");
+    // Avançar recarrega Sobre. Sair com o prefetch em curso pode fazer o WebKit relatar
+    // como erro as requisições que ele mesmo cancela.
+    await observacao.conferirEstabilidade();
     await page.goBack();
     await esperar404Generica(page, url);
     await observacao.conferirEstabilidade();
@@ -359,8 +372,13 @@ test("A1 - 404 sem hash e 404 de projeto preservam URL, conteúdo e HTTP 404", a
     await hidratar(page);
     if (rota.startsWith("/projetos")) await pularParaConteudo(page);
     const url = rota + (rota.startsWith("/projetos") ? "#main-content" : "");
+    // T231: as duas usam a 404 genérica, e sair dela troca de documento.
+    await page.evaluate(() => {
+      document.documentElement.dataset.documento404 = "true";
+    });
     await navegar(page, "Sobre");
     await esperarRota(page, browser, "/sobre");
+    await expect(page.locator("html")).not.toHaveAttribute("data-documento404", "true");
     await page.goBack();
     await esperarRota(page, browser, url);
     await page.goForward();
@@ -395,32 +413,75 @@ test("A1/F4 - Ler descrição nas três superfícies mantém a F1 e o teclado", 
   }
 });
 
-test("A1 - Voltar da 404 com Sobre pendente não classifica Sobre como 404", async ({
-  page,
-  browser,
-}) => {
-  let liberarSobre!: () => void;
-  const portao = new Promise<void>((resolve) => (liberarSobre = resolve));
-  let retidas = 0;
+// Aciona "Sobre" na 404 e volta uma entrada com o documento ainda pendente. O
+// Playwright bloqueia comandos nesse intervalo: a própria página aciona os passos
+// e guarda o que o visitante veria antes de a resposta chegar.
+async function voltarComSobrePendente(page: Page, motor: string) {
+  let liberar!: () => void;
+  const portao = new Promise<void>((resolve) => (liberar = resolve));
+  let documentoRetido = false;
+  let documentoCancelado = false;
+  page.on("requestfailed", (requisicao) => {
+    if (
+      requisicao.resourceType() === "document" &&
+      new URL(requisicao.url()).pathname === "/sobre"
+    ) {
+      documentoCancelado = true;
+    }
+  });
   await page.route(
     (url) => url.pathname === "/sobre",
     async (rota) => {
-      if (rota.request().resourceType() === "document") return rota.continue();
-      retidas++;
+      if (rota.request().resourceType() === "document") documentoRetido = true;
       await portao;
       await rota.continue().catch(() => {});
     },
   );
+  await page.evaluate(() => {
+    const ver = () => ({
+      url: location.pathname + location.hash,
+      h1: document.querySelector("h1")?.textContent,
+    });
+    const espera: unknown[] = [];
+    setTimeout(() => document.querySelector<HTMLElement>('nav a[href="/sobre"]')!.click(), 50);
+    setTimeout(() => {
+      espera.push(ver());
+      history.back();
+    }, 800);
+    setTimeout(() => {
+      espera.push(ver());
+      sessionStorage.setItem("espera", JSON.stringify(espera));
+    }, 1500);
+  });
+  await expect.poll(() => documentoRetido).toBe(true);
+  await page.waitForTimeout(2200);
+  // Prova do cancelamento: sem ela, uma carga atrasada passaria despercebida.
+  if (motor === "chromium") await expect.poll(() => documentoCancelado).toBe(true);
+  liberar();
+  if (motor !== "chromium") await page.waitForURL(/\/sobre$/);
+  await page.waitForLoadState("networkidle");
+  return JSON.parse((await page.evaluate(() => sessionStorage.getItem("espera"))) ?? "null");
+}
+
+// T231: com o documento pendente, cancelar a carga ao voltar cabe ao navegador. O
+// Chromium permanece na 404; Firefox e WebKit seguem para o destino acionado.
+test("A1 - Voltar da 404 com Sobre pendente não classifica Sobre como 404", async ({
+  page,
+  browser,
+  browserName,
+}) => {
   const liberar = await pularAntesDaHidratacao(page, "/rota-inexistente");
   liberar();
   await hidratar(page);
-  await navegar(page, "Sobre");
-  await expect.poll(() => retidas).toBeGreaterThan(0);
-  await expect(page.locator("h1")).toHaveText("Página não encontrada");
-  await page.goBack();
-  liberarSobre();
-  await esperar404Generica(page, "/rota-inexistente");
-  await navegar(page, "Sobre");
+  const h1 = "Página não encontrada";
+  expect(await voltarComSobrePendente(page, browserName)).toEqual([
+    { url: "/rota-inexistente#main-content", h1 },
+    { url: "/rota-inexistente", h1 },
+  ]);
+  if (browserName === "chromium") {
+    await esperar404Generica(page, "/rota-inexistente");
+    await navegar(page, "Sobre");
+  }
   await esperarRota(page, browser, "/sobre");
   const conferir = await vigiar(page);
   await pularParaConteudoFocado(page);
@@ -437,53 +498,100 @@ async function pularParaConteudoFocado(page: Page) {
   await expect(page.locator("main#main-content")).toBeFocused();
 }
 
-test("A1 - Voltar entre fragmentos da 404 cancela Sobre pendente", async ({ page }) => {
-  let liberarSobre!: () => void;
-  const portao = new Promise<void>((resolve) => (liberarSobre = resolve));
-  let retidas = 0;
-  await page.route(
-    (url) => url.pathname === "/sobre",
-    async (rota) => {
-      if (rota.request().resourceType() === "document") return rota.continue();
-      retidas++;
-      await portao;
-      await rota.continue().catch(() => {});
-    },
-  );
+test("A1 - Voltar entre fragmentos da 404 com Sobre pendente mantém URL e conteúdo", async ({
+  page,
+  browser,
+  browserName,
+}) => {
   await abrir(page, "/rota-inexistente");
   await pularParaConteudo(page);
   await page.evaluate(() => {
     location.hash = "outro-fragmento";
   });
   await expect(page).toHaveURL(/#outro-fragmento$/);
-  await navegar(page, "Sobre");
-  await expect.poll(() => retidas).toBeGreaterThan(0);
-  await expect(page.locator("h1")).toHaveText("Página não encontrada");
+  const h1 = "Página não encontrada";
+  expect(await voltarComSobrePendente(page, browserName)).toEqual([
+    { url: "/rota-inexistente#outro-fragmento", h1 },
+    { url: "/rota-inexistente#main-content", h1 },
+  ]);
+  if (browserName === "chromium") {
+    await esperar404GenericaSemEstado(page, "/rota-inexistente#main-content");
+    await page.goForward();
+    await esperar404GenericaSemEstado(page, "/rota-inexistente#outro-fragmento");
+  } else {
+    await esperarRota(page, browser, "/sobre");
+  }
   await page.goBack();
-  await esperar404GenericaSemEstado(page, "/rota-inexistente#main-content");
-  liberarSobre();
-  await page.waitForLoadState("networkidle");
-  await esperar404GenericaSemEstado(page, "/rota-inexistente#main-content");
-  await page.goForward();
-  await esperar404GenericaSemEstado(page, "/rota-inexistente#outro-fragmento");
-  await page.goBack();
-  await esperar404GenericaSemEstado(page, "/rota-inexistente#main-content");
+  // O WebKit descarta a entrada do fragmento, também numa página sem Next.js.
+  await esperar404GenericaSemEstado(
+    page,
+    browserName === "webkit" ? "/rota-inexistente" : "/rota-inexistente#main-content",
+  );
 });
 
-test("F1 - âncora da home: Voltar da ficha retorna aos projetos em destaque", async ({
+test("F1 - âncora da home: Voltar da ficha retorna ao catálogo", async ({
   page,
   browser,
+  browserName,
 }) => {
   await abrir(page, "/");
-  await page.getByRole("link", { name: "Ver projetos em destaque" }).click();
-  await expect(page.locator("h2#projects-title")).toBeFocused();
-  await page.getByRole("link", { name: "Ver detalhes de Nana Silva" }).click();
+  await page.getByRole("link", { name: "Ler em texto" }).click();
+  await expect(page.locator("h2#catalogo")).toBeFocused();
+  const abrirFicha = page.getByRole("link", { name: "Ver detalhes de Nana Silva" });
+  const saida = await afastarSe(page, abrirFicha, "catalogo");
+  await abrirFicha.click();
   await esperarRota(page, browser, "/projetos/nana-silva");
 
   await page.goBack();
-  await esperarRota(page, browser, "/#projects-title");
-  await expect(page.locator("h2#projects-title")).toBeInViewport();
+  await esperarRota(page, browser, "/#catalogo");
+  await esperarRetornoAoTrecho(page, browserName, "catalogo", saida);
 });
+
+// O teclado precisa alcançar a origem por Voltar em qualquer motor, inclusive
+// quando a leitura já passou muito do destino do fragmento.
+test("F1 - Voltar à ficha com fragmento devolve o trecho e o foco", async ({
+  page,
+  browser,
+  browserName,
+}) => {
+  const ficha = "/projetos/nana-silva";
+  await abrir(page, ficha);
+  await page
+    .getByRole("navigation", { name: "Nesta ficha" })
+    .getByRole("link", { name: "Contexto", exact: true })
+    .click();
+  await expect(page.locator("h2#contexto")).toBeFocused();
+  const curriculo = page.getByRole("link", { name: "Ver currículo" });
+  const saida = await afastarSe(page, curriculo, "contexto");
+  await curriculo.click();
+  await esperarRota(page, browser, "/curriculo");
+
+  await page.goBack();
+  await esperarRota(page, browser, ficha + "#contexto");
+  await esperarRetornoAoTrecho(page, browserName, "contexto", saida);
+});
+
+/** Rola até o link de saída, já longe do destino, e devolve a posição. */
+async function afastarSe(page: Page, saida: Locator, id: string) {
+  await saida.scrollIntoViewIfNeeded();
+  await expect(page.locator(`h2#${id}`)).not.toBeInViewport();
+  return page.evaluate(() => scrollY);
+}
+
+/**
+ * Voltar devolve o trecho e o foco (spec 002, sessão 2026-12-23). A posição é do
+ * navegador: o Chromium vai ao destino do fragmento, e Firefox e WebKit restauram
+ * o ponto da saída, como prevê o HTML. Cada motor é cobrado pelo que faz.
+ */
+async function esperarRetornoAoTrecho(page: Page, motor: string, id: string, saida: number) {
+  const destino = page.locator(`h2#${id}`);
+  await expect(destino).toBeFocused();
+  if (motor === "chromium") await expect(destino).toBeInViewport();
+  else
+    await expect
+      .poll(async () => Math.abs((await page.evaluate(() => scrollY)) - saida))
+      .toBeLessThanOrEqual(2);
+}
 
 test("F1 - índice da ficha: fragmentos diferentes e Voltar até a ficha sem fragmento", async ({
   page,
@@ -509,7 +617,7 @@ test("F1 - mesmo fragmento duas vezes não cria entrada nem quebra o Voltar", as
   browser,
 }) => {
   await abrir(page, "/");
-  const ancora = page.getByRole("link", { name: "Ver projetos em destaque" });
+  const ancora = page.getByRole("link", { name: "Ler em texto" });
   await ancora.click();
   const tamanho = await page.evaluate(() => history.length);
   await ancora.click();
@@ -518,7 +626,7 @@ test("F1 - mesmo fragmento duas vezes não cria entrada nem quebra o Voltar", as
   await esperarRota(page, browser, "/sobre");
 
   await page.goBack();
-  await esperarRota(page, browser, "/#projects-title");
+  await esperarRota(page, browser, "/#catalogo");
   await page.goBack();
   await esperarRota(page, browser, "/");
 });

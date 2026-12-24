@@ -24,6 +24,7 @@ export default async function Image({ params }: OgImageProps) {
   }
 
   return renderOgImage({
+    astro: projeto.slug,
     indice: `Ficha · ${projeto.slug}`,
     titulo: projeto.titulo,
     descricao: truncar(projeto.resumo, 160),

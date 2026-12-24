@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Plataforma de Portfólio · maquete</title>
+    <link rel="stylesheet" href="maquete.css" />
+  </head>
+  <body class="p-ficha">
+    <header class="topo">
+      <a class="marca" href="http://localhost:3001/">Jefferson Nunes<i>.</i></a>
+      <nav aria-label="Principal">
+        <ul role="list">
+          <li><a href="http://localhost:3001/">Início</a></li>
+          <li><a href="projetos.html" aria-current="page">Projetos</a></li>
+          <li><a href="roadmap.html">Roadmap</a></li>
+          <li><a href="sobre.html">Sobre</a></li>
+          <li><a href="curriculo.html">Currículo</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main>
+      <article class="ficha">
+        <div class="astro" aria-hidden="true">
+          <img
+            src="img/plataforma-portfolio-nucleo.webp"
+            alt=""
+            data-vista="nucleo"
+            class="ativa"
+          /><img src="img/plataforma-portfolio-manto.webp" alt="" data-vista="manto" /><img
+            src="img/plataforma-portfolio-crosta.webp"
+            alt=""
+            data-vista="crosta"
+          />
+        </div>
+        <div class="leitura">
+          <header>
+            <h1>Plataforma de Portfólio</h1>
+            <p class="meta"><span>Em andamento</span><span>Web</span><span>Autoral</span></p>
+            <p class="lead">
+              Portfólio profissional publicado na Vercel, com fichas pré-renderizadas em Next.js,
+              conteúdo versionado, testes automatizados e integração contínua.
+            </p>
+            <p class="acoes">
+              <a
+                href="https://github.com/jeffnunespy/portfolio-web"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Ver código-fonte</a
+              >
+            </p>
+            <nav class="camadas" aria-label="Nesta ficha">
+              <ul role="list">
+                <li>
+                  <a href="#contexto">Contexto<small>núcleo</small></a>
+                </li>
+                <li>
+                  <a href="#decisoes">Decisões<small>manto</small></a>
+                </li>
+                <li>
+                  <a href="#entrega">Entrega<small>crosta</small></a>
+                </li>
+                <li>
+                  <a href="#limitacoes">Limitações<small>atmosfera</small></a>
+                </li>
+              </ul>
+            </nav>
+          </header>
+          <section data-camada="nucleo" id="contexto">
+            <h2>Contexto</h2>
+            <p class="problema">
+              Falta de um canal único e versionado para apresentar projetos, competências e
+              trajetória a recrutadores e clientes.
+            </p>
+            <p>
+              A plataforma reúne currículo e estudos de caso, com evidências disponíveis no código
+              público. O catálogo reúne projetos implementados. O roadmap registra o escopo
+              planejado.
+            </p>
+            <h3>Objetivo</h3>
+            <p>
+              Permitir que recrutadores consultem minha trajetória, conheçam as decisões e
+              limitações de cada projeto e encontrem as fontes que sustentam as competências do
+              perfil.
+            </p>
+            <h3>Minha responsabilidade</h3>
+            <p>Mantenho os requisitos e o conteúdo do portfólio e acompanho sua publicação.</p>
+          </section>
+          <section data-camada="manto" id="decisoes">
+            <h2>Decisões relevantes</h2>
+            <ol role="list" class="decisoes">
+              <li>
+                <h3>Páginas pré-renderizadas e componentes reutilizáveis</h3>
+                <p>
+                  A interface usa rotas do Next.js App Router e componentes React reutilizáveis, com
+                  TypeScript e CSS puro. Os papéis tipográficos, cores e espaçamentos documentados
+                  em DESIGN.md orientam as páginas e os componentes.
+                </p>
+              </li>
+              <li>
+                <h3>Conteúdo versionado e validado no build</h3>
+                <p>
+                  Perfil e projetos são mantidos em JSON no Git. lib/content.ts valida campos
+                  obrigatórios, slugs, links e arquivos locais referenciados. O build falha quando
+                  uma competência do perfil não aparece entre as competências demonstradas por algum
+                  projeto implementado.
+                </p>
+              </li>
+              <li>
+                <h3>Testes unitários, de navegação e de acessibilidade</h3>
+                <p>
+                  Vitest cobre a validação e os componentes. Playwright verifica fluxos públicos
+                  como navegação, currículo, fichas, metadados e recuperação de páginas
+                  inexistentes. Os testes com axe-core verificam critérios automatizáveis de
+                  acessibilidade com alvo WCAG 2.1 AA.
+                </p>
+              </li>
+              <li>
+                <h3>Integração contínua e promoção à produção</h3>
+                <p>
+                  No Node.js 24, o job quality do GitHub Actions verifica dependências de produção,
+                  formatação, lint, tipos, testes e build. O Deployment Check da Vercel aguarda o
+                  sucesso de quality na master para promover o build ao domínio público.
+                </p>
+              </li>
+            </ol>
+          </section>
+          <section data-camada="crosta" id="entrega">
+            <h2>Funcionalidades principais</h2>
+            <ul role="list" class="linhas">
+              <li>
+                Catálogo de projetos implementados, com destaques na home e estudos de caso com
+                decisões, limitações e links para as fontes.
+              </li>
+              <li>Currículo em HTML e PDF para download.</li>
+              <li>
+                Roadmap de projetos planejados, separado do catálogo e da comprovação de
+                competências.
+              </li>
+            </ul>
+            <h3>Stack</h3>
+            <ul role="list" class="corrida">
+              <li>Next.js</li>
+              <li>React</li>
+              <li>TypeScript</li>
+              <li>CSS puro</li>
+              <li>Node.js</li>
+              <li>Git</li>
+              <li>Vitest</li>
+              <li>Playwright</li>
+              <li>axe-core</li>
+              <li>GitHub Actions</li>
+              <li>Vercel</li>
+            </ul>
+          </section>
+          <section data-camada="crosta" id="limitacoes">
+            <h2>Limitações conhecidas</h2>
+            <ul role="list" class="linhas">
+              <li>
+                O conteúdo é editado em arquivos no repositório. Atualizações exigem novo build e
+                publicação.
+              </li>
+              <li>
+                A validação de links externos confere o formato. A disponibilidade desses destinos
+                depende dos serviços de origem.
+              </li>
+              <li>
+                A cobertura automatizada tem alcance limitado. O roteiro humano de teclado, leitor
+                de tela, zoom e aparelho físico segue pendente.
+              </li>
+            </ul>
+            <h3>Próximos passos</h3>
+            <ul role="list" class="linhas">
+              <li>
+                Executar e registrar as inspeções humanas de T055, incluindo teclado, leitor de tela
+                real, zoom de 200% e celular físico.
+              </li>
+            </ul>
+          </section>
+        </div>
+      </article>
+      <a class="proximo" href="nana-silva.html"
+        ><span>Próximo projeto</span><strong>Nana Silva</strong
+        ><img src="img/nana-silva-crosta.webp" alt=""
+      /></a>
+    </main>
+    <footer>
+      <h2>Vamos conversar.</h2>
+      <p>
+        Para conversar sobre os projetos ou oportunidades, envie um e-mail ou fale pelo LinkedIn.
+      </p>
+      <p class="acoes">
+        <a class="acao" href="mailto:jeffnunesxavier@gmail.com">Enviar e-mail</a
+        ><a
+          href="https://www.linkedin.com/in/jefferson-nunes-7bb309122/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Falar pelo LinkedIn</a
+        ><a href="https://github.com/jeffnunespy" target="_blank" rel="noopener noreferrer"
+          >Ver GitHub</a
+        >
+      </p>
+      <p class="nota">
+        © 2026 Jefferson Nunes. Todos os direitos reservados. <a href="#">Privacidade</a>
+      </p>
+    </footer>
+    <script src="maquete.js"></script>
+  </body>
+</html>

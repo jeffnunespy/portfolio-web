@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { negarWebgl } from "./cena";
 import { getPerfil, getProjetosImplementados } from "../../lib/content";
 
 const perfil = getPerfil();
@@ -18,40 +19,36 @@ const arquivosNomeados = [
   ".github/workflows/ci.yml",
 ] as const;
 
-test("US1 - nome, posicionamento e todas as competências estão na primeira dobra", async ({
+test("US1 - nome e posicionamento abrem a página; competências ficam a uma ação", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
-  await expect(page.getByRole("heading", { level: 1, name: perfil.nome })).toBeVisible();
-  await expect(page.getByText(perfil.tituloPosicionamento, { exact: true })).toBeVisible();
-  await expect(page.getByText(perfil.descricaoPosicionamento, { exact: true })).toBeVisible();
+  const abertura = page.getByRole("region", { name: perfil.nome, exact: true });
+  await expect(page.getByRole("heading", { level: 1, name: perfil.nome })).toHaveCount(1);
+  // toBeVisible sozinho aceita conteúdo fora da viewport. Medir protege SC-001.
+  for (const item of [
+    abertura.getByRole("heading", { level: 1, name: perfil.nome }),
+    abertura.getByText(perfil.tituloPosicionamento, { exact: true }),
+    abertura.getByRole("link", { name: "Ler em texto" }),
+  ]) {
+    await expect(item).toBeInViewport({ ratio: 1 });
+  }
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+
+  await abertura.getByRole("link", { name: "Ler em texto" }).click();
+  await expect(page.locator("h2#catalogo")).toBeFocused();
+  await expect(page.getByText(perfil.descricaoPosicionamento, { exact: true })).toBeInViewport({
+    ratio: 1,
+  });
   for (const { area, competencias } of perfil.competenciasPorArea) {
     const grupo = page
       .locator(".competency-card")
-      .filter({ has: page.getByRole("heading", { level: 3, name: area, exact: true }) });
-    await expect(grupo).toBeVisible();
+      .filter({ has: page.getByRole("heading", { level: 4, name: area, exact: true }) });
     for (const competencia of competencias)
-      await expect(grupo.getByText(competencia, { exact: true })).toBeVisible();
+      await expect(grupo.getByText(competencia, { exact: true })).toBeInViewport({ ratio: 1 });
   }
-  // toBeVisible sozinho aceita conteúdo fora da viewport. Medir cada item protege SC-001.
-  const foraDaDobra = await page
-    .locator(
-      ".home-name, .home-intro__role, .home-intro__description, .home-competencies h2, .competency-card h3, .competency-card li",
-    )
-    .evaluateAll((elements) =>
-      elements
-        .filter((el) => {
-          const r = el.getBoundingClientRect();
-          return r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth;
-        })
-        .map((el) => el.textContent),
-    );
-  expect(foraDaDobra).toEqual([]);
-  expect(await page.evaluate(() => scrollY)).toBe(0);
-  const projectsLink = page.getByRole("link", { name: "Ver projetos em destaque" });
-  await expect(projectsLink).toHaveAttribute("href", "#projects-title");
   await expect(
     page.getByText(
       `${implementados.length} projetos implementados, com suas decisões e limitações.`,
@@ -183,8 +180,8 @@ test("US1 - comprovação e projetos permanecem disponíveis sem JavaScript", as
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("http://localhost:3001/");
-  await page.getByRole("link", { name: "Ver projetos em destaque" }).click();
-  await expect(page.locator("#projects-title")).toBeFocused();
+  await page.getByRole("link", { name: "Ler em texto" }).click();
+  await expect(page.locator("#catalogo")).toBeFocused();
   await page.locator("#estrutura summary").click();
   await expect(page.locator("#estrutura .structure-notes__inner")).toBeVisible();
   await conferirFontesDescritas(page);
@@ -199,20 +196,23 @@ test("US1 - comprovação e projetos permanecem disponíveis sem JavaScript", as
 });
 
 for (const width of [390, 1280]) {
-  test(`US1 - salto aos destaques por teclado permite abrir uma ficha em ${width}px`, async ({
+  test(`US1 - salto ao catálogo por teclado permite abrir uma ficha em ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 844 });
+    await negarWebgl(page);
     await page.goto("/");
-    await page.getByRole("link", { name: "Ver projetos em destaque" }).focus();
+    // Sem cena, as ações do 3D saem antes de contar os Tabs.
+    await expect(page.locator('[data-cena="indisponivel"]')).toBeVisible();
+    await page.getByRole("link", { name: "Ler em texto" }).focus();
     await page.keyboard.press("Enter");
-    const title = page.getByRole("heading", { name: "Trabalho em prática.", exact: true });
+    const title = page.getByRole("heading", { name: "Catálogo de projetos", exact: true });
     await expect(title).toBeFocused();
     await expect(title).toBeInViewport();
     const primeiroProjeto = destaques[0];
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
     const link = page.getByRole("link", { name: `Ver detalhes de ${primeiroProjeto.titulo}` });
+    // Roadmap, todas as fichas e a primeira ficha: nada além disso no caminho.
+    for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
     await expect(link).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(`/projetos/${primeiroProjeto.slug}`);

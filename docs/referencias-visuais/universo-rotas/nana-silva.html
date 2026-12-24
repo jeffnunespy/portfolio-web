@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Nana Silva · maquete</title>
+    <link rel="stylesheet" href="maquete.css" />
+  </head>
+  <body class="p-ficha">
+    <header class="topo">
+      <a class="marca" href="http://localhost:3001/">Jefferson Nunes<i>.</i></a>
+      <nav aria-label="Principal">
+        <ul role="list">
+          <li><a href="http://localhost:3001/">Início</a></li>
+          <li><a href="projetos.html" aria-current="page">Projetos</a></li>
+          <li><a href="roadmap.html">Roadmap</a></li>
+          <li><a href="sobre.html">Sobre</a></li>
+          <li><a href="curriculo.html">Currículo</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main>
+      <article class="ficha">
+        <div class="astro" aria-hidden="true">
+          <img src="img/nana-silva-nucleo.webp" alt="" data-vista="nucleo" class="ativa" /><img
+            src="img/nana-silva-manto.webp"
+            alt=""
+            data-vista="manto"
+          /><img src="img/nana-silva-crosta.webp" alt="" data-vista="crosta" />
+        </div>
+        <div class="leitura">
+          <header>
+            <h1>Nana Silva</h1>
+            <p class="meta"><span>Em andamento</span><span>Web</span><span>Profissional</span></p>
+            <p class="lead">
+              Portfólio-catálogo de tatuagens com Astro, conteúdo editado no Notion e contato pelo
+              WhatsApp, disponível em ambiente de validação na Cloudflare Pages.
+            </p>
+            <p class="acoes">
+              <a
+                class="acao"
+                href="https://nana-silva-validacao.pages.dev/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Abrir demonstração</a
+              ><a href="mailto:jeffnunesxavier@gmail.com">Solicitar acesso ao código</a>
+            </p>
+            <nav class="camadas" aria-label="Nesta ficha">
+              <ul role="list">
+                <li>
+                  <a href="#contexto">Contexto<small>núcleo</small></a>
+                </li>
+                <li>
+                  <a href="#decisoes">Decisões<small>manto</small></a>
+                </li>
+                <li>
+                  <a href="#entrega">Entrega<small>crosta</small></a>
+                </li>
+                <li>
+                  <a href="#limitacoes">Limitações<small>atmosfera</small></a>
+                </li>
+              </ul>
+            </nav>
+          </header>
+          <section data-camada="nucleo" id="contexto">
+            <h2>Contexto</h2>
+            <p class="problema">
+              Reunir desenhos de tatuagem e sua disponibilidade em um catálogo que a artista possa
+              atualizar pelo celular, sem editar código, encaminhando os interessados ao WhatsApp.
+            </p>
+            <p>
+              Projeto profissional desenvolvido para a tatuadora Nana Silva apresentar seus flashes,
+              informar disponibilidade e receber contatos. A artista mantém o conteúdo em um painel
+              privado no Notion, e o visitante consulta páginas estáticas. O site está publicado em
+              ambiente de validação, com verificações operacionais ainda pendentes.
+            </p>
+            <h3>Objetivo</h3>
+            <p>
+              Permitir que visitantes encontrem um desenho, consultem suas informações e iniciem uma
+              conversa com a artista, mantendo a edição do catálogo acessível pelo celular.
+            </p>
+            <h3>Minha responsabilidade</h3>
+            <p>
+              Responsável pelo desenvolvimento completo da solução: site, integração com o Notion,
+              processamento de imagens, automação de publicação, testes e publicação na Cloudflare.
+            </p>
+          </section>
+          <section data-camada="manto" id="decisoes">
+            <h2>Decisões relevantes</h2>
+            <ol role="list" class="decisoes">
+              <li>
+                <h3>Site estático com conteúdo preparado no build</h3>
+                <p>
+                  As páginas são geradas com Astro a partir de modelos de conteúdo validados. O
+                  visitante recebe arquivos estáticos, sem depender de consultas ao Notion para
+                  montar o catálogo nem receber suas credenciais.
+                </p>
+              </li>
+              <li>
+                <h3>Notion como painel editorial</h3>
+                <p>
+                  O conteúdo é mantido no Notion para permitir edição pelo celular. Uma interface
+                  TypeScript separa a apresentação da origem dos dados e permite usar fixtures nos
+                  testes sem acessar o painel real.
+                </p>
+              </li>
+              <li>
+                <h3>Automação separada do site</h3>
+                <p>
+                  Um Cloudflare Worker agendado compara a assinatura do conteúdo com o manifesto
+                  publicado e solicita um build quando há diferença. O estado técnico fica em KV,
+                  separando a detecção de alterações da entrega das páginas ao visitante.
+                </p>
+              </li>
+              <li>
+                <h3>Imagens derivadas com cache de build</h3>
+                <p>
+                  O pipeline com Sharp gera e reutiliza versões das imagens para a publicação
+                  estática. Apenas os derivados registrados no build são copiados para a saída,
+                  mantendo os originais e o cache fora dos arquivos públicos.
+                </p>
+              </li>
+            </ol>
+          </section>
+          <section data-camada="crosta" id="entrega">
+            <h2>Funcionalidades principais</h2>
+            <ul role="list" class="linhas">
+              <li>
+                Catálogo de flashes disponíveis e reservados, com páginas individuais e ampliação
+                das artes
+              </li>
+              <li>
+                Ações de contato pelo WhatsApp com mensagem preenchida conforme o desenho e sua
+                disponibilidade
+              </li>
+              <li>
+                Edição de flashes, textos e dúvidas frequentes em fontes de conteúdo do Notion
+              </li>
+              <li>
+                Publicação estática e automação agendada para detectar alterações no conteúdo e
+                solicitar um novo build
+              </li>
+              <li>
+                Processamento de imagens com redimensionamento, formatos otimizados e cache de
+                derivados
+              </li>
+              <li>
+                Filtro de autorização e revogação para impedir a inclusão de fotos sem autorização
+                no próximo build
+              </li>
+            </ul>
+            <h3>Stack</h3>
+            <ul role="list" class="corrida">
+              <li>Astro</li>
+              <li>TypeScript</li>
+              <li>CSS puro</li>
+              <li>Node.js</li>
+              <li>Notion API</li>
+              <li>Sharp</li>
+              <li>Cloudflare Pages</li>
+              <li>Cloudflare Workers e KV</li>
+              <li>Vitest</li>
+              <li>Playwright e axe-core</li>
+              <li>GitHub Actions</li>
+            </ul>
+          </section>
+          <section data-camada="crosta" id="limitacoes">
+            <h2>Limitações conhecidas</h2>
+            <ul role="list" class="linhas">
+              <li>
+                O WhatsApp concentra atendimento e negociação; o site não confirma reservas nem
+                processa pagamentos.
+              </li>
+              <li>
+                Alterações editoriais dependem de um novo build para aparecer no site público.
+              </li>
+              <li>
+                Retirar uma foto do próximo build não comprova sua remoção de caches e publicações
+                anteriores; essa retirada exige verificação operacional.
+              </li>
+              <li>
+                O ambiente publicado é de validação; os testes reais de dispositivos, desempenho,
+                recuperação e capacidade ainda precisam ser concluídos.
+              </li>
+            </ul>
+            <h3>Próximos passos</h3>
+            <ul role="list" class="linhas">
+              <li>
+                Concluir as verificações reais de navegação, WhatsApp, acessibilidade e desempenho
+                com o conteúdo final.
+              </li>
+              <li>
+                Validar a retirada de fotos nos URLs antigos e os procedimentos de recuperação da
+                publicação.
+              </li>
+              <li>
+                Verificar a consistência entre o conteúdo das páginas e o manifesto quando há edição
+                durante o build.
+              </li>
+            </ul>
+          </section>
+        </div>
+      </article>
+      <a class="proximo" href="plataforma-portfolio.html"
+        ><span>Próximo projeto</span><strong>Plataforma de Portfólio</strong
+        ><img src="img/plataforma-portfolio-crosta.webp" alt=""
+      /></a>
+    </main>
+    <footer>
+      <h2>Vamos conversar.</h2>
+      <p>
+        Para conversar sobre os projetos ou oportunidades, envie um e-mail ou fale pelo LinkedIn.
+      </p>
+      <p class="acoes">
+        <a class="acao" href="mailto:jeffnunesxavier@gmail.com">Enviar e-mail</a
+        ><a
+          href="https://www.linkedin.com/in/jefferson-nunes-7bb309122/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Falar pelo LinkedIn</a
+        ><a href="https://github.com/jeffnunespy" target="_blank" rel="noopener noreferrer"
+          >Ver GitHub</a
+        >
+      </p>
+      <p class="nota">
+        © 2026 Jefferson Nunes. Todos os direitos reservados. <a href="#">Privacidade</a>
+      </p>
+    </footer>
+    <script src="maquete.js"></script>
+  </body>
+</html>

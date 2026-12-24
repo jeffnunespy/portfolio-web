@@ -5,9 +5,27 @@ Este roteiro operacionaliza T055 e o
 Marcar uma inspeção humana somente depois de executá-la. Testes automatizados e capturas
 do agente são evidências complementares.
 
+> [!NOTE]
+> **Última publicação: 2026-12-24**, commit `b445f60`, [PR #82](https://github.com/jeffnunespy/portfolio-web/pull/82).
+> O proprietário homologou o portfólio, dispensou as verificações manuais complementares para esse merge
+> e aceitou os riscos residuais ([decisão](https://github.com/jeffnunespy/portfolio-web/pull/82#issuecomment-8017830688)).
+> As linhas "Pendente" abaixo não foram executadas por essa dispensa e continuam pendentes. As do preview
+> valem para o próximo candidato.
+
 ## Versão a validar
 
 Registrar o SHA, o preview e a execução de CI correspondentes ao candidato em validação.
+
+### Publicação de 2026-12-24 — Universo Portfólio
+
+| Item        | Registro                                                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Commit      | `b445f60` na `master`; head revisado `f31d333`                                                                                     |
+| CI          | [`quality` do push da `master`](https://github.com/jeffnunespy/portfolio-web/actions/runs/51493173515), concluído às 02:48:12Z     |
+| Deployment  | `8oetNJSi82XB9LpRX2zRBcm3A4vz`, BUILD_ID `dzJp3vMBqOyNOnIVuR5a8`, servido a partir da amostra de 02:48:18Z                         |
+| Verificação | [30 de 30 no domínio público](https://github.com/jeffnunespy/portfolio-web/pull/82#issuecomment-8018139372), Chromium automatizado |
+| Não coberto | GPU real, aparelho físico, leitor de tela, Firefox e WebKit no domínio público                                                     |
+| Reversão    | `32994cd`, BUILD_ID `-MnZhjleDEaoqH6f098kb`; exige autorização própria                                                             |
 
 ### Registro histórico — atualização operacional de 2026-10-29
 
@@ -79,6 +97,10 @@ Usar o build de produção local e registrar pessoa, data, navegador, sistema e 
 | Pendente | Conteúdo no leitor    | Nana é anunciada como em validação, com código privado e contato; o roadmap permanece planejamento. O diagrama anuncia três etapas em lista; pontos e imagens decorativos não repetem informação.      |
 | Pendente | Aviso de privacidade  | Abrir `/privacidade` pelo rodapé, conferir foco e ordem de leitura, títulos e links de contato com leitor de tela. Conferir zoom real de 200% e leitura em celular.                                    |
 | Pendente | Currículo e links     | Abrir o PDF, conferir uma página e consistência com o perfil. Seguir GitHub, LinkedIn e demonstração de Nana; conferir o destino do e-mail e identificar eventual bloqueio de acesso.                  |
+
+Registro parcial de celular físico: 2026-12-23 · proprietário · Motorola Edge 60 Fusion · Preview de
+`dadf011` · experiência visual, navegação e desempenho satisfatórios. Sistema, navegador e orientação não
+informados; iOS/Safari não testado. A linha segue pendente até completar esses dados.
 
 Modelo de registro: `data · pessoa · dispositivo/SO · navegador/leitor · cenário · resultado · evidência ou problema`.
 

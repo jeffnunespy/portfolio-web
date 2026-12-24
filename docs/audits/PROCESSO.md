@@ -245,8 +245,11 @@ O CI cobre Chromium e build local na porta 3001. Na Vercel os chunks usam
 `/_next/static/immutable/chunks/`; interceptações locais podem não casar. Adaptar
 harness hospedado preservando guardas e asserções, sem declarar equivalência automática.
 
-R05: orientação por fragmento (:target, foco e rolagem) no retorno não garantida em
-Firefox/WebKit; asserção :target da suíte cobre Chromium. Limitações observadas
+R05: no retorno a uma entrada com fragmento, vindo de outra rota, Firefox e WebKit restauram
+a posição da saída, e o produto devolve o foco ao destino do fragmento (spec 002, D6). O seletor
+`:target` continua não garantido neles; a asserção `:target` da suíte cobre Chromium. A regressão
+de foco só aparece no CI pelo unitário `tests/unit/FragmentHistory.test.tsx`, porque o Chromium
+devolve o foco sozinho. Limitações observadas
 em outros motores ou ambientes exigem evidência própria; não são automaticamente
 abrangidas por R05. Evidências históricas: [AUD03/F1 — PR #41](https://github.com/jeffnunespy/portfolio-web/pull/41)
 e [encerramento técnico dirigido AUD03](pr47-opcao-a-20261106/encerramento-tecnico.md).

@@ -1,0 +1,1132 @@
+/* Universo (spec 002). Herda tinta, marfim, laranja e Geologica de globals.css. */
+
+/* O cabeçalho do site paira sobre a cena; o rodapé encerra o catálogo. */
+body:has(.raiz) > header {
+  position: absolute;
+  z-index: 6;
+  inset: 0 0 auto;
+}
+body:has(.raiz) > footer {
+  position: relative;
+  z-index: 5;
+  margin-top: 0;
+  background: var(--ground);
+}
+body:has(.raiz[data-universo="viagem"]) > header {
+  background: linear-gradient(to bottom, rgb(5 7 6 / 0.75) 60%, transparent);
+}
+body:has(.raiz[data-universo="viagem"]) > footer {
+  display: none;
+}
+
+.raiz {
+  --espaco: #050706;
+  --veu: 5 7 6;
+  --apoio: #bfc3ba;
+  --margem: var(--gutter);
+  --topo: 5.5rem;
+  --sair: cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+.cenario {
+  overflow-wrap: normal;
+}
+.raiz button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.raiz svg {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+/* Ações que só o script executa guardam o lugar até ele chegar. */
+.raiz:not([data-hidratado="true"]) [data-so-script],
+.raiz[data-cena="indisponivel"] [data-so-script] {
+  visibility: hidden;
+}
+@media (scripting: none) {
+  .raiz [data-so-script] {
+    display: none;
+  }
+}
+
+.cenario {
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--espaco);
+}
+.raiz[data-universo="viagem"] .cenario {
+  container: viagem / size;
+  height: 100vh;
+  height: 100svh;
+}
+.raiz[data-universo="viagem"] .catalogo,
+.raiz[data-universo="catalogo"] .cenario {
+  display: none;
+}
+.palco,
+.palco canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.palco canvas {
+  user-select: none;
+}
+/* Só a viagem captura o gesto; na abertura, o toque rola a página. */
+.raiz[data-universo="viagem"] .palco canvas {
+  touch-action: none;
+}
+.palco {
+  opacity: 0;
+  transition: opacity 900ms ease-out;
+}
+.palco[data-pronto="true"] {
+  opacity: 1;
+}
+
+/* Abertura: o ponto final do nome é a estrela. ----------------------- */
+.abertura {
+  position: relative;
+  z-index: 3;
+  align-self: flex-end;
+  width: 100%;
+  padding: calc(var(--topo) + 1rem) var(--margem)
+    max(clamp(2rem, 8vh, 5.5rem), calc(env(safe-area-inset-bottom) + 1.5rem));
+  pointer-events: none;
+  transition:
+    opacity 700ms ease-out,
+    filter 900ms ease-out,
+    visibility 0s 900ms;
+}
+.raiz:not([data-fase="abertura"]) .abertura {
+  opacity: 0;
+  filter: blur(10px);
+  visibility: hidden;
+}
+.raiz[data-fase="abertura"] .abertura {
+  transition: opacity 500ms ease-out;
+}
+.abertura h1 {
+  font-size: clamp(3.9rem, 12.5vw, 11rem);
+  font-weight: 200;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+.abertura h1:focus-visible {
+  outline: none;
+}
+.abertura h1 > span {
+  display: block;
+  width: fit-content;
+}
+.abertura h1 > span + span {
+  margin-left: 0.55em;
+}
+/* Com a cena pronta, a estrela real substitui o caractere. */
+.ponto {
+  margin-left: 0.09em;
+  color: var(--accent);
+  transition: opacity 600ms ease-out 300ms;
+}
+.ponto[data-pronto="true"] {
+  opacity: 0;
+}
+.abertura p {
+  max-width: 34ch;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  margin-top: 1.75rem;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+.partida {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 2rem;
+  margin-top: 2rem;
+  pointer-events: auto;
+}
+/* A ação principal e o aviso que a substitui dividem a mesma célula. */
+.partida > div {
+  display: grid;
+  grid-template-columns: 15rem;
+  align-items: center;
+}
+.partida > div > * {
+  grid-area: 1 / 1;
+}
+.partida :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  text-decoration: underline;
+  text-decoration-color: rgb(231 228 218 / 0.4);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.4em;
+  transition:
+    color 180ms ease-out,
+    text-decoration-color 180ms ease-out;
+}
+.partida :is(a, button):hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+.raiz .partida .principal {
+  justify-content: center;
+  padding-inline: 1.75rem;
+  background: var(--accent);
+  color: var(--ground);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 180ms ease-out;
+}
+.raiz .partida .principal:hover {
+  background: var(--ink);
+  color: var(--ground);
+}
+.raiz .partida .principal[aria-busy="true"] {
+  background: var(--line);
+  color: var(--ink);
+}
+.abertura .aviso {
+  width: 25rem;
+  max-width: none;
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--focus);
+}
+.controles {
+  position: absolute;
+  z-index: 7;
+  top: calc((var(--topo) - 44px) / 2);
+  right: var(--margem);
+  display: flex;
+  gap: 0 1.5rem;
+}
+.raiz .controles button {
+  min-height: 44px;
+  font-size: 0.875rem;
+  text-shadow: 0 1px 10px rgb(var(--veu));
+}
+/* Só existe enquanto há movimento a pausar, e guarda o lugar até a cena chegar. */
+.raiz .movimento {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 44px;
+}
+.raiz .movimento svg {
+  fill: currentColor;
+  stroke-width: 1.4;
+}
+.raiz:not([data-cena="pronta"]) .movimento {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .raiz .movimento {
+    display: none;
+  }
+}
+.controles button:hover {
+  color: var(--accent);
+}
+.raiz .pular {
+  position: absolute;
+  z-index: 6;
+  right: var(--margem);
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  min-height: 44px;
+  font-size: 0.9375rem;
+  text-shadow: 0 1px 10px rgb(var(--veu));
+}
+.pular:hover {
+  color: var(--accent);
+}
+
+/* Nomes no espaço --------------------------------------------------- */
+.rotulos,
+.nomesLuas {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.raiz .rotulos button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  max-width: 13rem;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow:
+    0 0 14px rgb(var(--veu)),
+    0 1px 4px rgb(var(--veu));
+  pointer-events: none;
+  transition:
+    opacity 300ms ease-out,
+    color 180ms ease-out;
+}
+.raiz .rotulos button[data-realce="true"] {
+  color: var(--accent);
+}
+.rotulos button span {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 300;
+  color: var(--apoio);
+}
+.raiz .rotulos button[data-tipo="nebulosa"] {
+  font-weight: 300;
+}
+.raiz .rotulos button[data-tipo="estrela"] {
+  max-width: 9rem;
+}
+@media (max-width: 799px), (max-width: 899px) and (orientation: portrait) {
+  .raiz .rotulos button[data-tipo="nebulosa"] {
+    max-width: 9.25rem;
+  }
+}
+/* A classificação do que existe se lê inteira, em uma linha. */
+.raiz .rotulos button[data-tipo="planeta"] {
+  max-width: none;
+}
+@container viagem (max-width: 22.6rem) {
+  .raiz .rotulos button {
+    padding-block: 0.1rem;
+  }
+  .raiz .rotulos button[data-tipo="planeta"] {
+    max-width: 9.25rem;
+  }
+}
+/* Fora da constelação o nome recua, mas continua com contraste de leitura. */
+.raiz .rotulos button[data-apagado="true"] {
+  opacity: 0.85;
+  color: var(--apoio);
+  font-weight: 300;
+}
+/* Véu difuso: o nome precisa contrastar mesmo sobre a estrela ou um anel. */
+.rotulos button::before,
+.nomesLuas span::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -0.9rem -0.6rem;
+  background: radial-gradient(closest-side, rgb(var(--veu) / 0.8) 50%, transparent);
+}
+.rotulos button:focus-visible {
+  outline-offset: 0;
+}
+.nomesLuas span::before {
+  inset: -0.6rem -0.9rem;
+  background: radial-gradient(closest-side, rgb(var(--veu) / 0.9) 60%, transparent);
+}
+.nomesLuas span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding-inline: 0.35rem;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  text-shadow:
+    0 0 10px rgb(var(--veu)),
+    0 1px 3px rgb(var(--veu));
+}
+
+.mapa {
+  display: contents;
+}
+
+/* Constelações ------------------------------------------------------ */
+.constelacoes {
+  position: absolute;
+  z-index: 4;
+  inset: auto 0 0;
+  display: grid;
+  grid-template: "titulo lista" "estado lista" / 18rem 1fr;
+  align-items: center;
+  column-gap: 1.5rem;
+  padding: 2.5rem var(--margem) max(1rem, env(safe-area-inset-bottom));
+  font-size: 0.9375rem;
+  background: linear-gradient(to top, rgb(var(--veu) / 0.85), transparent);
+  pointer-events: none;
+}
+.constelacoes h2 {
+  grid-area: titulo;
+  align-self: end;
+  font-size: inherit;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.constelacoes p {
+  grid-area: estado;
+  align-self: start;
+  line-height: 1.4;
+  color: var(--muted);
+}
+/* As tecnologias quebram em linhas: nenhuma fica escondida atrás de uma rolagem. */
+.constelacoes div {
+  grid-area: lista;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 0.25rem;
+  pointer-events: auto;
+}
+.raiz .constelacoes .abrirLista {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  grid-area: abrir;
+  pointer-events: auto;
+}
+.abrirLista svg {
+  transition: transform 300ms var(--sair);
+}
+.abrirLista[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.raiz .constelacoes button {
+  flex: none;
+  min-height: 44px;
+  padding-inline: 0.55rem;
+  font-size: 0.875rem;
+  border-bottom: 1px solid transparent;
+  transition:
+    color 180ms ease-out,
+    border-color 180ms ease-out;
+}
+.constelacoes button:hover {
+  color: var(--accent);
+}
+.raiz .constelacoes button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.constelacoes button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Leitura de um astro ------------------------------------------------ */
+.painel {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: clamp(26rem, 39vw, 38rem);
+  padding: var(--topo) clamp(1.5rem, 4vw, 4.5rem) 0 clamp(1.5rem, 3vw, 3.5rem);
+  font-size: 1rem;
+  line-height: 1.6;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgb(var(--veu) / 0.72) 5rem,
+    rgb(var(--veu) / 0.9)
+  );
+  animation: revelar 900ms var(--sair) 350ms both;
+}
+@keyframes revelar {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateX(1.5rem);
+  }
+}
+.leitura {
+  flex: 1;
+  min-height: 0;
+  margin-inline: -0.5rem;
+  padding: clamp(1rem, 7vh, 5rem) 0.5rem 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.leitura h2 {
+  margin-bottom: 1rem;
+  font-size: clamp(2rem, 3.5vw, 3.25rem);
+  line-height: 1.08;
+}
+.leitura h2:focus-visible {
+  outline: none;
+}
+.leitura h3 {
+  margin: 1.75rem 0 0.4rem;
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.leitura > p + p {
+  margin-top: 0.75rem;
+}
+.leitura ul {
+  padding-left: 1.1rem;
+}
+.leitura li + li {
+  margin-top: 0.35rem;
+}
+.leitura li::marker {
+  color: var(--accent);
+}
+.lead {
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+.apoio,
+.resumo {
+  color: var(--apoio);
+}
+
+.leitura .classificacao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin-bottom: 0.75rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+.leitura .classificacao li {
+  margin: 0;
+}
+
+.camadas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-block: 1.75rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.raiz .camadas button {
+  min-height: 60px;
+  padding-block: 0.5rem 0.75rem;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  text-align: left;
+  transition:
+    color 180ms ease-out,
+    border-color 300ms ease-out;
+}
+.camadas button span {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.camadas button:hover {
+  color: var(--accent);
+}
+.raiz .camadas button[aria-selected="true"] {
+  border-color: var(--accent);
+  font-weight: 400;
+}
+.camadas button:focus-visible {
+  outline-offset: -2px;
+}
+.camada {
+  min-height: 8rem;
+  animation: assentar 600ms var(--sair) both;
+}
+@keyframes assentar {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+.estratos {
+  padding: 0;
+  list-style: none;
+}
+.leitura .estratos li + li {
+  margin-top: 0;
+}
+.raiz .estratos button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 48px;
+  padding-block: 0.5rem;
+  line-height: 1.35;
+  text-align: left;
+}
+.estratos button:hover,
+.raiz .estratos button[aria-expanded="true"] {
+  color: var(--accent);
+}
+.estratos svg {
+  transition: transform 300ms var(--sair);
+}
+.estratos button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.estratos button:focus-visible {
+  outline-offset: 0;
+}
+.estratos p {
+  padding-bottom: 0.9rem;
+  animation: assentar 500ms var(--sair) both;
+}
+
+.leitura .luas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+.leitura .luas li {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+}
+.raiz .luas button {
+  min-height: 44px;
+}
+.raiz .luas button,
+.acoes > * {
+  text-decoration: underline;
+  text-decoration-color: rgb(231 228 218 / 0.4);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+}
+.luas button:hover,
+.acoes > *:hover {
+  color: var(--accent);
+}
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  margin-top: 1rem;
+}
+.acoes > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 400;
+}
+.provas {
+  margin-top: 0.75rem;
+}
+.provas > :first-child {
+  color: var(--accent);
+}
+.leitura .codigo {
+  margin-top: 1.25rem;
+}
+.codigo + .acoes {
+  margin-top: 0;
+}
+.areas {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1.5rem;
+}
+.areas dt {
+  font-weight: 400;
+}
+.areas dd {
+  color: var(--apoio);
+}
+.leitura .sinais {
+  margin-top: 1.75rem;
+  padding: 0;
+  list-style: none;
+}
+.leitura .sinais li + li {
+  margin: 0;
+}
+.sinais a {
+  display: block;
+  padding-block: 0.8rem;
+  border-top: 1px solid var(--line);
+  font-size: 1.1875rem;
+  line-height: 1.35;
+  text-decoration: none;
+  transition: color 180ms ease-out;
+}
+.sinais a:hover {
+  color: var(--accent);
+}
+.sinais span {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--apoio);
+}
+.rota {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding-block: 0.75rem max(1.25rem, env(safe-area-inset-bottom));
+}
+.raiz .rota button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  font-weight: 400;
+  transition: color 180ms ease-out;
+}
+.rota button:hover {
+  color: var(--accent);
+}
+
+/* Catálogo em HTML --------------------------------------------------- */
+.catalogo {
+  position: relative;
+  z-index: 5;
+  padding: calc(var(--topo) + 1rem) var(--margem) var(--section-space);
+  background: var(--ground);
+}
+.raiz[data-universo="pagina"] .catalogo {
+  padding-top: var(--section-space);
+}
+.catalogo > * {
+  width: 100%;
+  max-width: var(--content-width);
+  margin-inline: auto;
+}
+.catalogoTopo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+}
+.catalogoTopo h2 {
+  font-size: var(--type-callout);
+}
+.catalogoTopo h2:focus-visible {
+  outline: none;
+}
+.catalogoTopo button {
+  min-height: 44px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+}
+.catalogoTopo button:hover {
+  color: var(--accent);
+}
+.perfil {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  gap: 2rem var(--column-gap);
+  padding-block: 2rem var(--section-space);
+}
+.perfil h3 {
+  margin-bottom: 1.25rem;
+  font-size: 1.25rem;
+}
+.apresentacao {
+  max-width: 48ch;
+}
+.camadasEmTexto {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 1.5rem var(--column-gap);
+  padding-top: 1rem;
+  font-size: 0.9375rem;
+}
+.camadasEmTexto h4 {
+  margin-bottom: 0.75rem;
+  font-size: 1.0625rem;
+  font-weight: 400;
+}
+.camadasEmTexto * + h4 {
+  margin-top: 1.5rem;
+}
+.camadasEmTexto :is(dd, li, p) {
+  max-width: var(--reading-measure);
+  color: var(--muted);
+}
+.camadasEmTexto dl > div + div {
+  margin-top: 0.9rem;
+}
+.camadasEmTexto dt {
+  color: var(--accent);
+}
+.camadasEmTexto ul {
+  padding-left: 1.1rem;
+}
+.futuros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 2.5rem var(--column-gap);
+  padding: 0;
+  list-style: none;
+}
+.futuros h3 {
+  margin-bottom: 0.75rem;
+}
+.futuros p + p,
+.futuros h3 + p {
+  margin-top: 0.6rem;
+  max-width: var(--reading-measure);
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+.futuros strong {
+  color: var(--ink);
+}
+
+/* Telas estreitas: o astro fica acima, a leitura sobe por baixo. ------- */
+@media (max-width: 899px) {
+  .perfil,
+  .camadasEmTexto {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .abertura h1 {
+    font-size: min(18.6vw, 8rem);
+  }
+  .abertura h1 > span + span {
+    margin-left: 0.3em;
+  }
+  .abertura p {
+    margin-top: 1.25rem;
+    font-size: 1.125rem;
+  }
+  .partida {
+    margin-top: 1.5rem;
+  }
+  .partida > div {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+  .abertura .aviso {
+    width: auto;
+  }
+  .leitura h2 {
+    margin-bottom: 0.6rem;
+    font-size: 1.875rem;
+  }
+  .lead {
+    font-size: 1.125rem;
+  }
+  .camadas {
+    margin-block: 1rem;
+  }
+  .camada {
+    min-height: 0;
+  }
+  .rota {
+    padding-block: 0.35rem max(0.5rem, env(safe-area-inset-bottom));
+  }
+  @keyframes subir {
+    from {
+      opacity: 0;
+      transform: translateY(2rem);
+    }
+  }
+}
+/* Celular deitado: nome, frase e ação principal cabem na primeira tela. */
+@media (min-width: 640px) and (max-width: 1023px) and (max-height: 560px) {
+  .abertura {
+    padding-top: calc(var(--topo) + 0.25rem);
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  .abertura h1 {
+    font-size: min(17vh, 8rem);
+  }
+  .abertura p {
+    max-width: none;
+    margin-top: 0.75rem;
+  }
+  .partida {
+    margin-top: 0.75rem;
+  }
+  .partida > div {
+    grid-template-columns: 15rem;
+    width: auto;
+  }
+}
+/* Com o cabeçalho em duas linhas sobra ainda menos altura. */
+@media (min-width: 640px) and (max-width: 760px) and (max-height: 560px) {
+  .abertura h1 {
+    font-size: min(14vh, 8rem);
+  }
+}
+@media (max-width: 899px) {
+  @container viagem not ((min-width: 40rem) and (max-height: 35rem)) {
+    .painel {
+      inset: auto 0 0;
+      width: auto;
+      /* Com texto ampliado, a leitura cresce até o cabeçalho. */
+      height: max(56svh, min(20rem, 100svh - var(--topo)));
+      padding: 0 1.25rem;
+      background: linear-gradient(
+        to bottom,
+        transparent,
+        rgb(var(--veu) / 0.88) 2.25rem,
+        rgb(var(--veu) / 0.96)
+      );
+      animation-name: subir;
+    }
+    .leitura {
+      padding-top: 2.25rem;
+      mask-image: linear-gradient(to bottom, transparent 1rem, #000 2.25rem);
+    }
+    .rota {
+      border-top: 1px solid var(--line);
+    }
+  }
+  /* Celular deitado: o astro à esquerda e a leitura ao lado, como no computador. */
+  @container viagem (min-width: 40rem) and (max-height: 35rem) {
+    .painel {
+      width: clamp(20rem, 48vw, 26rem);
+      padding-inline: 2rem 1.25rem;
+    }
+  }
+}
+
+/* O cabeçalho quebra em duas linhas; a ação divide a primeira com a assinatura. */
+@media (max-width: 760px) {
+  .raiz {
+    --topo: 7.5rem;
+  }
+  .controles {
+    top: 1rem;
+  }
+  .partida {
+    column-gap: 1rem;
+  }
+  .partida .movimento {
+    margin-inline: -0.4rem;
+  }
+}
+@media (max-width: 359px) {
+  .partida {
+    column-gap: 0.75rem;
+  }
+  .partida > :is(a, button) {
+    font-size: 0.875rem;
+  }
+}
+@media (min-width: 761px) {
+  body:has(.raiz[data-universo="viagem"]) > header > div {
+    padding-right: 8rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @media (min-width: 761px) {
+    body:has(.raiz[data-universo="viagem"]) > header > div {
+      padding-right: 10.5rem;
+    }
+  }
+  @media (min-width: 1100px) {
+    body:has(.raiz[data-universo="viagem"]) > header > div {
+      padding-right: 18rem;
+    }
+  }
+}
+/* Sem largura para o nome ao lado das outras ações, fica o ícone. */
+@media (max-width: 1099px) {
+  .movimento span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .controles {
+    gap: 0 0.5rem;
+  }
+}
+
+/* Pouca altura com a leitura ao lado: o texto começa logo abaixo do cabeçalho. */
+@container viagem (min-width: 40rem) and (max-height: 35rem) {
+  .leitura {
+    padding-top: 0.5rem;
+  }
+}
+
+/* Sem largura para a lista ao lado do título, ela desce para as próprias linhas. */
+@container viagem (max-width: 63.9rem) {
+  .constelacoes {
+    grid-template: "titulo estado" "lista lista" / auto 1fr;
+    column-gap: 1rem;
+  }
+  .constelacoes :is(h2, p) {
+    align-self: center;
+  }
+  .constelacoes div {
+    justify-content: flex-start;
+    margin-left: -0.55rem;
+  }
+}
+/* Celular: a lista inteira abre sobre o mapa, a pedido, e fecha ao escolher. */
+@container viagem (max-width: 47.9rem) or (max-height: 35rem) {
+  .constelacoes {
+    grid-template: "titulo abrir" "estado estado" / 1fr auto;
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+  .raiz .constelacoes .abrirLista {
+    display: inline-flex;
+  }
+  .constelacoes div {
+    position: absolute;
+    inset: auto 0 calc(100% - 2.5rem);
+    max-height: calc(100cqh - 100% - var(--topo));
+    margin: 0;
+    padding: 0.75rem calc(var(--margem) - 0.55rem);
+    overflow-y: auto;
+    background: var(--espaco);
+    border-top: 1px solid var(--line);
+  }
+  .constelacoes[data-aberta="false"] div {
+    display: none;
+  }
+  .constelacoes[data-aberta="true"] {
+    background: var(--espaco);
+  }
+}
+@container viagem (min-width: 40rem) and (max-height: 35rem) {
+  .constelacoes {
+    grid-template: "titulo estado abrir" / auto 1fr auto;
+  }
+}
+
+/*
+ * Tela pequena ou texto muito ampliado: o mapa não cabe sem sobrepor nomes. Os
+ * mesmos astros viram uma lista rolável, sem perder função.
+ */
+@container viagem (max-width: 15.9rem) or (max-height: 23.9rem) or
+  ((max-width: 47.5rem) and (max-height: 27rem)) {
+  .raiz:not([data-foco]) :is(.palco, .nomesLuas),
+  .raiz:not([data-foco]) .controles .movimento,
+  .raiz[data-foco] .mapa {
+    display: none;
+  }
+  .mapa {
+    position: absolute;
+    inset: var(--topo) 0 52px;
+    display: block;
+    padding: 0 var(--margem);
+    overflow-y: auto;
+    background: var(--espaco);
+  }
+  .rotulos,
+  .constelacoes {
+    position: static;
+    display: block;
+    padding: 0.5rem 0;
+    background: none;
+    pointer-events: auto;
+  }
+  .raiz .rotulos button {
+    position: static;
+    display: block;
+    visibility: visible !important;
+    transform: none !important;
+    width: 100%;
+    max-width: none !important;
+    min-height: 44px;
+    padding-inline: 0;
+    text-align: left;
+    pointer-events: auto;
+  }
+  .rotulos button::before {
+    display: none;
+  }
+  .rotulos button:focus-visible {
+    outline-offset: -2px;
+  }
+  .raiz .constelacoes .abrirLista {
+    display: none;
+  }
+  .constelacoes[data-aberta] div {
+    position: static;
+    display: flex;
+    max-height: none;
+    margin-left: -0.55rem;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .raiz:not([data-foco]) .controles {
+    top: auto;
+    bottom: 0;
+    padding-inline: 0.5rem;
+    background: var(--espaco);
+  }
+}
+/* A leitura só dispensa o astro quando ele não cabe nem ao lado nem acima dela. */
+@container viagem (max-width: 15.9rem) or (max-height: 18rem) or
+  ((max-height: 30rem) and (not (min-width: 40rem))) {
+  .raiz[data-foco] :is(.palco, .nomesLuas),
+  .raiz[data-foco] .controles .movimento {
+    display: none;
+  }
+  .painel {
+    inset: var(--topo) 0 52px;
+    display: block;
+    width: auto;
+    height: auto;
+    padding: 0 var(--margem);
+    overflow-y: auto;
+    background: var(--espaco);
+  }
+  .leitura h2 {
+    font-size: min(1.875rem, 13cqw);
+  }
+  .leitura {
+    padding-top: 1rem;
+    overflow: visible;
+    mask-image: none;
+  }
+  .camadas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .raiz[data-foco] .controles {
+    top: auto;
+    bottom: 0;
+    padding-inline: 0.5rem;
+    background: var(--espaco);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .raiz *,
+  .raiz {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .raiz .partida .principal {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+    forced-color-adjust: none;
+  }
+  .raiz .camadas button[aria-selected="true"],
+  .raiz .constelacoes button[aria-pressed="true"] {
+    border-color: Highlight;
+  }
+}

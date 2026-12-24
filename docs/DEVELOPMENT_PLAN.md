@@ -37,6 +37,11 @@
 
 ## Estado atual
 
+O portfólio está publicado na Vercel desde 2026-10-29. A feature seguinte,
+[`002-universo-portfolio`](../specs/002-universo-portfolio/plan.md), foi publicada em 2026-12-24 e teve o ciclo
+encerrado. Estado vigente e pendências em [`ACTIVE_CONTEXT.md`](ACTIVE_CONTEXT.md). O registro abaixo é
+histórico, de 2026-10-27.
+
 Gates de T110 em 2026-10-27: lint, tipos, 46 testes Vitest, build de produção e 90 testes
 Playwright, incluindo fluxos e acessibilidade, passaram. T111 corrige os três metadados JSON
 que ainda falhavam na formatação global, atualiza o sidecar local e registra o roteiro de

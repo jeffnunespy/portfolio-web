@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import AtalhosFicha from "../../../components/project/AtalhosFicha";
 import EvidenceLink from "../../../components/project/EvidenceLink";
+import PlanetaFicha from "../../../components/project/PlanetaFicha";
 import ProjectImage from "../../../components/project/ProjectImage";
-import ProjectMark from "../../../components/project/ProjectMark";
 import ProjectRecordFooter from "../../../components/project/ProjectRecordFooter";
 import ProjectStatusBadge from "../../../components/project/ProjectStatusBadge";
 import { getPerfil, getProjetosImplementados } from "../../../lib/content";
@@ -63,134 +64,128 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   return (
     <article className="project-detail">
-      <header className="project-detail__hero">
-        <h1>
-          <ProjectMark />
-          {projeto.titulo}
-        </h1>
-        <p className="page-intro__meta">Ficha · {projeto.slug}</p>
-        <p className="project-detail__lead">{projeto.resumo}</p>
-        <div className="project-card__meta" role="group" aria-label="Classificação do projeto">
-          <ProjectStatusBadge status={projeto.status} />
-          <span className="tag">{projeto.categoria}</span>
-          <span className="tag">{NATUREZA_LABEL[projeto.natureza]}</span>
-          {projeto.slug === "nana-silva" ? <span>Em validação</span> : null}
-        </div>
-        <nav className="project-detail__nav" aria-label="Nesta ficha">
-          <ul role="list">
-            <li>
-              <a href="#contexto">Contexto</a>
-            </li>
-            <li>
-              <a href="#minha-responsabilidade">Minha responsabilidade</a>
-            </li>
-            <li>
-              <a href="#decisoes">Decisões</a>
-            </li>
-            <li>
-              <a href="#limitacoes">Limitações</a>
-            </li>
-          </ul>
-        </nav>
-      </header>
+      <div className="project-detail__palco">
+        <PlanetaFicha slug={projeto.slug} />
+        <div className="project-detail__leitura">
+          <header className="project-detail__hero">
+            <h1>{projeto.titulo}</h1>
+            <p className="page-intro__meta">Ficha · {projeto.slug}</p>
+            <div className="project-card__meta" role="group" aria-label="Classificação do projeto">
+              <ProjectStatusBadge status={projeto.status} />
+              <span className="tag">{projeto.categoria}</span>
+              <span className="tag">{NATUREZA_LABEL[projeto.natureza]}</span>
+              {projeto.slug === "nana-silva" ? <span>Em validação</span> : null}
+            </div>
+            <p className="project-detail__lead">{projeto.resumo}</p>
+            <AtalhosFicha />
+          </header>
 
-      <section
-        className={`project-detail__visual-index${projeto.slug === "nana-silva" ? " project-detail__visual-index--textual" : ""}`}
-        aria-labelledby="visual-index-title"
-      >
-        <h2 id="visual-index-title">Apresentação e fontes</h2>
-        {projeto.slug !== "nana-silva" ? (
-          <ProjectImage
-            src={projeto.imagemApresentacao}
-            descriptionHref="#contexto"
-            descriptionLabel={`Ler descrição de ${projeto.titulo}`}
-          />
-        ) : null}
-        <div className="project-detail__visual-index-sources">
-          <p className="muted-label">Fonte e verificação</p>
-          <EvidenceLink
-            contatoEmail={perfil.contato.valor}
-            linkDemonstracao={projeto.linkDemonstracao}
-            linkRepositorio={projeto.linkRepositorio}
-            linkGithub={perfil.linkGithub}
-          />
-        </div>
-      </section>
+          <section
+            className={`project-detail__visual-index${projeto.slug === "nana-silva" ? " project-detail__visual-index--textual" : ""}`}
+            aria-labelledby="visual-index-title"
+          >
+            <h2 id="visual-index-title">Apresentação e fontes</h2>
+            {projeto.slug !== "nana-silva" ? (
+              <ProjectImage
+                src={projeto.imagemApresentacao}
+                descriptionHref="#contexto"
+                descriptionLabel={`Ler descrição de ${projeto.titulo}`}
+              />
+            ) : null}
+            <div className="project-detail__visual-index-sources">
+              <p className="muted-label">Fonte e verificação</p>
+              <EvidenceLink
+                contatoEmail={perfil.contato.valor}
+                linkDemonstracao={projeto.linkDemonstracao}
+                linkRepositorio={projeto.linkRepositorio}
+                linkGithub={perfil.linkGithub}
+              />
+            </div>
+          </section>
 
-      <div className="project-detail__content">
-        <section>
-          <h2 id="contexto" tabIndex={-1}>
-            Contexto
-          </h2>
-          <p>{projeto.contexto}</p>
-          <p>
-            <strong>Problema tratado:</strong> {projeto.problemaTratado}
-          </p>
-        </section>
+          {/* A ordem segue as camadas do planeta: núcleo, manto e crosta. */}
+          <div className="project-detail__content">
+            <section>
+              <h2 id="contexto" tabIndex={-1}>
+                Contexto
+              </h2>
+              <p className="project-detail__problem">
+                <strong>Problema tratado:</strong> {projeto.problemaTratado}
+              </p>
+              <p>{projeto.contexto}</p>
+            </section>
 
-        <section>
-          <h2>Objetivo</h2>
-          <p>{projeto.objetivo}</p>
-        </section>
+            <section className="project-detail__sub">
+              <h2>Objetivo</h2>
+              <p>{projeto.objetivo}</p>
+            </section>
 
-        <section>
-          <h2>Funcionalidades principais</h2>
-          <ul role="list">
-            {projeto.funcionalidadesPrincipais.map((funcionalidade) => (
-              <li key={funcionalidade}>{funcionalidade}</li>
-            ))}
-          </ul>
-        </section>
+            <section className="project-detail__sub">
+              <h2 id="minha-responsabilidade" tabIndex={-1}>
+                Minha responsabilidade
+              </h2>
+              <p>{projeto.responsabilidadeProprietario}</p>
+            </section>
 
-        <section>
-          <h2 id="minha-responsabilidade" tabIndex={-1}>
-            Minha responsabilidade
-          </h2>
-          <p>{projeto.responsabilidadeProprietario}</p>
-        </section>
+            <section>
+              <h2 id="decisoes" tabIndex={-1}>
+                Decisões relevantes
+              </h2>
+              <div className="decision-grid">
+                {projeto.decisoesRelevantes.map((decisao) => (
+                  <article
+                    className="decision-card"
+                    data-testid="decision-card"
+                    key={decisao.titulo}
+                  >
+                    <h3>{decisao.titulo}</h3>
+                    <p>{decisao.descricao}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
 
-        <section className="project-detail__wide">
-          <h2 id="decisoes" tabIndex={-1}>
-            Decisões relevantes
-          </h2>
-          <div className="decision-grid">
-            {projeto.decisoesRelevantes.map((decisao) => (
-              <article className="decision-card" data-testid="decision-card" key={decisao.titulo}>
-                <h3>{decisao.titulo}</h3>
-                <p>{decisao.descricao}</p>
-              </article>
-            ))}
+            <section>
+              <h2 id="entrega" tabIndex={-1}>
+                Funcionalidades principais
+              </h2>
+              <ul role="list">
+                {projeto.funcionalidadesPrincipais.map((funcionalidade) => (
+                  <li key={funcionalidade}>{funcionalidade}</li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="project-detail__sub">
+              <h2>Stack</h2>
+              <ul role="list" className="chip-list">
+                {projeto.stack.map((tecnologia) => (
+                  <li key={tecnologia}>{tecnologia}</li>
+                ))}
+              </ul>
+            </section>
+
+            <section>
+              <h2 id="limitacoes" tabIndex={-1}>
+                Limitações conhecidas
+              </h2>
+              <ul role="list">
+                {projeto.limitacoesConhecidas.map((limitacao) => (
+                  <li key={limitacao}>{limitacao}</li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="project-detail__sub">
+              <h2>Próximos passos</h2>
+              <ul role="list">
+                {projeto.proximosPassos.map((passo) => (
+                  <li key={passo}>{passo}</li>
+                ))}
+              </ul>
+            </section>
           </div>
-        </section>
-
-        <section>
-          <h2>Stack</h2>
-          <ul role="list" className="chip-list">
-            {projeto.stack.map((tecnologia) => (
-              <li key={tecnologia}>{tecnologia}</li>
-            ))}
-          </ul>
-        </section>
-
-        <section>
-          <h2 id="limitacoes" tabIndex={-1}>
-            Limitações conhecidas
-          </h2>
-          <ul role="list">
-            {projeto.limitacoesConhecidas.map((limitacao) => (
-              <li key={limitacao}>{limitacao}</li>
-            ))}
-          </ul>
-        </section>
-
-        <section>
-          <h2>Próximos passos</h2>
-          <ul role="list">
-            {projeto.proximosPassos.map((passo) => (
-              <li key={passo}>{passo}</li>
-            ))}
-          </ul>
-        </section>
+        </div>
       </div>
 
       <ProjectRecordFooter projeto={projeto} projetos={projetos} />
