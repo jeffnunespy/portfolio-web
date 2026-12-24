@@ -16,7 +16,14 @@ import {
   type Constelacao,
 } from "../../lib/universo";
 import type { Camada, Motor } from "./cena/motor";
-import { abrirTela, aposCarga, economizaDados } from "./contexto";
+import {
+  abrirTela,
+  aposCarga,
+  economizaDados,
+  movimentoPausado,
+  observarMovimento,
+  pausarMovimento,
+} from "./contexto";
 import Painel from "./Painel";
 import estilos from "./universo.module.css";
 
@@ -34,6 +41,23 @@ interface Props {
 }
 
 const semAssinatura = () => () => {};
+const noServidor = () => false;
+
+/** O nome diz a ação disponível; em tela estreita só o ícone aparece. */
+function BotaoMovimento({ pausado, aoAlternar }: { pausado: boolean; aoAlternar: () => void }) {
+  return (
+    <button type="button" className={estilos.movimento} onClick={aoAlternar}>
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d={pausado ? "M5 3l8 5-8 5z" : "M5 3v10M11 3v10"} stroke="currentColor" />
+      </svg>
+      <span>{pausado ? "Retomar movimento" : "Pausar movimento"}</span>
+    </button>
+  );
+}
+
+/** Altura da barra de constelações antes de ela existir, e a folga acima dela, em pixels. */
+const ALTURA_BARRA = 64;
+const RESPIRO_BARRA = 10;
 
 /** Fragmento da URL, se for um destino do universo; `undefined` para os demais. */
 function lerDestino(astros: Astro[]): string | null | undefined {
@@ -63,11 +87,10 @@ function gravarDestino(id: string | null) {
  * modo sobre ele. Antes da hidratação, sem script ou sem WebGL, resta o documento.
  */
 export default function Universo({ nome, posicionamento, astros, constelacoes, children }: Props) {
-  const hidratado = useSyncExternalStore(
-    semAssinatura,
-    () => true,
-    () => false,
-  );
+  const hidratado = useSyncExternalStore(semAssinatura, () => true, noServidor);
+  const pausado = useSyncExternalStore(observarMovimento, movimentoPausado, noServidor);
+  /** Dito ao leitor de tela só depois da ação: o nome do botão muda sob o foco. */
+  const [avisoMovimento, setAvisoMovimento] = useState("");
   const [fase, setFase] = useState<Fase>("abertura");
   const [cena, setCena] = useState<Cena>("aguardando");
   const [partida, setPartida] = useState<"formando" | "mapa" | null>(null);
@@ -76,6 +99,8 @@ export default function Universo({ nome, posicionamento, astros, constelacoes, c
   const [camada, setCamada] = useState<Camada>("problema");
   const [estrato, setEstrato] = useState(-1);
   const [tecnologia, setTecnologia] = useState<string | null>(null);
+  /** Em tela pequena a lista de tecnologias só ocupa o mapa quando pedida. */
+  const [listaAberta, setListaAberta] = useState(false);
 
   const motor = useRef<Motor | null>(null);
   const raiz = useRef<HTMLDivElement>(null);
@@ -84,6 +109,8 @@ export default function Universo({ nome, posicionamento, astros, constelacoes, c
   const camadaLuas = useRef<HTMLDivElement>(null);
   const rotulos = useRef(new Map<string, HTMLElement>());
   const listaAstros = useRef<HTMLElement>(null);
+  const barra = useRef<HTMLElement>(null);
+  const botaoLista = useRef<HTMLButtonElement>(null);
   const ponto = useRef<HTMLSpanElement>(null);
   const painel = useRef<HTMLElement>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -110,6 +137,7 @@ export default function Universo({ nome, posicionamento, astros, constelacoes, c
   /** Leva o estado a um destino já presente na URL. */
   const chegar = useCallback((id: string | null) => {
     setTecnologia(null);
+    setListaAberta(false);
     setCamada("problema");
     setEstrato(-1);
     setDestino(id);
@@ -221,6 +249,13 @@ export default function Universo({ nome, posicionamento, astros, constelacoes, c
           topo: () =>
             (document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0) -
             palco.current!.getBoundingClientRect().top,
+          base: () => {
+            const secao = barra.current;
+            // O respiro superior da barra é só o esmaecimento do fundo.
+            return secao
+              ? secao.clientHeight - parseFloat(getComputedStyle(secao).paddingTop) + RESPIRO_BARRA
+              : ALTURA_BARRA;
+          },
           aoSelecionar: (id) => acoes.current.viajar(id),
           aoTocarLua: (nomeLua) => acoes.current.ligarTecnologia(nomeLua),
           aoFormar: () => setFase("mapa"),
@@ -252,6 +287,8 @@ export default function Universo({ nome, posicionamento, astros, constelacoes, c
   }, [astros, constelacoes, tentativa, carregar]);
 
   /* A cena acompanha o estado; `pronta` repete tudo quando ela é refeita. */
+  // Antes dos demais: a viagem já começa parada para quem pausou.
+  useEffect(() => motor.current?.congelar(pausado), [pausado, pronta]);
   useEffect(() => {
     if (!pronta) return;
     if (fase === "abertura") motor.current?.recolher();
@@ -261,6 +298,9 @@ export default function Universo({ nome, posicionamento, astros, constelacoes, c
     if (foco) motor.current?.concluirAbertura();
     motor.current?.focar(foco);
   }, [foco, pronta]);
+  // A barra de constelações entra e sai com o mapa, e a frase da escolhida pode quebrar
+  // em duas linhas: a área livre muda junto.
+  useEffect(() => motor.current?.medir(), [fase, foco, modo, pronta, tecnologia]);
   useEffect(() => motor.current?.definirCamada(camada), [camada, foco, pronta]);
   useEffect(() => motor.current?.definirEstrato(estrato), [estrato, foco, pronta]);
   useEffect(() => motor.current?.destacar(tecnologia), [tecnologia, pronta]);
@@ -327,6 +367,11 @@ export default function Universo({ nome, posicionamento, astros, constelacoes, c
     viajar(volta);
   }, [viajar]);
 
+  const fecharLista = useCallback(() => {
+    setListaAberta(false);
+    botaoLista.current?.focus({ preventScroll: true });
+  }, []);
+
   const avancar = useCallback(
     (passo: number) => {
       const atual = astros.findIndex((item) => item.id === foco);
@@ -344,6 +389,7 @@ export default function Universo({ nome, posicionamento, astros, constelacoes, c
         if (modo === "catalogo") fecharCatalogo();
         else if (fase === "formando") motor.current?.concluirAbertura();
         else if (foco) viajar(null);
+        else if (listaAberta) fecharLista();
         else setTecnologia(null);
         return;
       }
@@ -365,7 +411,7 @@ export default function Universo({ nome, posicionamento, astros, constelacoes, c
       window.removeEventListener("keydown", aoTeclar);
       window.removeEventListener("click", aoClicar, true);
     };
-  }, [avancar, fase, fecharCatalogo, foco, modo, viajar]);
+  }, [avancar, fase, fecharCatalogo, fecharLista, foco, listaAberta, modo, viajar]);
 
   function reverAbertura() {
     gravarDestino(null);
@@ -375,6 +421,15 @@ export default function Universo({ nome, posicionamento, astros, constelacoes, c
     setFase("abertura");
   }
 
+  const botaoMovimento = (
+    <BotaoMovimento
+      pausado={pausado}
+      aoAlternar={() => {
+        pausarMovimento(!pausado);
+        setAvisoMovimento(pausado ? "Movimento retomado" : "Movimento pausado");
+      }}
+    />
+  );
   const viagemInerte = modo !== "viagem";
 
   return (
@@ -432,6 +487,7 @@ export default function Universo({ nome, posicionamento, astros, constelacoes, c
               {partida === "mapa" ? "Preparando o mapa" : "Ir direto ao mapa"}
             </button>
             <a href={`#${ID_CATALOGO}`}>Ler em texto</a>
+            {botaoMovimento}
           </div>
         </section>
 
@@ -471,18 +527,48 @@ export default function Universo({ nome, posicionamento, astros, constelacoes, c
           </nav>
 
           {modo === "viagem" && fase === "mapa" && !foco ? (
-            <section className={estilos.constelacoes} aria-labelledby="constelacoes-titulo">
+            <section
+              ref={barra}
+              className={estilos.constelacoes}
+              data-aberta={listaAberta}
+              aria-labelledby="constelacoes-titulo"
+              onBlur={({ currentTarget, relatedTarget }) => {
+                // A lista cobre parte do mapa: ao sair dela, os nomes voltam a aparecer.
+                if (relatedTarget && !currentTarget.contains(relatedTarget)) setListaAberta(false);
+              }}
+            >
               <h2 id="constelacoes-titulo">Constelações</h2>
               <p aria-live="polite">
                 {selecionada ? descreverConstelacao(selecionada) : "Tecnologias que ligam projetos"}
               </p>
-              <div role="group" aria-label="Destacar projetos por tecnologia">
+              <button
+                ref={botaoLista}
+                type="button"
+                className={estilos.abrirLista}
+                aria-expanded={listaAberta}
+                aria-controls="constelacoes-lista"
+                onClick={() => setListaAberta(!listaAberta)}
+              >
+                {constelacoes.length} tecnologias
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3 10l5-5 5 5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                </svg>
+              </button>
+              <div
+                id="constelacoes-lista"
+                role="group"
+                aria-label="Destacar projetos por tecnologia"
+              >
                 {constelacoes.map((item) => (
                   <button
                     key={item.tecnologia}
                     type="button"
                     aria-pressed={item.tecnologia === tecnologia}
-                    onClick={() => ligarTecnologia(item.tecnologia)}
+                    onClick={() => {
+                      ligarTecnologia(item.tecnologia);
+                      // O resultado aparece no mapa, que a lista aberta cobre.
+                      if (listaAberta) fecharLista();
+                    }}
                   >
                     {item.tecnologia}
                   </button>
@@ -536,15 +622,16 @@ export default function Universo({ nome, posicionamento, astros, constelacoes, c
         ) : null}
 
         {modo === "viagem" ? (
-          <button
-            ref={botaoCatalogo}
-            type="button"
-            className={estilos.lerEmTexto}
-            onClick={abrirCatalogo}
-          >
-            Ler em texto
-          </button>
+          <div className={estilos.controles}>
+            {botaoMovimento}
+            <button ref={botaoCatalogo} type="button" onClick={abrirCatalogo}>
+              Ler em texto
+            </button>
+          </div>
         ) : null}
+        <p role="status" className="visually-hidden">
+          {avisoMovimento}
+        </p>
       </div>
 
       <div className={estilos.catalogo}>

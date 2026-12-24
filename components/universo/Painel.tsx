@@ -160,20 +160,11 @@ function Planeta({
       </ol>
     ),
     interface: (
-      <>
-        <ul>
-          {astro.interface.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-        {astro.linkDemonstracao ? (
-          <p className={estilos.acoes}>
-            <a href={astro.linkDemonstracao} {...EXTERNO}>
-              Ver demonstração
-            </a>
-          </p>
-        ) : null}
-      </>
+      <ul>
+        {astro.interface.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
     ),
   };
 
@@ -196,6 +187,20 @@ function Planeta({
         ))}
       </ul>
       <p className={estilos.resumo}>{astro.resumo}</p>
+      {/* A prova vem antes da explicação: nenhum destino fica atrás de uma aba. */}
+      <p className={`${estilos.acoes} ${estilos.provas}`}>
+        {astro.linkDemonstracao ? (
+          <a href={astro.linkDemonstracao} {...EXTERNO}>
+            Ver demonstração
+          </a>
+        ) : null}
+        {astro.linkRepositorio ? (
+          <a href={astro.linkRepositorio} {...EXTERNO}>
+            Ver código-fonte
+          </a>
+        ) : null}
+        <Link href={`/projetos/${astro.id}`}>Ler o estudo de caso</Link>
+      </p>
       <div
         role="tablist"
         aria-label="Camadas do planeta"
@@ -227,6 +232,17 @@ function Planeta({
       >
         {conteudo[camada]}
       </div>
+      <h3>Minha responsabilidade</h3>
+      <p className={estilos.apoio}>{astro.responsabilidade}</p>
+      <h3>Limitações conhecidas</h3>
+      <p className={estilos.apoio}>{astro.limitacao}</p>
+      {astro.totalLimitacoes > 1 ? (
+        <p className={estilos.acoes}>
+          <Link href={`/projetos/${astro.id}#limitacoes`}>
+            Ver as {astro.totalLimitacoes} limitações
+          </Link>
+        </p>
+      ) : null}
       <h3>Tecnologias em órbita</h3>
       <ul className={estilos.luas}>
         {astro.tecnologias.map((tecnologia) => (
@@ -252,26 +268,20 @@ function Planeta({
           </li>
         ))}
       </ul>
-      <p className={estilos.acoes}>
-        <Link href={`/projetos/${astro.id}`}>Ler o estudo de caso</Link>
-        {astro.linkRepositorio ? (
-          <a href={astro.linkRepositorio} {...EXTERNO}>
-            Ver código-fonte
-          </a>
-        ) : null}
-        {astro.repositorio === "privado" && emailContato ? (
-          <a href={`mailto:${emailContato}?subject=Acesso ao código do projeto`}>
-            Solicitar acesso ao código
-          </a>
-        ) : null}
-      </p>
       {astro.repositorio === "publico" ? null : (
-        <p className={estilos.apoio}>
+        <p className={`${estilos.apoio} ${estilos.codigo}`}>
           {astro.repositorio === "privado"
             ? "Código privado, disponível mediante solicitação."
             : "Código não disponível publicamente."}
         </p>
       )}
+      {astro.repositorio === "privado" && emailContato ? (
+        <p className={estilos.acoes}>
+          <a href={`mailto:${emailContato}?subject=Acesso ao código do projeto`}>
+            Solicitar acesso ao código
+          </a>
+        </p>
+      ) : null}
     </>
   );
 }

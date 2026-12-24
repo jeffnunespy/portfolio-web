@@ -49,6 +49,8 @@ interface Opcoes {
   painel: () => HTMLElement | null;
   /** Altura coberta pelo cabeçalho do site. */
   topo: () => number;
+  /** Altura coberta pela barra de constelações, na base do mapa. */
+  base: () => number;
   aoSelecionar: (id: string) => void;
   aoTocarLua: (tecnologia: string) => void;
   aoFormar: () => void;
@@ -66,7 +68,12 @@ export interface Motor {
   definirEstrato(indice: number): void;
   destacar(tecnologia: string | null): void;
   realcar(id: string | null): void;
+  /** Fora de vista: nenhum quadro. */
   pausar(pausado: boolean): void;
+  /** O visitante parou o movimento: a cena só muda em resposta a ele. */
+  congelar(congelado: boolean): void;
+  /** O que cobre a cena mudou de tamanho: refaz a área livre. */
+  medir(): void;
   descartar(): void;
 }
 
@@ -77,6 +84,7 @@ interface Corpo {
   orbita: number;
   angulo: number;
   alto: number[];
+  baixo?: number[];
   altura: number;
   folga: number;
   pos: THREE.Vector3;
@@ -106,6 +114,30 @@ const FOV = 38;
 const TAN = Math.tan(((FOV / 2) * Math.PI) / 180);
 /** Abaixo desta altura o cabeçalho ocupa parte sensível da tela e sai da área do astro. */
 const BAIXO = 560;
+/** Metade da largura e da altura do sistema visto no mapa, com os nomes, em unidades da cena. */
+const MEIO_MAPA = {
+  paisagem: [43, 21.2],
+  baixo: [43, 18.5],
+  retrato: [25, 34],
+  estreito: [25, 31],
+};
+/** Custo a partir do qual algum nome cobre outro ou um astro vizinho. */
+const CONFLITO = 4000;
+/** Lados do astro onde o nome pode ficar, do preferido ao último recurso. */
+const LUGARES_NOME = [
+  [0, 1],
+  [0.5, 1],
+  [-0.5, 1],
+  [1, 0],
+  [-1, 0],
+  [1, 0.6],
+  [-1, 0.6],
+  [1, -0.6],
+  [-1, -0.6],
+  [0, -1],
+  [0.5, -1],
+  [-0.5, -1],
+];
 const rad = Math.PI / 180;
 const lim = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const rampa = (v: number, a: number, b: number) => {
@@ -115,22 +147,30 @@ const rampa = (v: number, a: number, b: number) => {
 
 /**
  * Composição: posições escolhidas para o quadro do mapa. `alto` é [órbita, ângulo]
- * em telas de retrato, onde os astros se distribuem na vertical.
+ * em telas de retrato, onde os astros se distribuem na vertical; `baixo`, em celular
+ * deitado, onde as nebulosas formam uma fileira ao fundo para os nomes caberem.
  */
-const LUGAR = {
+interface Lugar {
+  orbita: number;
+  angulo: number;
+  raio: number;
+  alto: number[];
+  baixo?: number[];
+}
+const LUGAR: Record<Exclude<TipoAstro, "estrela">, Lugar[]> = {
   planeta: [
-    { orbita: 20.5, angulo: 33, raio: 3.1, alto: [21.5, 43] },
-    { orbita: 14, angulo: 158, raio: 2.7, alto: [17, 149] },
+    { orbita: 20.5, angulo: 33, raio: 4.1, alto: [21.5, 43] },
+    { orbita: 16, angulo: 152, raio: 4.1, alto: [18, 145] },
     { orbita: 25, angulo: 95, raio: 2.4, alto: [27, 75] },
     { orbita: 17, angulo: 300, raio: 2.2, alto: [19, 280] },
   ],
   nebulosa: [
-    { orbita: 30, angulo: 325, raio: 8.6, alto: [23, 320] },
-    { orbita: 33, angulo: 212, raio: 10.5, alto: [22, 214] },
-    { orbita: 37, angulo: 248, raio: 9, alto: [35, 244] },
-    { orbita: 36, angulo: 290, raio: 8.4, alto: [34, 296] },
+    { orbita: 33, angulo: 325, raio: 7, alto: [24, 322], baixo: [40, 316] },
+    { orbita: 34, angulo: 214, raio: 7.6, alto: [24, 214], baixo: [40, 224] },
+    { orbita: 38, angulo: 248, raio: 7, alto: [35, 244], baixo: [32, 251] },
+    { orbita: 37, angulo: 290, raio: 6.8, alto: [34, 296], baixo: [32, 289] },
   ],
-  sonda: [{ orbita: 25, angulo: 73, raio: 1.15, alto: [25.5, 112] }],
+  sonda: [{ orbita: 25, angulo: 73, raio: 1.15, alto: [25.5, 112], baixo: [28, 80] }],
 };
 
 export async function criarMotor(op: Opcoes): Promise<Motor> {
@@ -249,12 +289,16 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
       const i = contagem[dados.tipo]++;
       const lista = LUGAR[dados.tipo];
       const lugar = lista[i % lista.length];
+      // Mais projetos que lugares: a composição se repete em órbitas maiores.
+      const volta = Math.floor(i / lista.length);
+      const repetir = ([orbita, angulo]: number[]) => [orbita + volta * 6, angulo + volta * 40];
       const base = {
         dados,
         raio: lugar.raio,
-        orbita: lugar.orbita + Math.floor(i / lista.length) * 6,
-        alto: lugar.alto,
-        angulo: (lugar.angulo + Math.floor(i / lista.length) * 40) * rad,
+        orbita: lugar.orbita + volta * 6,
+        alto: repetir(lugar.alto),
+        baixo: lugar.baixo && repetir(lugar.baixo),
+        angulo: (lugar.angulo + volta * 40) * rad,
         altura: 0,
         pos: new THREE.Vector3(),
         luas: [] as Lua[],
@@ -365,6 +409,7 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
     let formado = false;
     let criacao = 0;
     const preferencia = matchMedia("(prefers-reduced-motion: reduce)");
+    let congelado = false;
     let calmo = preferencia.matches;
     let pausado = false;
     let orbital = 0;
@@ -372,6 +417,7 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
     let altura = 0;
     let retrato = false;
     let topo = 0;
+    let base = 0;
     /** Leitura ao lado do astro, e não abaixo dele. Quem decide é a folha de estilos. */
     let lado = false;
 
@@ -386,11 +432,19 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
     /** Contribuição da mão: some sozinha a cada nova viagem. */
     const mao = { a: 0, e: 0, z: 0 };
 
+    const areaLivre = () => Math.max(altura - topo - base, 1);
+    /** Em celular deitado as órbitas se alargam: sobra largura e falta altura para os nomes. */
+    let abre = 1;
+    const abrir = () => {
+      abre = retrato ? 1 : lim(largura / areaLivre() / 2.3, 1, 1.5);
+    };
+
     function posicionar(c: Corpo, expansao: number) {
       if (!c.orbita) return;
-      const [fx, fz] = retrato ? [0.76, 1.3] : [1.3, 0.92];
-      const orbita = retrato ? c.alto[0] : c.orbita;
-      const angulo = retrato ? c.alto[1] * rad : c.angulo;
+      const [fx, fz] = retrato ? [0.76, 1.3] : [1.3 * abre, 0.92];
+      const proprio = retrato ? c.alto : altura < BAIXO ? c.baixo : undefined;
+      const orbita = proprio ? proprio[0] : c.orbita;
+      const angulo = proprio ? proprio[1] * rad : c.angulo;
       const passo = c.trilha ? orbital * 0.0018 * Math.pow(18 / orbita, 1.5) : 0;
       const a = angulo - passo + (1 - expansao) * 2.6;
       const r = orbita * expansao;
@@ -425,16 +479,25 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
         return;
       }
       if (!foco) {
-        const meia = retrato ? 25 : 43;
+        // O sistema cabe entre o cabeçalho e a barra, e não na tela inteira.
+        const livre = areaLivre() / altura;
+        const [meiaL, meiaA] = retrato
+          ? largura < 360
+            ? MEIO_MAPA.estreito
+            : MEIO_MAPA.retrato
+          : altura < BAIXO
+            ? MEIO_MAPA.baixo
+            : MEIO_MAPA.paisagem;
         Object.assign(meta, {
           x: 0,
           y: 0,
           z: 0,
-          d: Math.log(Math.max(meia / (TAN * aspecto), retrato ? 128 : 74)),
-          a: Math.round(cam.a / (Math.PI * 2)) * Math.PI * 2,
+          d: Math.log(Math.max((meiaL * abre) / (TAN * aspecto), meiaA / (TAN * livre))),
+          // Sem o arraste, que é somado depois: senão, medir de novo daria uma volta inteira.
+          a: Math.round((cam.a - mao.a) / (Math.PI * 2)) * Math.PI * 2,
           e: retrato ? 1.02 : 0.42,
           ox: 0,
-          oy: retrato ? 34 : 14,
+          oy: (base - topo) / 2 + altura * livre * (retrato ? 0.05 : 0.04),
         });
         return;
       }
@@ -495,8 +558,16 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
       const w = op.palco.clientWidth;
       const h = op.palco.clientHeight;
       if (!w || !h) return;
+      const cobertura = [topo, base];
       topo = op.topo();
-      if (w === largura && h === altura) return;
+      base = op.base();
+      if (w === largura && h === altura) {
+        if (!comecou || foco || (cobertura[0] === topo && cobertura[1] === base)) return;
+        abrir();
+        enquadrar();
+        if (calmo) saltar();
+        return;
+      }
       const primeira = !largura;
       largura = w;
       altura = h;
@@ -504,6 +575,8 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
       anterior = 0;
       const arranjo = [retrato, lado];
       retrato = w / h < 0.82;
+      abrir();
+      lugares.clear();
       aplicarDensidade();
       camera.aspect = w / h;
       for (const c of corpos) posicionar(c, comecou ? 1 : 0);
@@ -639,49 +712,130 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
         escala: altura / (2 * TAN * camera.position.distanceTo(p)),
       };
     }
-    const medidas = new WeakMap<HTMLElement, { w: number; h: number; em: number }>();
+    let medidas = new WeakMap<HTMLElement, { w: number; h: number }>();
     function tamanho(el: HTMLElement) {
       const antes = medidas.get(el);
-      if (antes && antes.em === largura) return antes;
-      const m = { w: el.offsetWidth, h: el.offsetHeight, em: largura };
+      if (antes) return antes;
+      const m = { w: el.offsetWidth, h: el.offsetHeight };
       if (m.w) medidas.set(el, m);
       return m;
     }
 
+    interface Caixa {
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+    }
+    const sobra = (a: Caixa, b: Caixa) =>
+      Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
+      Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+    /** Último lugar de cada nome: trocar de lado sem ganho faria o nome piscar. */
+    const lugares = new Map<Corpo, number>();
+
+    /**
+     * Todo astro à vista tem o nome à vista. Cada nome procura lugar em volta do seu
+     * astro, sempre entre o cabeçalho e a barra: primeiro sem cobrir outro nome, depois
+     * sem cobrir outro astro e, por fim, o mais perto do lugar natural, que é embaixo.
+     */
     function rotular() {
       const mostrar = formado && !foco;
-      const ocupados: { x: number; y: number; w: number; h: number }[] = [];
       // Projetos têm prioridade quando dois nomes disputam o mesmo lugar.
-      const peso = { estrela: 0, planeta: 1, sonda: 2, nebulosa: 3 };
-      const ordem = [...corpos].sort(
-        (a, b) => peso[a.dados.tipo] - peso[b.dados.tipo] || a.pos.z - b.pos.z,
+      const peso = { estrela: 1, planeta: 0, sonda: 2, nebulosa: 3 };
+      const vistos = [...corpos]
+        .sort((a, b) => peso[a.dados.tipo] - peso[b.dados.tipo] || a.pos.z - b.pos.z)
+        .flatMap((c) => {
+          const el = op.rotulos.get(c.dados.id);
+          if (!el) return [];
+          const p = projetar(c.pos);
+          const r = c.raio * escalaDe(c) * p.escala;
+          const fora =
+            !mostrar ||
+            p.atras ||
+            p.x < -r ||
+            p.x > largura + r ||
+            p.y < topo - r ||
+            p.y > altura - base + r;
+          if (fora) {
+            el.style.visibility = "hidden";
+            lugares.delete(c);
+            return [];
+          }
+          return [{ c, el, p, r }];
+        });
+      const discos = vistos
+        .filter(({ c }) => !c.nebulosa)
+        .map(({ c, p, r }) => {
+          // O anel claro também tira contraste do nome vizinho.
+          const largo = r * (c.planeta?.temAnel ? 1.6 : 1);
+          return { c, x: p.x - largo, y: p.y - r, w: 2 * largo, h: 2 * r };
+        });
+
+      const candidatos = new Map(
+        vistos.map(({ c, el, p, r }) => {
+          const { w, h } = tamanho(el);
+          // O nome da nebulosa pode entrar no gás; o dos demais fica fora do corpo.
+          const [rx, ry] = c.nebulosa
+            ? [r * 0.45, r * (altura < BAIXO ? 0.05 : 0.4)]
+            : c.sonda
+              ? [r * 1.7, r * 1.5]
+              : [r * 1.15, r * (c.planeta?.temAnel ? 1.24 : 1.06)];
+          const opcoes = LUGARES_NOME.map(([dx, dy], lugar) => {
+            const natural = p.y - h / 2 + dy * (ry + h / 2 + 4);
+            const x = lim(p.x - w / 2 + dx * (rx + w / 2 + 2), 4, largura - w - 4);
+            const caixa = { x, y: lim(natural, topo, altura - base - h), w, h };
+            let custo = lugar * 60 - (lugares.get(c) === lugar ? 200 : 0);
+            for (const o of discos) custo += sobra(caixa, o) * (o.c === c ? 1 : 8);
+            // Empurrado pela borda, o nome se afasta do astro que identifica.
+            custo += Math.abs(caixa.y - natural) * 12;
+            return { caixa, custo };
+          });
+          return [c, opcoes] as const;
+        }),
       );
-      for (const c of ordem) {
-        const el = op.rotulos.get(c.dados.id);
-        if (!el) continue;
-        if (!mostrar) {
-          el.style.visibility = "hidden";
-          continue;
+
+      /** Cada nome escolhe o melhor lugar diante dos outros, até ninguém querer mudar. */
+      function distribuir(ordem: Corpo[], partida: Map<Corpo, number>) {
+        const lugar = new Map(partida);
+        let total = Infinity;
+        for (let volta = 0; volta < 6; volta++) {
+          let soma = 0;
+          for (const c of ordem) {
+            let menor = Infinity;
+            let escolhido = 0;
+            for (const [i, { caixa, custo }] of candidatos.get(c)!.entries()) {
+              let com = custo;
+              for (const [outro, k] of lugar)
+                if (outro !== c && com < menor)
+                  com += sobra(caixa, candidatos.get(outro)![k].caixa) * 40;
+              if (com < menor) [menor, escolhido] = [com, i];
+            }
+            lugar.set(c, escolhido);
+            soma += menor;
+          }
+          if (soma >= total) break;
+          total = soma;
         }
-        const p = projetar(c.pos);
-        const { w, h } = tamanho(el);
-        const r =
-          c.raio *
-          escalaDe(c) *
-          p.escala *
-          (c.nebulosa ? 0.5 : c.sonda ? 1.5 : c.planeta?.temAnel ? 1.24 : 1.06);
-        const x = lim(p.x - w / 2, 10, largura - w - 10);
-        let y = p.y + r + 4;
-        for (let volta = 0; volta < 4; volta++) {
-          const bate = ocupados.find(
-            (o) => x < o.x + o.w - 10 && x + w - 10 > o.x && y < o.y + o.h && y + h > o.y,
-          );
-          if (!bate) break;
-          y = bate.y + bate.h + 1;
-        }
-        ocupados.push({ x, y, w, h });
-        const fora = p.atras || y > altura - 100 || y < topo;
-        el.style.visibility = fora ? "hidden" : "visible";
+        return { lugar, total };
+      }
+      const ordem = vistos.map(({ c }) => c);
+      for (const c of lugares.keys()) if (!candidatos.has(c)) lugares.delete(c);
+      let melhor = distribuir(ordem, lugares);
+      // Só quando sobra conflito vale procurar outra saída, e só por ganho claro: sem piscar.
+      if (melhor.total > CONFLITO) {
+        const porX = [...ordem].sort((a, b) => a.pos.x - b.pos.x);
+        const porZ = [...ordem].sort((a, b) => a.pos.z - b.pos.z);
+        for (const outra of [ordem, porX, porZ])
+          for (const sentido of [outra, [...outra].reverse()]) {
+            const tentativa = distribuir(sentido, new Map());
+            if (tentativa.total < melhor.total * 0.8) melhor = tentativa;
+          }
+      }
+      for (const { c, el } of vistos) {
+        const lugar = melhor.lugar.get(c)!;
+        const { x, y } = candidatos.get(c)![lugar].caixa;
+        lugares.set(c, lugar);
+        el.style.visibility = "visible";
         el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
         el.dataset.apagado = String(c.vida < 0.6);
         el.dataset.realce = String(realce === c.dados.id);
@@ -802,13 +956,15 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
       const n = criacao;
       const expansao = 1 - Math.pow(1 - rampa(n, 0.12, 1), 2.4);
       if (formado && !foco && !calmo) orbital += dt;
+      // Com o tempo parado a deriva não muda: pausar não desloca a câmera.
+      const deriva = formado && !foco ? Math.sin(t * 0.07) * 0.07 : 0;
 
       for (const c of corpos) posicionar(c, expansao);
 
       /* Câmera em duas molas encadeadas: parte devagar, chega devagar. */
       if (!calmo) {
         const alvo = { ...meta };
-        alvo.a += mao.a + (formado && !foco ? Math.sin(t * 0.07) * 0.07 : 0);
+        alvo.a += mao.a + deriva;
         alvo.e += mao.e;
         alvo.d += mao.z;
         const longe = Math.hypot(alvo.x - guia.x, alvo.z - guia.z);
@@ -822,7 +978,7 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
         }
       } else {
         for (const k of EIXOS) cam[k] = guia[k] = meta[k];
-        cam.a += mao.a;
+        cam.a += mao.a + deriva;
         cam.e += mao.e;
         cam.d += mao.z;
       }
@@ -878,7 +1034,10 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
         if (c.nebulosa) {
           // De longe, metade das amostras basta; de perto, todas.
           c.nebulosa.passos.value = focado && !leve ? 40 : leve ? 20 : 24;
-          c.nebulosa.vida.value = c.vida * rampa(n, 0.45, 1);
+          // No mapa, o que está planejado recua para o que já existe aparecer primeiro.
+          const recua = 1 - recuo;
+          c.nebulosa.vida.value = c.vida * rampa(n, 0.45, 1) * (1 - 0.38 * recua);
+          c.nebulosa.cinza.value = 0.4 * recua;
           c.nebulosa.abre.value +=
             ((focado ? 1 : 0) - c.nebulosa.abre.value) * (calmo ? 1 : passo * 0.4);
         }
@@ -897,6 +1056,7 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
           p.uniforms.raio.value = escala;
           p.uniforms.giro.value = t * 0.0042 + 0.1;
           p.uniforms.vida.value = Math.max(c.vida, 0.12);
+          p.uniforms.cheia.value = 0.28 * (1 - recuo) * rampa(n, 0.45, 1);
           const chegou = focado && Math.hypot(cam.x - c.pos.x, cam.z - c.pos.z) < c.raio * 2.2;
           const aberto = chegou && camada !== "interface";
           const lento = calmo ? 1 : 1 - Math.exp(-dt * (aberto ? 1.9 : 3.4));
@@ -1039,15 +1199,32 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
     }
 
     const aoRedimensionar = () => {
+      // Texto ampliado muda o tamanho dos nomes sem mudar o da cena.
+      medidas = new WeakMap();
+      lugares.clear();
       medir();
       acordar();
     };
     const observador = new ResizeObserver(aoRedimensionar);
     observador.observe(op.palco);
+    for (const el of op.rotulos.values()) observador.observe(el);
     const aoMudarVisibilidade = () => (document.hidden ? dormir() : acordar());
     document.addEventListener("visibilitychange", aoMudarVisibilidade);
     const aoMudarPreferencia = () => {
-      calmo = preferencia.matches;
+      const antes = calmo;
+      calmo = preferencia.matches || congelado;
+      if (calmo && !antes) {
+        if (comecou && !formado) concluirAbertura();
+        // Uma viagem em curso termina no destino, sem deslocamento.
+        else if (Math.hypot(cam.x - meta.x, cam.z - meta.z, cam.d - meta.d - mao.z) > 0.1)
+          esmaecer();
+      } else if (antes && !calmo) {
+        // A câmera parte de onde parou, e não de um alvo antigo.
+        for (const k of EIXOS) {
+          guia[k] = cam[k];
+          vGuia[k] = vCam[k] = 0;
+        }
+      }
       acordar();
     };
     preferencia.addEventListener("change", aoMudarPreferencia);
@@ -1112,10 +1289,19 @@ export async function criarMotor(op: Opcoes): Promise<Motor> {
         realce = id;
         acordar();
       },
+      medir() {
+        medir();
+        acordar();
+      },
       pausar(valor) {
         pausado = valor;
         if (valor) dormir();
         else acordar();
+      },
+      congelar(valor) {
+        if (valor === congelado) return;
+        congelado = valor;
+        aoMudarPreferencia();
       },
       descartar() {
         if (!vivo) return;

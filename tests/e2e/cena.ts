@@ -47,3 +47,9 @@ export const contarDesenhos = (page: Page) =>
 export async function esperarCena(page: Page) {
   await expect(page.locator('[data-cena="pronta"]')).toBeVisible({ timeout: 90_000 });
 }
+
+/** O botão da abertura ainda se apaga, já inerte, quando o da viagem aparece. */
+export const botaoMovimento = (page: Page, acao: "Pausar" | "Retomar") =>
+  page
+    .getByRole("button", { name: `${acao} movimento` })
+    .and(page.locator("button:not([inert] *)"));

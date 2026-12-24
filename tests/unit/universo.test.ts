@@ -87,6 +87,11 @@ describe("universo (spec 002)", () => {
       const astro = astros.find((item) => item.id === projeto.slug);
       if (astro?.tipo !== "planeta") throw new Error(`${projeto.slug} deveria ser planeta`);
       expect(astro.classificacao).toHaveLength(3);
+      // No mapa, o que existe se declara existente antes de dizer a situação.
+      expect(astro.legenda).toBe(`Implementado · ${projeto.status.toLowerCase()}`);
+      expect(astro.responsabilidade).toBe(projeto.responsabilidadeProprietario);
+      expect(astro.limitacao).toBe(projeto.limitacoesConhecidas[0]);
+      expect(astro.totalLimitacoes).toBe(projeto.limitacoesConhecidas.length);
       expect(astro.decisoes).toEqual(projeto.decisoesRelevantes);
       expect(astro.interface).toEqual(projeto.funcionalidadesPrincipais);
       const privado = projeto.linkRepositorio === "privado";

@@ -34,6 +34,10 @@ export interface AstroPlaneta {
   decisoes: DecisaoRelevante[];
   interface: string[];
   tecnologias: string[];
+  responsabilidade: string;
+  /** A primeira limitação registrada; a ficha traz todas. */
+  limitacao: string;
+  totalLimitacoes: number;
   linkDemonstracao?: string;
   repositorio: EstadoRepositorio;
   linkRepositorio?: string;
@@ -119,13 +123,16 @@ function montarPlaneta(projeto: Projeto): AstroPlaneta {
     tipo: "planeta",
     id: projeto.slug,
     nome: projeto.titulo,
-    legenda: projeto.status,
+    legenda: `Implementado · ${projeto.status.toLowerCase()}`,
     classificacao: [projeto.status, projeto.categoria, NATUREZA_LABEL[projeto.natureza]],
     resumo: projeto.resumo,
     problema: projeto.problemaTratado,
     decisoes: projeto.decisoesRelevantes,
     interface: projeto.funcionalidadesPrincipais,
     tecnologias: projeto.tecnologias,
+    responsabilidade: projeto.responsabilidadeProprietario,
+    limitacao: projeto.limitacoesConhecidas[0],
+    totalLimitacoes: projeto.limitacoesConhecidas.length,
     linkDemonstracao: projeto.linkDemonstracao,
     repositorio,
     linkRepositorio: repositorio === "publico" ? projeto.linkRepositorio : undefined,

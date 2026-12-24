@@ -420,6 +420,8 @@ export function criarPlaneta(r: Recursos, indice: number, estratos: number): Pla
     giro: { value: 0 },
     corte: corteCrosta,
     vida,
+    // Luz de frente: no mapa, o lado da noite também mostra o planeta.
+    cheia: { value: 0 },
     raio: { value: 1 },
     centro: { value: new THREE.Vector3() },
     ar: cor(pele.ar),
@@ -581,6 +583,8 @@ export function criarNebulosa(r: Recursos, indice: number) {
   const gas = GASES[indice % GASES.length];
   const vida = { value: 1 };
   const abre = { value: 0 };
+  /** 0 mantém as cores do gás; 1 deixa só a luz. */
+  const cinza = { value: 0 };
   const passos = { value: 24 };
   const camLocal = new THREE.Vector3();
   const geometria = new THREE.SphereGeometry(1, 32, 24);
@@ -625,7 +629,13 @@ export function criarNebulosa(r: Recursos, indice: number) {
     new THREE.ShaderMaterial({
       vertexShader: S.VS_GAS,
       fragmentShader: S.FS_GAS,
-      uniforms: { mapa: { value: alvo.texture }, captura: { value: captura }, recorte, vida },
+      uniforms: {
+        mapa: { value: alvo.texture },
+        captura: { value: captura },
+        recorte,
+        vida,
+        cinza,
+      },
       side: THREE.BackSide,
       transparent: true,
       depthWrite: false,
@@ -728,7 +738,7 @@ export function criarNebulosa(r: Recursos, indice: number) {
   }
   const grupo = new THREE.Group();
   grupo.add(malha, criarPontos(r, pos, cores, dado, vida, 26));
-  return { grupo, vida, abre, passos, defasagem, idade, capturar, compilar };
+  return { grupo, vida, abre, cinza, passos, defasagem, idade, capturar, compilar };
 }
 
 /* -------------------------------------------------------------- Sonda */

@@ -1,6 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
-import { getPerfil, getProjetosImplementados, getRoadmap } from "../../lib/content";
-import { aceitarRasterizadorDeTeste, contarDesenhos, esperarCena, negarWebgl } from "./cena";
+import { getPerfil, getProjetos, getProjetosImplementados, getRoadmap } from "../../lib/content";
+import {
+  aceitarRasterizadorDeTeste,
+  botaoMovimento,
+  contarDesenhos,
+  esperarCena,
+  negarWebgl,
+} from "./cena";
+import { montarConstelacoes } from "../../lib/universo";
 
 const perfil = getPerfil();
 const planejado = getRoadmap()[0];
@@ -13,6 +20,29 @@ const rotulo = (page: Page, nome: string) =>
   mapa(page).getByRole("button", { name: new RegExp(`^${nome}`) });
 const esperarHash = (page: Page, hash: string) =>
   expect(page).toHaveURL((url) => url.pathname === "/" && url.hash === hash);
+
+/** Nomes do mapa ocultos, cortados, sobrepostos ou sob o cabeçalho e a barra. */
+const falhasDosNomes = (page: Page) =>
+  page.evaluate(() => {
+    const caixa = (el: Element) => el.getBoundingClientRect();
+    const botoes = [...document.querySelectorAll('nav[aria-label="Astros"] button')];
+    const vistos = botoes.filter((el) => getComputedStyle(el).visibility === "visible");
+    const topo = caixa(document.querySelector(".site-header")!).bottom;
+    const base = caixa(document.querySelector("#constelacoes-titulo")!).top;
+    const falhas = botoes.length === vistos.length ? [] : ["nome oculto"];
+    for (const [i, el] of vistos.entries()) {
+      const a = caixa(el);
+      if (a.top < topo - 1 || a.bottom > base || a.left < 0 || a.right > innerWidth)
+        falhas.push(`fora: ${el.textContent}`);
+      for (const outro of vistos.slice(i + 1)) {
+        const b = caixa(outro);
+        const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (x > 1 && y > 1) falhas.push(`${el.textContent} × ${outro.textContent}`);
+      }
+    }
+    return falhas;
+  });
 
 test.describe("com a cena 3D", () => {
   // Movimento reduzido desenha sob demanda: o percurso não depende da taxa de quadros.
@@ -117,6 +147,135 @@ test.describe("com a cena 3D", () => {
     ).toBeVisible();
   });
 
+  test("mapa: todo nome aparece inteiro, sem cobrir outro, o cabeçalho ou a barra", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await esperarCena(page);
+    await page.getByRole("button", { name: "Ir direto ao mapa" }).click();
+    const total = getProjetos().length + 2;
+    for (const [width, height] of [
+      [740, 360],
+      [667, 375],
+      [844, 390],
+      [932, 430],
+      [640, 480],
+      [320, 568],
+      [360, 640],
+      [390, 844],
+      [768, 1024],
+      [1024, 640],
+      [1440, 900],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const nomes = mapa(page).getByRole("button");
+      const lista = await nomes
+        .first()
+        .evaluate((el) => getComputedStyle(el).position === "static");
+      // Em tela baixa demais para a cena, os mesmos astros viram uma lista rolável.
+      expect(lista, `${width}x${height}`).toBe(height < 380);
+      if (lista) {
+        for (const nome of await nomes.all()) {
+          await nome.scrollIntoViewIfNeeded();
+          await expect(nome).toBeInViewport({ ratio: 0.99 });
+        }
+        continue;
+      }
+      await expect.poll(() => falhasDosNomes(page), { message: `${width}x${height}` }).toEqual([]);
+      await expect(nomes).toHaveCount(total);
+    }
+  });
+
+  test("toda tecnologia em comum é alcançável, sem rolagem oculta, em qualquer tela", async ({
+    page,
+  }) => {
+    const tecnologias = montarConstelacoes(getProjetos()).map((item) => item.tecnologia);
+    await page.goto("/");
+    await esperarCena(page);
+    await page.getByRole("button", { name: "Ir direto ao mapa" }).click();
+    const grupo = page.getByRole("group", { name: "Destacar projetos por tecnologia" });
+    const abrir = page.getByRole("button", { name: `${tecnologias.length} tecnologias` });
+    for (const [width, height, recolhida] of [
+      [320, 568, true],
+      [390, 844, true],
+      [844, 390, true],
+      [667, 375, false],
+      [768, 1024, false],
+      [1280, 720, false],
+      [1440, 900, false],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await expect(abrir).toBeVisible({ visible: recolhida });
+      if (recolhida) {
+        await expect(grupo).toBeHidden();
+        await expect(abrir).toHaveAttribute("aria-expanded", "false");
+        await abrir.press("Enter");
+        await expect(abrir).toHaveAttribute("aria-expanded", "true");
+      }
+      await expect(grupo.getByRole("button")).toHaveText(tecnologias);
+      for (const botao of await grupo.getByRole("button").all()) {
+        await botao.scrollIntoViewIfNeeded();
+        await expect(botao).toBeInViewport({ ratio: 0.99 });
+      }
+      expect(await grupo.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      if (!recolhida) continue;
+      // Escolher mostra o resultado no mapa e devolve o foco a quem abriu a lista.
+      await grupo.getByRole("button", { name: "Docker", exact: true }).press("Enter");
+      await expect(grupo).toBeHidden();
+      await expect(abrir).toBeFocused();
+      await expect(page.getByText(/^Docker: \d+ futuros$/)).toBeVisible();
+      await abrir.press("Enter");
+      await page.keyboard.press("Escape");
+      await expect(grupo).toBeHidden();
+      await expect(abrir).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(page.getByText("Tecnologias que ligam projetos")).toBeVisible();
+    }
+  });
+
+  test("painel do planeta mostra demonstração, responsabilidade e limitação sem trocar de aba", async ({
+    page,
+  }) => {
+    for (const projeto of getProjetosImplementados()) {
+      await page.goto("about:blank");
+      await page.goto(`/#${projeto.slug}`);
+      await expect(painel(page).getByRole("heading", { name: projeto.titulo })).toBeVisible();
+      await expect(painel(page).getByRole("tab", { name: /Problema/ })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      const demonstracao = painel(page).getByRole("link", { name: "Ver demonstração" });
+      if (projeto.linkDemonstracao) {
+        await expect(demonstracao).toHaveAttribute("href", projeto.linkDemonstracao);
+        await expect(demonstracao).toBeInViewport({ ratio: 0.99 });
+      } else await expect(demonstracao).toHaveCount(0);
+      await expect(painel(page).getByText(projeto.responsabilidadeProprietario)).toBeVisible();
+      await expect(painel(page).getByText(projeto.limitacoesConhecidas[0])).toBeVisible();
+      await expect(painel(page).getByRole("link", { name: /limitações$/ })).toHaveAttribute(
+        "href",
+        `/projetos/${projeto.slug}#limitacoes`,
+      );
+    }
+  });
+
+  for (const [width, height] of [
+    [844, 390],
+    [667, 375],
+  ])
+    test(`celular deitado: as ações da abertura cabem na primeira tela em ${width}x${height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      await esperarCena(page);
+      for (const acao of [
+        page.getByRole("button", { name: "Iniciar a viagem" }),
+        page.getByRole("button", { name: "Ir direto ao mapa" }),
+        page.getByRole("link", { name: "Ler em texto" }),
+      ])
+        await expect(acao).toBeInViewport({ ratio: 0.99 });
+    });
+
   test("perda de contexto refaz a cena uma vez e depois entrega o catálogo", async ({ page }) => {
     await page.goto("/#nana-silva");
     const derrubar = () =>
@@ -211,6 +370,296 @@ test.describe("com a cena 3D", () => {
     await page.getByRole("link", { name: "Ler em texto" }).click();
     await page.evaluate(() => document.querySelector("footer")!.scrollIntoView());
     await parado();
+  });
+
+  test("mapa: a frase da constelação em duas linhas não cobre nomes", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto("/");
+    await esperarCena(page);
+    await page.getByRole("button", { name: "Ir direto ao mapa" }).click();
+    await expect.poll(() => falhasDosNomes(page)).toEqual([]);
+    const barra = page.locator("section", { has: page.locator("#constelacoes-titulo") });
+    const antes = (await barra.boundingBox())!.height;
+    await page.getByRole("button", { name: /^\d+ tecnologias$/ }).click();
+    await page.getByRole("button", { name: "Node.js", exact: true }).click();
+    // Sem a quebra de linha, este teste não provaria nada.
+    expect((await barra.boundingBox())!.height).toBeGreaterThan(antes + 10);
+    await page.waitForTimeout(800);
+    expect(await falhasDosNomes(page)).toEqual([]);
+  });
+
+  test.describe("FR-214 - pausar o movimento (WCAG 2.2.2)", () => {
+    test.use({ contextOptions: { reducedMotion: "no-preference" } });
+    const pausar = (page: Page) => botaoMovimento(page, "Pausar");
+    const retomar = (page: Page) => botaoMovimento(page, "Retomar");
+    const guardado = (page: Page) => page.evaluate(() => ({ ...localStorage }));
+    /** Sem prazo fixo para parar: compara dois instantes até a contagem ficar igual. */
+    const esperarParada = (page: Page) =>
+      expect
+        .poll(
+          async () => {
+            const antes = await contarDesenhos(page);
+            await page.waitForTimeout(600);
+            return (await contarDesenhos(page)) - antes;
+          },
+          { timeout: 15_000 },
+        )
+        .toBe(0);
+    const esperarMovimento = async (page: Page) => {
+      const antes = await contarDesenhos(page);
+      await expect.poll(() => contarDesenhos(page)).toBeGreaterThan(antes + 20);
+    };
+
+    test("alterna pelo teclado, avisa o leitor de tela e vale na visita seguinte", async ({
+      page,
+    }) => {
+      await page.goto("/");
+      await esperarCena(page);
+      await esperarMovimento(page);
+      expect(await guardado(page)).toEqual({});
+
+      await page.getByRole("link", { name: "Ler em texto" }).focus();
+      await page.keyboard.press("Tab");
+      await expect(pausar(page)).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(retomar(page)).toBeFocused();
+      await expect(page.getByRole("status").getByText("Movimento pausado")).toHaveCount(1);
+      await esperarParada(page);
+
+      await page.reload();
+      await esperarCena(page);
+      await expect(retomar(page)).toBeVisible();
+      await expect(page.getByText("Movimento pausado")).toHaveCount(0);
+      await esperarParada(page);
+
+      await retomar(page).focus();
+      await page.keyboard.press("Space");
+      await expect(pausar(page)).toBeFocused();
+      await expect(page.getByRole("status").getByText("Movimento retomado")).toHaveCount(1);
+      await esperarMovimento(page);
+      expect(await guardado(page)).toEqual({});
+    });
+
+    test("pausada, a viagem continua: mapa, planeta e volta respondem sem animar", async ({
+      page,
+    }) => {
+      await page.goto("/");
+      await esperarCena(page);
+      await page.getByRole("button", { name: "Iniciar a viagem" }).click();
+      // Pausar no meio da formação leva direto ao mapa formado.
+      await expect(page.locator('[data-fase="formando"]')).toBeVisible();
+      await pausar(page).click();
+      await expect(page.locator('[data-fase="mapa"]')).toBeVisible({ timeout: 2000 });
+      await expect(rotulo(page, "Nana Silva")).toBeVisible();
+      await esperarParada(page);
+
+      await rotulo(page, "Nana Silva").press("Enter");
+      await expect(painel(page).getByRole("heading", { name: nana.titulo })).toBeFocused();
+      await expect(retomar(page)).toBeVisible();
+      await esperarParada(page);
+      await page.keyboard.press("Escape");
+      await expect(rotulo(page, "Nana Silva")).toBeFocused();
+      await esperarParada(page);
+    });
+
+    test("pausar o mapa congela os nomes onde estão", async ({ page }) => {
+      await page.goto("/");
+      await esperarCena(page);
+      await page.getByRole("button", { name: "Ir direto ao mapa" }).click();
+      const nome = rotulo(page, "HAYYANU");
+      await expect(nome).toBeVisible();
+      // Tempo para a câmera acumular deriva: é ela que não pode voltar ao zero.
+      await page.waitForTimeout(8000);
+      const antes = (await nome.boundingBox())!;
+      await pausar(page).click();
+      await esperarParada(page);
+      const depois = (await nome.boundingBox())!;
+      expect(Math.hypot(depois.x - antes.x, depois.y - antes.y)).toBeLessThan(5);
+    });
+
+    test("o movimento reduzido do sistema prevalece e dispensa o botão", async ({ page }) => {
+      await page.goto("/");
+      await esperarCena(page);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await expect(pausar(page)).toHaveCount(0);
+      await esperarParada(page);
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await pausar(page).click();
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      // Mudar o sistema não desfaz a escolha do visitante.
+      await expect(retomar(page)).toBeVisible();
+      await esperarParada(page);
+    });
+
+    test("a escolha feita em outra aba vale ao voltar para a home", async ({ page, context }) => {
+      await page.goto("/");
+      await esperarCena(page);
+      await page.getByRole("banner").getByRole("link", { name: "Sobre" }).click();
+      await expect(page.getByRole("heading", { level: 1, name: "Sobre" })).toBeVisible();
+      const outra = await context.newPage();
+      await outra.goto("/sobre");
+      await outra.evaluate(() => localStorage.setItem("universo-movimento", "pausado"));
+      await page.getByRole("banner").getByRole("link", { name: "Início", exact: true }).click();
+      await esperarCena(page);
+      await expect(retomar(page)).toBeVisible();
+      await esperarParada(page);
+      // Com a home aberta, a mudança chega na hora.
+      await outra.evaluate(() => localStorage.removeItem("universo-movimento"));
+      await expect(pausar(page)).toBeVisible();
+      await esperarMovimento(page);
+    });
+
+    test("sem espaço para gravar, a escolha sobrevive à troca de página", async ({ page }) => {
+      await page.addInitScript(() => {
+        Storage.prototype.setItem = () => {
+          throw new DOMException("cheio", "QuotaExceededError");
+        };
+      });
+      await page.goto("/");
+      await esperarCena(page);
+      await pausar(page).click();
+      await page.getByRole("banner").getByRole("link", { name: "Sobre" }).click();
+      await expect(page.getByRole("heading", { level: 1, name: "Sobre" })).toBeVisible();
+      await page.getByRole("banner").getByRole("link", { name: "Início", exact: true }).click();
+      await esperarCena(page);
+      await expect(retomar(page)).toBeVisible();
+      await esperarParada(page);
+    });
+
+    test("com o mapa girado, escolher uma tecnologia não gira a câmera de volta", async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 568 });
+      await page.goto("/");
+      await esperarCena(page);
+      await page.getByRole("button", { name: "Ir direto ao mapa" }).click();
+      await expect(rotulo(page, "Contato")).toBeVisible();
+      // Todos os nomes: um só pode estar encostado na borda e não se mover.
+      const nomes = () =>
+        mapa(page)
+          .getByRole("button")
+          .evaluateAll((els) =>
+            els.map((el) => el.getBoundingClientRect()).map(({ x, y }) => [x, y]),
+          );
+      const distancia = (a: number[][], b: number[][]) =>
+        a.reduce((soma, [x, y], i) => soma + Math.hypot(x - b[i][0], y - b[i][1]), 0) / a.length;
+      const inicial = await nomes();
+      // Cerca de 330 graus, em arrastes sobre o céu: a volta mais próxima deixa de ser a zero.
+      for (let i = 0; i < 4; i++) {
+        await page.mouse.move(20, 300);
+        await page.mouse.down();
+        await page.mouse.move(300, 300, { steps: 8 });
+        await page.mouse.up();
+        // Meia volta tem de aparecer: sem isso o arraste não valeu e o teste não prova nada.
+        if (i === 1) {
+          await page.waitForTimeout(1500);
+          expect(distancia(await nomes(), inicial)).toBeGreaterThan(50);
+        }
+      }
+      await page.waitForTimeout(2000);
+      const girado = await nomes();
+      await page.getByRole("button", { name: /^\d+ tecnologias$/ }).click();
+      await page.getByRole("button", { name: "Node.js", exact: true }).click();
+      let desvio = 0;
+      for (let i = 0; i < 20; i++) {
+        desvio = Math.max(desvio, distancia(await nomes(), girado));
+        await page.waitForTimeout(100);
+      }
+      // O reenquadramento da barra move os nomes até uns 50px; a volta inteira, mais de 200.
+      expect(desvio).toBeLessThan(100);
+    });
+
+    test("com texto a 200%, o botão não cobre o cabeçalho", async ({ page }) => {
+      await page.goto("/#nana-silva");
+      await esperarCena(page);
+      await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+      for (const [width, height] of [
+        [768, 1024],
+        [1280, 800],
+        [1920, 1080],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await expect(pausar(page)).toBeInViewport({ ratio: 0.99 });
+        const cobertos = await page.evaluate(() => {
+          const caixas = (seletor: string) =>
+            [...document.querySelectorAll(seletor)].map((el) => el.getBoundingClientRect());
+          return caixas('[class*="controles"] button').flatMap((a) =>
+            caixas(".site-header a").filter(
+              (b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom,
+            ),
+          ).length;
+        });
+        expect(cobertos, `${width}x${height}`).toBe(0);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+          true,
+        );
+      }
+    });
+
+    test("com o armazenamento bloqueado, o botão funciona nesta visita", async ({ page }) => {
+      const erros: string[] = [];
+      page.on("pageerror", (erro) => erros.push(erro.message));
+      await page.addInitScript(() =>
+        Object.defineProperty(window, "localStorage", {
+          get: () => {
+            throw new DOMException("bloqueado", "SecurityError");
+          },
+        }),
+      );
+      await page.goto("/");
+      await esperarCena(page);
+      await pausar(page).click();
+      await expect(retomar(page)).toBeVisible();
+      await esperarParada(page);
+      await retomar(page).click();
+      await esperarMovimento(page);
+      expect(erros).toEqual([]);
+    });
+
+    test("cabe na abertura e no mapa, sem cobrir outra ação", async ({ page }) => {
+      await page.goto("/");
+      await esperarCena(page);
+      const cabe = async (acoes: string, tela: string) => {
+        const caixas = await page.locator(acoes).evaluateAll((els) =>
+          els
+            .filter((el) => getComputedStyle(el).visibility === "visible")
+            .map((el) => el.getBoundingClientRect())
+            .map(({ left, top, right, bottom }) => ({ left, top, right, bottom })),
+        );
+        const botao = (await pausar(page).boundingBox())!;
+        // O Firefox mede 43,99998 em um alvo de 44.
+        expect(Math.round(Math.min(botao.width, botao.height)), tela).toBeGreaterThanOrEqual(44);
+        await expect(pausar(page), tela).toBeInViewport({ ratio: 0.99 });
+        caixas.forEach((a, i) =>
+          caixas.slice(i + 1).forEach((b) => {
+            const cobre =
+              a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+            expect(cobre, tela).toBe(false);
+          }),
+        );
+      };
+      const TELAS = [
+        [320, 640],
+        [390, 844],
+        [640, 480],
+        [768, 1024],
+        [844, 390],
+        [1100, 700],
+        [1440, 900],
+      ];
+      for (const [width, height] of [...TELAS, [667, 375]]) {
+        await page.setViewportSize({ width, height });
+        await cabe('[class*="partida"] :is(a, button)', `abertura ${width}x${height}`);
+      }
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.getByRole("button", { name: "Ir direto ao mapa" }).click();
+      await expect(rotulo(page, "Nana Silva")).toBeVisible();
+      for (const [width, height] of TELAS) {
+        await page.setViewportSize({ width, height });
+        await cabe('.site-header a, [class*="controles"] button', `mapa ${width}x${height}`);
+      }
+    });
   });
 
   test("girar o celular com movimento leva a câmera direto ao novo enquadramento", async ({

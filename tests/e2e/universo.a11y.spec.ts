@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { aceitarRasterizadorDeTeste, esperarCena } from "./cena";
+import { aceitarRasterizadorDeTeste, botaoMovimento, esperarCena } from "./cena";
+import { medirContraste } from "./contraste";
 
 const REGRAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"];
 
@@ -48,6 +49,21 @@ test.describe("cena 3D", () => {
     });
   }
 
+  for (const width of [390, 1280])
+    test(`@a11y FR-214 - controle de movimento sem violações em ${width}px`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.setViewportSize({ width, height: 800 });
+      await aceitarRasterizadorDeTeste(page);
+      await page.goto("/");
+      await esperarCena(page);
+      await auditar(page);
+      await botaoMovimento(page, "Pausar").click();
+      await auditar(page);
+      await page.getByRole("button", { name: "Ir direto ao mapa" }).click();
+      await expect(botaoMovimento(page, "Retomar")).toBeVisible();
+      await auditar(page);
+    });
+
   for (const [width, height] of [
     [320, 640],
     [844, 390],
@@ -90,4 +106,35 @@ test.describe("cena 3D", () => {
       }
     });
   }
+
+  for (const [width, height] of [
+    [390, 844],
+    [844, 390],
+  ])
+    test(`@a11y nomes do mapa contrastam com a cena, também fora da constelação, em ${width}x${height}`, async ({
+      page,
+    }) => {
+      test.setTimeout(180_000);
+      await page.setViewportSize({ width, height });
+      await aceitarRasterizadorDeTeste(page, { desenhar: true });
+      await page.goto("/");
+      await esperarCena(page);
+      await page.getByRole("button", { name: "Ir direto ao mapa" }).click();
+      const abrir = page.getByRole("button", { name: /^\d+ tecnologias$/ });
+      for (const tecnologia of [null, "TypeScript", "Python"]) {
+        if (tecnologia) {
+          await abrir.click();
+          await page.getByRole("button", { name: tecnologia, exact: true }).click();
+          await expect(page.locator('[data-apagado="true"]').first()).toBeVisible();
+        }
+        // Movimento reduzido: poucos quadros e um esmaecimento de 320 ms.
+        await page.waitForTimeout(1500);
+        const trechos = await medirContraste(page);
+        expect(trechos.length).toBeGreaterThan(16);
+        expect(
+          trechos.filter((trecho) => trecho.razao < trecho.minimo),
+          tecnologia ?? "mapa",
+        ).toEqual([]);
+      }
+    });
 });

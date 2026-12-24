@@ -187,7 +187,7 @@ export const FS_CROSTA = /* glsl */ `
 precision highp sampler3D;
 varying vec3 vL,vW,vN;varying vec2 vU;
 uniform sampler2D mapa,dados;uniform sampler3D ruido;
-uniform float t,giro,corte,vida,raio;uniform vec3 centro,ar,eixoAnel;uniform vec2 px;
+uniform float t,giro,corte,vida,raio,cheia;uniform vec3 centro,ar,eixoAnel;uniform vec2 px;
 ${RELEVO}
 ${ANEL}
 void main(){
@@ -218,7 +218,8 @@ void main(){
     float k=dot(eixoAnel,centro-vW)/dot(eixoAnel,l);
     if(k>0.)som=1.-.72*anel(ruido,length(vW+l*k-centro)/raio);
   #endif
-  vec3 r=c*(nl*dia*1.62*som*vec3(1.,.94,.86)+vec3(.010,.015,.017));
+  vec3 r=c*(nl*dia*1.62*som*vec3(1.,.94,.86)+vec3(.010,.015,.017)
+    +cheia*max(dot(n,o),0.)*vec3(.92,.97,1.));
   r+=c*${glsl("#d2603a")}*smoothstep(-.10,.04,g)*smoothstep(.22,.03,g)*.16;
   r+=vec3(1.,.82,.62)*agua*pow(max(dot(normalize(l+o),d),0.),110.)*dia*1.5;
   r+=luz*smoothstep(.06,-.16,g);
@@ -414,13 +415,14 @@ uniform mat4 captura;varying vec4 vC;
 void main(){vC=captura*vec4(position,1.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 
 export const FS_GAS = /* glsl */ `
-varying vec4 vC;uniform sampler2D mapa;uniform vec2 recorte;uniform float vida;
+varying vec4 vC;uniform sampler2D mapa;uniform vec2 recorte;uniform float vida,cinza;
 void main(){
   if(vC.w<=0.)discard;
   vec2 u=clamp(vC.xy/vC.w*.5+.5,0.,1.)*recorte,p=.6/vec2(textureSize(mapa,0));
   vec2 lim=recorte-p;
   gl_FragColor=(texture2D(mapa,min(u+p,lim))+texture2D(mapa,min(u-p,lim))
     +texture2D(mapa,min(u+vec2(p.x,-p.y),lim))+texture2D(mapa,min(u+vec2(-p.x,p.y),lim)))*.25*vida;
+  gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722))),cinza);
 }`;
 
 export const VS_PONTOS = /* glsl */ `
