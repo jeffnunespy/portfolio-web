@@ -420,6 +420,15 @@ async function voltarComSobrePendente(page: Page, motor: string) {
   let liberar!: () => void;
   const portao = new Promise<void>((resolve) => (liberar = resolve));
   let documentoRetido = false;
+  let documentoCancelado = false;
+  page.on("requestfailed", (requisicao) => {
+    if (
+      requisicao.resourceType() === "document" &&
+      new URL(requisicao.url()).pathname === "/sobre"
+    ) {
+      documentoCancelado = true;
+    }
+  });
   await page.route(
     (url) => url.pathname === "/sobre",
     async (rota) => {
@@ -446,6 +455,8 @@ async function voltarComSobrePendente(page: Page, motor: string) {
   });
   await expect.poll(() => documentoRetido).toBe(true);
   await page.waitForTimeout(2200);
+  // Prova do cancelamento: sem ela, uma carga atrasada passaria despercebida.
+  if (motor === "chromium") await expect.poll(() => documentoCancelado).toBe(true);
   liberar();
   if (motor !== "chromium") await page.waitForURL(/\/sobre$/);
   await page.waitForLoadState("networkidle");

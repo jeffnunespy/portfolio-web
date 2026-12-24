@@ -698,10 +698,11 @@ contrato da 404 genérica:
 - acionar o skip link com o destino ainda pendente move o foco ao conteúdo, mas o cancelamento
   da navegação fica a cargo do navegador: Chromium e Firefox seguem para o destino, WebKit
   permanece na 404;
-- voltar entre fragmentos da 404 com o destino pendente segue a mesma regra: o Chromium permanece
-  na 404; Firefox e WebKit seguem para o destino quando a resposta chega. No WebKit, a entrada do
+- voltar dentro da 404 com o destino pendente também fica a cargo do navegador, com outro
+  resultado: o Chromium permanece na 404; Firefox e WebKit seguem para o destino quando a resposta chega. No WebKit, a entrada do
   fragmento se perde nesse caso, e Voltar leva à 404 sem fragmento, como numa página sem Next.js;
-- sem destino pendente, Voltar, Avançar, fragmentos na própria 404, HTTP 404 e funcionamento sem JavaScript não mudam;
+- sem destino pendente, Voltar, Avançar e fragmentos na própria 404 não mudam;
+- HTTP 404 e funcionamento sem JavaScript não mudam;
 - o contrato vale também para `/projetos/<slug inexistente>`, que recebe a mesma 404 genérica;
 - as rotas válidas (F1) não mudam.
 
