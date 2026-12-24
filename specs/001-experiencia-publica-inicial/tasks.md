@@ -515,6 +515,11 @@ T055 e AUD03-001 continuam abertos.
 
 - [X] T113 [US1] Corrigir issue #45: preservar a progressão de foco após skip link na 404 hidratada sob latência RSC, mantendo cancelamento de navegação pendente (F1), recuperação A1 e HTML sem JS (PROD-001). Exigir controle negativo, testes de foco/histórico nos três motores e gates de risco 3; concluir somente após CI e homologação da candidata. Implementação local em investigação autorizada em 2026-11-05; evidências e próximos gates em `docs/ACTIVE_CONTEXT.md`.
 
+**Critério alterado pelo proprietário — 2026-12-24:** com o Next.js 16.5, sair da 404
+genérica passa a ser navegação de documento. O cancelamento da navegação pendente pelo
+skip link deixa de ser exigido nesse caso; ver T231. O mesmo vale para Voltar com o destino
+pendente em Firefox e WebKit, também aceito pelo proprietário em 2026-12-24. O restante da T113 continua valendo.
+
 **Reconciliação — 2026-11-06:** T112 foi integrada pelo PR #40; a anotação de
 candidata sem commit acima é histórica. Não repetir implementação/testes concluídos.
 O encerramento formal deve vincular a evidência hospedada já existente; o registro
@@ -677,3 +682,33 @@ da `master`, Deployment Check aprovado e BUILD_ID servido
 `3I5iA99CY-qQ1dW6kJEq0`. Auditoria encerrada com ressalvas jurídicas e
 aceite da recuperabilidade dos caminhos locais no histórico.
 [Evidências e aceite no PR #69](https://github.com/jeffnunespy/portfolio-web/pull/69#issuecomment-7130557170).
+
+## Phase 29: Next.js 16.5 e navegação a partir da 404
+
+**Divergência registrada antes da implementação — 2026-12-24.** O Next.js 16.5 recarrega o
+documento ao sair da rota `_not-found`
+([vercel/next.js#100592](https://github.com/vercel/next.js/pull/100592)). O proprietário
+aceitou o comportamento para receber as correções de segurança da versão 16.5.2. Novo
+contrato da 404 genérica:
+
+- um link leva ao destino por nova carga de documento, e o foco recomeça no início da página;
+- os links da 404, inclusive os do cabeçalho e do rodapé, são navegação nativa do navegador
+  (`SaidaNativa`), sem passar pelo App Router;
+- uma saída interrompida (Esc, por exemplo) pode ser repetida no mesmo link;
+- acionar o skip link com o destino ainda pendente move o foco ao conteúdo, mas o cancelamento
+  da navegação fica a cargo do navegador: Chromium e Firefox seguem para o destino, WebKit
+  permanece na 404;
+- voltar entre fragmentos da 404 com o destino pendente segue a mesma regra: o Chromium permanece
+  na 404; Firefox e WebKit seguem para o destino quando a resposta chega. No WebKit, a entrada do
+  fragmento se perde nesse caso, e Voltar leva à 404 sem fragmento, como numa página sem Next.js;
+- sem destino pendente, Voltar, Avançar, fragmentos na própria 404, HTTP 404 e funcionamento sem JavaScript não mudam;
+- o contrato vale também para `/projetos/<slug inexistente>`, que recebe a mesma 404 genérica;
+- as rotas válidas (F1) não mudam.
+
+**Por que navegação nativa:** no Next.js 16.5.3, se a saída da 404 for interrompida, um novo clique
+no mesmo link não navega, pois o App Router guarda o destino pendente (`pendingMpaPath`) e não o
+limpa. Reproduzido nos três motores. O proprietário escolheu a navegação nativa em 2026-12-24.
+
+- [ ] T231 [US1] Atualizar `next` e `eslint-config-next` para 16.5.3 e adaptar `FragmentHistory` e
+  os testes da 404 ao contrato acima, sem remover cenários. Exigir os três motores, controle
+  negativo, revisão independente adversarial, CI e homologação do Preview (risco 3).

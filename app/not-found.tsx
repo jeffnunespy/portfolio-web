@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import Astro from "../components/layout/Astro";
+import SaidaNativa from "../components/layout/SaidaNativa";
 import { SONDA } from "../lib/astros";
 import { getProjetosImplementados, getRoadmap } from "../lib/content";
 
@@ -16,6 +17,7 @@ export default function NotFound() {
 
   return (
     <section className="message-page message-page--not-found" data-generic-not-found>
+      <SaidaNativa />
       <Astro imagem={SONDA} className="sonda" sizes="(max-width: 800px) 90vw, 50vw" imediata />
       <div className="message-page__layout">
         <div className="message-page__body">
