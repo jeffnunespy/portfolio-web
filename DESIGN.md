@@ -1,8 +1,9 @@
 ---
-name: Minimalismo escuro
-description: Autoria visível — nome, trabalho e escolhas técnicas apresentados com precisão e espaço.
+name: Universo
+description: O trabalho como um sistema navegável — cada astro é um conteúdo real, com o texto sempre legível sem a cena.
 colors:
   ground: "#0c0f0e"
+  space: "#050706"
   surface: "#121615"
   ink: "#e7e4da"
   muted: "#a9aea6"
@@ -16,6 +17,22 @@ typography:
     fontWeight: 200
     lineHeight: 1.02
     letterSpacing: "-0.04em"
+  route:
+    fontFamily: "Geologica, Segoe UI, sans-serif"
+    fontSize: "clamp(2.75rem, 6vw, 5.5rem)"
+    fontWeight: 200
+    lineHeight: 1.08
+    letterSpacing: "-0.03em"
+  statement:
+    fontFamily: "Geologica, Segoe UI, sans-serif"
+    fontSize: "clamp(1.5rem, 2.6vw, 2.25rem)"
+    fontWeight: 200
+    lineHeight: 1.4
+  route-lead:
+    fontFamily: "Geologica, Segoe UI, sans-serif"
+    fontSize: "1.1875rem"
+    fontWeight: 300
+    lineHeight: 1.55
   headline:
     fontFamily: "Geologica, Segoe UI, sans-serif"
     fontSize: "clamp(2rem, 3.8vw, 2.5rem)"
@@ -108,13 +125,68 @@ components:
 
 <!-- impeccable:design-schema 2 -->
 
-# Design System: Minimalismo escuro
+# Design System: Universo
 
 ## Overview
 
-**Creative North Star: "Autoria visível"**
+**Creative North Star: "Cada astro é um conteúdo real"**
 
-**Minimalismo escuro** é o visual oficial do portfólio, aprovado expressamente pelo
+**Universo** é a direção vigente da branch `feat/universo-portfolio`, aprovada pelo
+proprietário em 2026-12-22 para a home e em 2026-12-23 para as rotas internas
+([spec 002](specs/002-universo-portfolio/spec.md)). Ela ainda não foi publicada. Herda do
+**Minimalismo escuro** a paleta, a Geologica leve e as linhas abertas, e acrescenta o espaço:
+estrela para o perfil, planeta para projeto implementado, nebulosa para escopo planejado e
+sonda para contato e recuperação.
+
+| Superfície         | Meio                                | Regra                                           |
+| ------------------ | ----------------------------------- | ----------------------------------------------- |
+| Home (`/`)         | Cena 3D sobre catálogo HTML         | O catálogo é a página; a cena é um acréscimo    |
+| Rotas internas     | Quadros da mesma cena, em WebP      | Nenhuma rota interna baixa o pacote 3D (SC-204) |
+| Open Graph e ícone | Quadros em JPEG, compostos no build | Mesmo astro da rota, texto livre à esquerda     |
+
+As maquetes aprovadas das rotas internas estão em
+[`docs/referencias-visuais/universo-rotas/`](docs/referencias-visuais/universo-rotas/).
+
+### Regras do mapa
+
+- **O que existe vem primeiro.** Planetas são maiores, próximos e iluminados também no lado da noite.
+  Nebulosas ficam ao fundo, menores e com menos cor, e só recuperam a cor plena quando escolhidas.
+- **A legenda diz a diferença.** "Implementado · em andamento" no planeta, "Projeto futuro" na nebulosa.
+- **Nome não some nem cobre outro.** Cada nome procura lugar em volta do astro, entre o cabeçalho e a
+  barra. Onde a altura não basta, o mapa vira lista.
+- **Constelações sem rolagem escondida.** A lista quebra em linhas; no celular, abre a pedido por
+  "12 tecnologias" e se recolhe ao escolher, para o resultado aparecer no mapa.
+- **O movimento tem botão.** "Pausar movimento" acompanha "Ler em texto" na abertura e na viagem, em texto
+  simples; abaixo de 1100px fica só o ícone, com o mesmo nome acessível. Com movimento reduzido no sistema,
+  não há o que pausar e ele não aparece.
+- **Prova antes da explicação.** No painel do planeta, demonstração ou código-fonte vem em laranja, logo após
+  o resumo e fora das abas.
+
+### Regras das rotas internas
+
+- **Texto ampliado conta como tela estreita.** As quebras são por contêiner, em `rem`; títulos têm teto em
+  `vw`, para a maior palavra caber; a estrela é medida em pixels e não cresce sobre a leitura.
+- **O astro ilustra; o texto informa.** As imagens têm `alt=""` e repetem uma classificação
+  escrita ao lado. Não substituem `imagemApresentacao`: Nana Silva segue sem captura (FR-006a).
+- **Planeta só para entrega.** Escopo planejado é sempre nebulosa e traz o rótulo "Projeto futuro"
+  ou a página do roadmap. Projeto sem ilustração aparece só com texto.
+- **A ficha se fecha com a leitura.** O planeta abre no núcleo (contexto e responsabilidade), passa
+  ao manto (decisões) e termina na crosta (entrega e limitações). O índice "Nesta ficha" marca a
+  seção com `aria-current`. Em tela estreita e sem JavaScript, fica no núcleo.
+- **Texto e astro não disputam o mesmo lugar.** A coroa da estrela fica abaixo da navegação, e o
+  planeta vizinho, abaixo do título em tela estreita. O contraste é medido em pixels em 320, 390,
+  768 e 1280px (`tests/e2e/accessibility.a11y.spec.ts`), porque o axe não avalia texto sobre imagem.
+- **A borda do quadro não aparece.** Imagem que termina no recorte esmaece por máscara.
+- **Espaço no lugar de filetes.** Entradas e seções se separam por respiro; em cores forçadas, sem
+  os astros, o filete volta.
+- **Movimento curto.** Só a troca de camada do planeta e o deslocamento do vizinho em `hover`, ambos
+  desligados com movimento reduzido.
+
+As seções a seguir documentam a base herdada. Onde divergem do que está acima, vale o que está acima.
+
+### Base herdada: "Autoria visível"
+
+**Minimalismo escuro** é o visual em produção, aprovado expressamente pelo
 proprietário em 2026-10-23. A tese **Autoria visível** aproxima o nome, o trabalho e as
 escolhas técnicas: Geologica leve, marfim sobre fundo escuro, ponto laranja recorrente e
 linhas abertas deixam a evidência e seus limites conduzirem a leitura.
@@ -142,13 +214,13 @@ As regras e os valores normativos necessários à migração estão neste docume
 - Geologica leve como voz única; informação de apoio em tamanho menor, sem mono obrigatória.
 - Nome em duas linhas, “Nunes.” recuado e ponto laranja como assinatura reconhecível.
 - Projetos em linhas abertas; superfícies tonais apenas para contexto e diagramas.
-- Interação nativa, foco visível e somente transição de cor nos links.
+- Interação nativa e foco visível; nos links, somente transição de cor.
 - Evidência real, estágio declarado e nenhum preenchimento fictício nas rotas públicas.
 
 ## Colors
 
 Paleta noturna de marfim e verdes quase neutros, com laranja de leitura e âmbar reservado
-a foco. Os sete valores canônicos estão no frontmatter e correspondem às propriedades de
+a foco. Além de `space`, o fundo do espaço na cena e nas rotas internas, os sete valores canônicos estão no frontmatter e correspondem às propriedades de
 `:root` do HTML de referência; não se herdam as camadas de isolinha da direção anterior.
 
 ### Primary
@@ -259,15 +331,14 @@ primeiro projeto e os exemplos fictícios ficam no brief da superfície.
 
 ## Elevation & Depth
 
-O sistema é plano: não usa sombras, degradês nem relevo por terreno. A única mudança de
-plano é tonal, em `surface`, para explicar um fluxo ou revelar contexto em `details`.
+A interface é plana: controles e texto não usam sombras, degradês nem relevo. A profundidade
+pertence aos astros. A única mudança de plano da interface é tonal, em `surface`, para explicar um fluxo ou revelar contexto em `details`.
 Filetes, tipografia e espaço distinguem unidades sem fabricar camadas decorativas.
 
 **The Linha Aberta Rule.** Organizar trabalho por texto, filetes e espaço. Reservar a superfície tonal a contexto revelado e diagramas; não cercar cada projeto com um cartão decorativo.
 
-Não há paralaxe, varredura, lente, curva de terreno ou efeito ligado ao ponteiro. A única
-transição do protótipo é `color 160ms ease-out` em links; `prefers-reduced-motion: reduce`
-a remove. Mudanças de layout e a abertura nativa de `details` permanecem imediatas.
+Nas rotas internas não há paralaxe, varredura, lente ou efeito ligado ao ponteiro. Links usam
+`color 160ms ease-out`; `prefers-reduced-motion: reduce` remove essa e as demais transições. Mudanças de layout e a abertura nativa de `details` permanecem imediatas.
 
 ## Shapes
 
@@ -366,8 +437,10 @@ etapas. O diagrama é HTML/SVG, sem raster publicado na referência atual.
 
 ### Don't:
 
-- **Don't** reintroduzir terreno, curvas, paralaxe, varredura, lente ou movimento complexo.
-- **Don't** usar sombra, gradiente decorativo, cápsulas ou cartões contornados para ornamentar projetos.
+- **Don't** carregar a cena 3D fora da home nem animar as rotas internas além da troca de camada.
+- **Don't** representar escopo planejado como planeta ou sem o rótulo de intenção.
+- **Don't** pôr texto sobre a parte clara de um astro nem confiar só no axe para liberar esse contraste.
+- **Don't** usar sombra, cápsulas ou cartões contornados para ornamentar projetos.
 - **Don't** apresentar Nana Silva com captura, prévia de imagem ou link de PNG; preservar o estado de validação e o link real.
 - **Don't** tratar o diagrama de build como execução ao vivo ou inventar verificação, métrica ou resultado.
 - **Don't** promover Acervo, Intervalo, a ordem dos projetos ou a composição exata da home a regra global ou dado a migrar.
@@ -379,7 +452,7 @@ etapas. O diagrama é HTML/SVG, sem raster publicado na referência atual.
 `app/globals.css` aplica os sete tokens e os papéis tipográficos; Header, Footer e todas as
 rotas compartilham o mesmo contêiner, sem cabeçalho fixo. Sobre, currículo, privacidade,
 roadmap e recuperação usam colunas com mínimo zero e quebra segura de texto. O currículo
-mantém seu PDF, e o aviso de privacidade é acessível pelo rodapé. O ícone repete o ponto de autoria. A imagem ilustrativa da plataforma
+mantém seu PDF, e o aviso de privacidade é acessível pelo rodapé. O ícone é a estrela da cena, na cor de acento. A imagem ilustrativa da plataforma
 é um índice editorial em 5:3 com contexto, decisões e limitações, sem simular uma captura.
 O fluxo de conteúdo, validação e publicação fica concentrado no diagrama semântico.
 

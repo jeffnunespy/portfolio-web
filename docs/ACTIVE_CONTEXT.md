@@ -1,5 +1,56 @@
 # Active Context
 
+## Universo nas rotas internas — candidata em PR, 2026-12-23
+
+Branch `feat/universo-portfolio`, base `32994cd`, em rascunho no
+[PR #82](https://github.com/jeffnunespy/portfolio-web/pull/82), sem merge: Production continua na versão
+anterior. A direção visual foi aprovada pelo proprietário em 2026-12-23 e implementada em
+todas as rotas internas ([spec 002](../specs/002-universo-portfolio/spec.md), decisões D5 e D6 do
+[plano](../specs/002-universo-portfolio/plan.md)). `content/` não mudou, e a home sem a cena 3D é
+idêntica, pixel a pixel, à do commit `a255625`.
+
+- **Voltar com fragmento (R05):** a posição sempre voltou nos três motores; em Firefox e WebKit o
+  foco se perdia. Agora ele vai ao destino do fragmento, sem mexer na rolagem.
+- **Gates (Node 24.22.3, build `eJ-z0_7fewPREncVtR_GE`):** auditoria, formatação, lint, tipos,
+  177 unitários, build, 239 E2E funcionais e 37 de acessibilidade no Chromium.
+- **Outros motores (fora do CI):** Firefox 274 de 275, com uma A1 por tempo; WebKit 228 de 228, sem
+  contar `AUD03-001` e `frame-ancestors`, que já falham na base por limite do Playwright. As duas
+  suítes rodaram antes das últimas correções de hover e impressão; as fichas e a acessibilidade
+  foram repetidas depois, com 92 de 92.
+- **Ressalva A1 (#53):** segue sem causa determinada. Sob carga, atual e base falharam igual no
+  Chromium (4 em 40 cada).
+- **Desempenho em celular simulado:** LCP de 0,67 s na home e de 0,7 a 1,8 s nas internas, onde a
+  base tinha cerca de 0,7 s; o acréscimo é a ilustração, não o texto.
+- **Revisão independente:** duas passadas, sem P0/P1; os P2 foram corrigidos.
+- **Desempenho da cena (build `zxNQw6RzmuxSDGdKn4rSu`):** otimizada após relato de peso no uso real;
+  o mapa foi de 40 para 60 quadros/s e a nebulosa em foco, de 25 para 60, em 1920×950 com GPU
+  integrada. Gargalos, números e compromisso visual na decisão D7 do plano. SC-203 a SC-208
+  conferidos; SC-208 vale para os recursos da página, com o resíduo do navegador descrito em D7.
+  Terceira revisão independente sem P0/P1, com P2 e P3 comprovados corrigidos.
+  Regressão completa desse build: 177 unitários, 239 funcionais e 37 de acessibilidade no Chromium; Firefox sem
+  falhas; no WebKit, só `AUD03-001` e `frame-ancestors`, como na base.
+- **Homologação (T220):** o proprietário aprovou em 2026-12-23 a experiência visual e o desempenho do
+  commit `873e8b6`. Os posteriores mantiveram imagem equivalente e usam um pouco mais de GPU; os gates
+  do commit final ficam no PR.
+- **Validação em outras GPUs (T222), falta o registro:** a GPU da máquina de referência travou sob
+  sobrecarga artificial, com e sem o formato de textura que foi retirado. A hipótese principal é um defeito do driver. O
+  proprietário homologou o Preview no celular (Motorola Edge 60 Fusion) em 2026-12-23 e depois relatou
+  que o astro selecionado sumia; corrigido no PR #82. Na mesma data declarou realizados e aprovados
+  todos os testes solicitados (a lista pedida incluía o computador com Windows), sem informar modelo,
+  GPU, navegador ou duração, que o aceite da T222 exige. Evidências e limites na decisão D7 do plano.
+- **Correções da auditoria e da crítica (T224):** homologadas integralmente pelo proprietário em 2026-12-23,
+  na versão local. O botão "Pausar movimento" (T225, WCAG 2.2.2) foi autorizado na mesma data, com emenda a
+  FR-213 para lembrar a escolha no navegador, e homologado em seguida (head do PR na data: `6eac53d`).
+- **Homologação integral (2026-12-23):** o proprietário homologou o portfólio, com botão de pausa,
+  responsividade, navegação e desempenho, e aprovou o texto de `/privacidade` sobre a preferência (T226).
+- **NO-GO de merge até haver:** `quality` verde no head final e conferência de `/privacidade` no Preview;
+  registro dos aparelhos da T222 e do reteste no celular, ou sua dispensa expressa; decisão sobre o risco em Linux com AMD e Mesa
+  antigo; nova decisão sobre a T055 (inspeções do
+  [roteiro humano](CHECKLIST_PUBLICACAO.md#inspeção-humana-local--t055), entre elas leitor de tela e zoom
+  reais), cujo aceite venceu em 04/12/2026 e pela mudança relevante; e autorização expressa para o PR e o
+  head.
+- **Também aberto (T219):** o Segundo Cérebro só existe na branch `docs/segundo-cerebro`.
+
 ## Publicação do aviso de privacidade — 2026-11-24
 
 O aviso `/privacidade` foi publicado automaticamente após o `quality` da
@@ -19,8 +70,8 @@ T124 concluída com aceite formal e ressalvas jurídicas registradas.
   com promoção observada nos PRs [#63](https://github.com/jeffnunespy/portfolio-web/pull/63) e [#69](https://github.com/jeffnunespy/portfolio-web/pull/69). A1/O1 permanece em rascunho no [#62](https://github.com/jeffnunespy/portfolio-web/pull/62).
 - A AUD14 foi encerrada técnica e operacionalmente. Production serve o BUILD_ID
   `VRjPxOjJj9-yUMuRK6X-E` após o Deployment Check do merge. [Evidências do PR #71](https://github.com/jeffnunespy/portfolio-web/pull/71#issuecomment-7145829772).
-- T055 segue aberta, sob responsabilidade do proprietário, com revisão até 04/12/2026
-  ou mudança relevante. O [roteiro humano](CHECKLIST_PUBLICACAO.md#inspeção-humana-local--t055)
+- T055 segue aberta, sob responsabilidade do proprietário, com aceite vencido em 04/12/2026
+  e à espera de nova decisão. O [roteiro humano](CHECKLIST_PUBLICACAO.md#inspeção-humana-local--t055)
   inclui `/privacidade`. F5, R05, #49 e a ressalva A1 do #53 seguem em acompanhamento.
 
 ## Reconciliação operacional — 2026-11-06

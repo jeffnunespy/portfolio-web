@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Astro from "../../components/layout/Astro";
+import { ESTRELA } from "../../lib/astros";
 import { getPerfil, getProjetosImplementados } from "../../lib/content";
 import { curriculoConfigurado, emailConfigurado } from "../../lib/labels";
 
@@ -32,13 +34,19 @@ export default function ResumePage() {
 
   return (
     <article className="resume-page">
+      <Astro
+        imagem={ESTRELA}
+        className="estrela"
+        sizes="(max-width: 800px) 22rem, 42rem"
+        imediata
+      />
       <header className="resume-page__header">
         <div>
           <h1>{perfil.nome}</h1>
           <p className="resume-page__role">{perfil.tituloPosicionamento}</p>
         </div>
         {temPdf ? (
-          <a className="button button--primary" href={perfil.linkCurriculo} download>
+          <a className="button button--primary button--solid" href={perfil.linkCurriculo} download>
             Baixar currículo em PDF
           </a>
         ) : (
@@ -55,7 +63,7 @@ export default function ResumePage() {
 
       <section aria-labelledby="resume-summary">
         <h2 id="resume-summary">Perfil profissional</h2>
-        <p>{perfil.descricaoPosicionamento}</p>
+        <p className="resume-page__statement">{perfil.descricaoPosicionamento}</p>
         <p>{perfil.biografiaSobre}</p>
       </section>
 

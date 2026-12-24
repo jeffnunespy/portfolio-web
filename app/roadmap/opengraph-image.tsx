@@ -6,6 +6,7 @@ export const alt = "Roadmap — escopo planejado";
 
 export default function Image() {
   return renderOgImage({
+    astro: "hayyanu",
     indice: "Escopo planejado",
     titulo: "Roadmap",
     descricao: "Problemas, objetivos e tecnologias previstas.",

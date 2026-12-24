@@ -1,4 +1,11 @@
-import { test, expect, type Browser, type Page, type Request } from "@playwright/test";
+import {
+  test,
+  expect,
+  type Browser,
+  type Locator,
+  type Page,
+  type Request,
+} from "@playwright/test";
 import {
   esperarHistoricoFragmentos,
   observarHistoricoFragmentos,
@@ -45,9 +52,9 @@ async function esperarRota(page: Page, browser: Browser, url: string) {
   if (ref.navAtual) await expect(atual).toHaveAttribute("href", ref.navAtual);
   else await expect(atual).toHaveCount(0);
   // Ao voltar de outra rota, só o Chromium atualizou `:target` nas execuções da
-  // AUD03; Firefox e WebKit do Playwright o deixaram nulo, e o Voltar comum do
-  // App Router também não restaura a rolagem nesses casos. O projeto não usa
-  // `:target` em CSS, então a coerência é verificada por URL e conteúdo.
+  // AUD03; Firefox e WebKit do Playwright o deixaram nulo. O projeto não usa
+  // `:target` em CSS, então a coerência é verificada por URL e conteúdo; posição
+  // e foco no retorno são cobrados em `esperarRetornoAoTrecho`.
   if (fragmento && browser.browserType().name() === "chromium") {
     await expect
       .poll(() => page.evaluate(() => document.querySelector(":target")?.id))
@@ -470,20 +477,69 @@ test("A1 - Voltar entre fragmentos da 404 cancela Sobre pendente", async ({ page
   await esperar404GenericaSemEstado(page, "/rota-inexistente#main-content");
 });
 
-test("F1 - âncora da home: Voltar da ficha retorna aos projetos em destaque", async ({
+test("F1 - âncora da home: Voltar da ficha retorna ao catálogo", async ({
   page,
   browser,
+  browserName,
 }) => {
   await abrir(page, "/");
-  await page.getByRole("link", { name: "Ver projetos em destaque" }).click();
-  await expect(page.locator("h2#projects-title")).toBeFocused();
-  await page.getByRole("link", { name: "Ver detalhes de Nana Silva" }).click();
+  await page.getByRole("link", { name: "Ler em texto" }).click();
+  await expect(page.locator("h2#catalogo")).toBeFocused();
+  const abrirFicha = page.getByRole("link", { name: "Ver detalhes de Nana Silva" });
+  const saida = await afastarSe(page, abrirFicha, "catalogo");
+  await abrirFicha.click();
   await esperarRota(page, browser, "/projetos/nana-silva");
 
   await page.goBack();
-  await esperarRota(page, browser, "/#projects-title");
-  await expect(page.locator("h2#projects-title")).toBeInViewport();
+  await esperarRota(page, browser, "/#catalogo");
+  await esperarRetornoAoTrecho(page, browserName, "catalogo", saida);
 });
+
+// O teclado precisa alcançar a origem por Voltar em qualquer motor, inclusive
+// quando a leitura já passou muito do destino do fragmento.
+test("F1 - Voltar à ficha com fragmento devolve o trecho e o foco", async ({
+  page,
+  browser,
+  browserName,
+}) => {
+  const ficha = "/projetos/nana-silva";
+  await abrir(page, ficha);
+  await page
+    .getByRole("navigation", { name: "Nesta ficha" })
+    .getByRole("link", { name: "Contexto", exact: true })
+    .click();
+  await expect(page.locator("h2#contexto")).toBeFocused();
+  const curriculo = page.getByRole("link", { name: "Ver currículo" });
+  const saida = await afastarSe(page, curriculo, "contexto");
+  await curriculo.click();
+  await esperarRota(page, browser, "/curriculo");
+
+  await page.goBack();
+  await esperarRota(page, browser, ficha + "#contexto");
+  await esperarRetornoAoTrecho(page, browserName, "contexto", saida);
+});
+
+/** Rola até o link de saída, já longe do destino, e devolve a posição. */
+async function afastarSe(page: Page, saida: Locator, id: string) {
+  await saida.scrollIntoViewIfNeeded();
+  await expect(page.locator(`h2#${id}`)).not.toBeInViewport();
+  return page.evaluate(() => scrollY);
+}
+
+/**
+ * Voltar devolve o trecho e o foco (spec 002, sessão 2026-12-23). A posição é do
+ * navegador: o Chromium vai ao destino do fragmento, e Firefox e WebKit restauram
+ * o ponto da saída, como prevê o HTML. Cada motor é cobrado pelo que faz.
+ */
+async function esperarRetornoAoTrecho(page: Page, motor: string, id: string, saida: number) {
+  const destino = page.locator(`h2#${id}`);
+  await expect(destino).toBeFocused();
+  if (motor === "chromium") await expect(destino).toBeInViewport();
+  else
+    await expect
+      .poll(async () => Math.abs((await page.evaluate(() => scrollY)) - saida))
+      .toBeLessThanOrEqual(2);
+}
 
 test("F1 - índice da ficha: fragmentos diferentes e Voltar até a ficha sem fragmento", async ({
   page,
@@ -509,7 +565,7 @@ test("F1 - mesmo fragmento duas vezes não cria entrada nem quebra o Voltar", as
   browser,
 }) => {
   await abrir(page, "/");
-  const ancora = page.getByRole("link", { name: "Ver projetos em destaque" });
+  const ancora = page.getByRole("link", { name: "Ler em texto" });
   await ancora.click();
   const tamanho = await page.evaluate(() => history.length);
   await ancora.click();
@@ -518,7 +574,7 @@ test("F1 - mesmo fragmento duas vezes não cria entrada nem quebra o Voltar", as
   await esperarRota(page, browser, "/sobre");
 
   await page.goBack();
-  await esperarRota(page, browser, "/#projects-title");
+  await esperarRota(page, browser, "/#catalogo");
   await page.goBack();
   await esperarRota(page, browser, "/");
 });

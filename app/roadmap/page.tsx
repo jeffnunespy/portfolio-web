@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Fragment } from "react";
+import Astro from "../../components/layout/Astro";
+import { imagemNebulosa } from "../../lib/astros";
 import { getRoadmap } from "../../lib/content";
 import { NATUREZA_LABEL } from "../../lib/labels";
 
@@ -78,29 +81,54 @@ export default function RoadmapPage() {
 
       {planejados.length > 0 ? (
         <ol role="list" className="roadmap-list">
-          {planejados.map((projeto) => (
-            <li key={projeto.slug} className="roadmap-entry">
-              <div className="roadmap-entry__index">
-                <span className="muted-label">{NATUREZA_LABEL[projeto.natureza]}</span>
-                <span className="muted-label">{projeto.categoria}</span>
-              </div>
-              <h2>{projeto.titulo}</h2>
-              {projeto.slug === "hayyanu" ? (
-                <p className="roadmap-entry__summary">{projeto.resumo}</p>
-              ) : null}
-              <p className="roadmap-entry__problem">
-                <strong>Problema que pretende tratar:</strong> {projeto.problemaTratado}
-              </p>
-              <p className="roadmap-entry__goal">
-                <strong>Objetivo:</strong> {projeto.objetivo}
-              </p>
-              <StackPlanejada
-                slug={projeto.slug}
-                titulo={projeto.titulo}
-                tecnologias={projeto.stack}
-              />
-            </li>
-          ))}
+          {planejados.map((projeto, indice) => {
+            const imagem = imagemNebulosa(projeto.slug);
+            return (
+              <li key={projeto.slug} className="roadmap-entry">
+                {imagem ? (
+                  <Astro
+                    imagem={imagem}
+                    className="astro--nebulosa"
+                    sizes="(max-width: 800px) 90vw, 48rem"
+                    imediata={indice === 0}
+                  />
+                ) : null}
+                <div className="roadmap-entry__texto">
+                  <div className="roadmap-entry__index">
+                    <span className="muted-label">{NATUREZA_LABEL[projeto.natureza]}</span>
+                    <span className="muted-label">{projeto.categoria}</span>
+                  </div>
+                  <h2>
+                    {/* "Suporte/Helpdesk" pode quebrar depois da barra, não no meio da palavra. */}
+                    {projeto.titulo.split("/").map((parte, i) => (
+                      <Fragment key={parte}>
+                        {i > 0 ? (
+                          <>
+                            /<wbr />
+                          </>
+                        ) : null}
+                        {parte}
+                      </Fragment>
+                    ))}
+                  </h2>
+                  {projeto.slug === "hayyanu" ? (
+                    <p className="roadmap-entry__summary">{projeto.resumo}</p>
+                  ) : null}
+                  <p className="roadmap-entry__problem">
+                    <strong>Problema que pretende tratar:</strong> {projeto.problemaTratado}
+                  </p>
+                  <p className="roadmap-entry__goal">
+                    <strong>Objetivo:</strong> {projeto.objetivo}
+                  </p>
+                  <StackPlanejada
+                    slug={projeto.slug}
+                    titulo={projeto.titulo}
+                    tecnologias={projeto.stack}
+                  />
+                </div>
+              </li>
+            );
+          })}
         </ol>
       ) : (
         <p className="empty-state">Nenhuma entrada de escopo planejado registrada.</p>

@@ -15,6 +15,9 @@ const SECOES = [
   "Links externos",
 ];
 
+const PREFERENCIA_DE_MOVIMENTO =
+  "Se você pausar o movimento da página inicial, essa escolha fica guardada apenas no seu navegador e é apagada quando você o retoma.";
+
 const REFERENCIAS = [
   {
     nome: "Lei Geral de Proteção de Dados Pessoais",
@@ -40,6 +43,11 @@ async function conferirAviso(page: Page) {
   await expect(main.locator("time")).toHaveAttribute("datetime", /^\d{4}-\d{2}-\d{2}$/);
   await expect(main.getByText(/^Última atualização:/)).toBeVisible();
   await expect(main.getByRole("heading", { level: 2 })).toHaveText(SECOES);
+
+  // FR-214: a única gravação no navegador precisa estar declarada no aviso.
+  await expect(
+    main.getByRole("region", { name: "Em resumo" }).getByText(PREFERENCIA_DE_MOVIMENTO),
+  ).toBeVisible();
 
   // O canal do titular é o mesmo e-mail publicado no perfil, por mailto.
   const emails = main.getByRole("link", { name: perfil.contato.valor, exact: true });

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { negarWebgl } from "./cena";
 
 const routes = ["/", "/projetos", "/projetos/plataforma-portfolio"];
 
@@ -11,6 +12,8 @@ for (const width of [320, 390, 768, 1024, 1280]) {
           javaScriptEnabled,
         });
         const page = await context.newPage();
+        // Aqui importa a ordem do documento: quatro cenas 3D em paralelo só disputariam a GPU.
+        await negarWebgl(page);
         try {
           await page.goto(route);
           await expect
@@ -70,6 +73,14 @@ for (const width of [320, 390, 768, 1024, 1280]) {
             await page.keyboard.press("Shift+Tab");
             await expect(stops.nth(i)).toBeFocused();
           }
+          // No catálogo a prévia fica no fim do cartão: chega-se ao seu link por Tab.
+          const destinos = await stops.evaluateAll((els) =>
+            els.map((el) => el.getAttribute("href")),
+          );
+          const contexto = destinos.findIndex((href) => href?.endsWith("#contexto"));
+          expect(contexto).toBeGreaterThanOrEqual(0);
+          for (let i = 0; i < contexto; i++) await page.keyboard.press("Tab");
+          await expect(stops.nth(contexto)).toBeFocused();
           await page.keyboard.press("Enter");
           await expect(page.locator("h2#contexto")).toBeFocused();
           await expect(page.locator("h2#contexto")).toBeInViewport();

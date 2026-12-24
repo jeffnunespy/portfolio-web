@@ -9,6 +9,9 @@
 
 **Input**: User description: "Criar a primeira experiência pública utilizável de uma plataforma profissional de portfólio para um desenvolvedor full-stack em formação, com foco em backend e engenharia de software. Objetivo: permitir que recrutadores, gestores técnicos e desenvolvedores avaliadores entendam o posicionamento profissional do proprietário, conheçam projetos selecionados e encontrem formas de consultar seu currículo, código e contato. Inclui página inicial, apresentação profissional, competências, projetos em destaque, página resumida de projeto, página Sobre, currículo, links de GitHub/LinkedIn e contato. Sem área administrativa, sem cadastro de visitantes, sem interações sociais."
 
+> **Emendada em 2026-12-22** pela [spec 002](../002-universo-portfolio/spec.md#emendas-à-spec-001),
+> que altera FR-002, FR-003, FR-004, FR-004b, FR-018, SC-001, SC-002 e SC-008.
+
 ## Clarifications
 
 ### Session 2026-08-06

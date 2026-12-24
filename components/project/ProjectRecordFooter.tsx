@@ -1,11 +1,18 @@
 import Link from "next/link";
+import { imagemPlaneta } from "../../lib/astros";
 import type { Projeto } from "../../lib/types";
+import Astro from "../layout/Astro";
 
 type ProjectReference = Pick<Projeto, "slug" | "titulo">;
 
 interface ProjectRecordFooterProps {
   projeto: ProjectReference;
   projetos: ProjectReference[];
+}
+
+function PlanetaVizinho({ slug }: { slug: string }) {
+  const imagem = imagemPlaneta(slug);
+  return imagem ? <Astro imagem={imagem} sizes="(max-width: 800px) 30rem, 44rem" /> : null;
 }
 
 export default function ProjectRecordFooter({ projeto, projetos }: ProjectRecordFooterProps) {
@@ -41,6 +48,7 @@ export default function ProjectRecordFooter({ projeto, projetos }: ProjectRecord
             >
               <span>← Ficha anterior</span>
               <strong>{previousProject.titulo}</strong>
+              <PlanetaVizinho slug={previousProject.slug} />
             </Link>
           ) : null}
           {nextProject ? (
@@ -50,6 +58,7 @@ export default function ProjectRecordFooter({ projeto, projetos }: ProjectRecord
             >
               <span>Próxima ficha →</span>
               <strong>{nextProject.titulo}</strong>
+              <PlanetaVizinho slug={nextProject.slug} />
             </Link>
           ) : null}
         </nav>

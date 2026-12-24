@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { NATUREZA_LABEL, emailConfigurado, estadoRepositorio } from "../../lib/labels";
 import type { CompetenciaPorArea, ProjetoImplementado } from "../../lib/types";
@@ -10,6 +11,10 @@ export interface ProjectCardProps {
   headingLevel?: 2 | 3;
   contatoEmail?: string;
   competenciasPorArea?: CompetenciaPorArea[];
+  /** Um astro ilustra o cartão: o título abre o texto e o índice ilustrativo o encerra. */
+  astroAbre?: boolean;
+  /** Detalhamento que substitui o resumo recolhido de escolhas e limites. */
+  children?: ReactNode;
 }
 
 export default function ProjectCard({
@@ -17,6 +22,8 @@ export default function ProjectCard({
   headingLevel = 2,
   contatoEmail,
   competenciasPorArea = [],
+  astroAbre = false,
+  children,
 }: ProjectCardProps) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const repositorio = estadoRepositorio(projeto.linkRepositorio);
@@ -35,30 +42,38 @@ export default function ProjectCard({
     grupos.push({ area: "Outras competências", competencias: semArea });
   }
 
+  const imagem = textual ? null : (
+    <ProjectImage
+      src={projeto.imagemApresentacao}
+      descriptionHref={`/projetos/${projeto.slug}#contexto`}
+      descriptionLabel={`Ler descrição de ${projeto.titulo}`}
+    />
+  );
+
+  const classificacao = (
+    <div className="project-card__meta" role="group" aria-label="Classificação do projeto">
+      <ProjectStatusBadge status={projeto.status} />
+      <span className="tag">{projeto.categoria}</span>
+      <span className="tag">{NATUREZA_LABEL[projeto.natureza]}</span>
+      {textual ? <span>Em validação</span> : null}
+    </div>
+  );
+
   return (
     <article
+      id={projeto.slug}
       className={`project-card${textual ? " project-card--textual" : ""}`}
       data-testid="project-card"
     >
-      {!textual ? (
-        <ProjectImage
-          src={projeto.imagemApresentacao}
-          descriptionHref={`/projetos/${projeto.slug}#contexto`}
-          descriptionLabel={`Ler descrição de ${projeto.titulo}`}
-        />
-      ) : null}
+      {astroAbre ? null : imagem}
       <div className="project-card__body">
         <div className="project-card__story">
-          <div className="project-card__meta" role="group" aria-label="Classificação do projeto">
-            <ProjectStatusBadge status={projeto.status} />
-            <span className="tag">{projeto.categoria}</span>
-            <span className="tag">{NATUREZA_LABEL[projeto.natureza]}</span>
-            {textual ? <span>Em validação</span> : null}
-          </div>
+          {astroAbre ? null : classificacao}
           <Heading>
             <ProjectMark />
             {projeto.titulo}
           </Heading>
+          {astroAbre ? classificacao : null}
           <p className="project-card__summary">{projeto.resumo}</p>
           <p className="project-card__problem">
             <strong>Problema:</strong> {projeto.problemaTratado}
@@ -123,7 +138,7 @@ export default function ProjectCard({
             </dl>
           </div>
         </div>
-        {decisao ? (
+        {decisao && !children ? (
           <details className="project-card__decisions">
             <summary>Escolhas e limites de {projeto.titulo}</summary>
             <div className="detail-content">
@@ -139,6 +154,8 @@ export default function ProjectCard({
           </details>
         ) : null}
       </div>
+      {astroAbre ? imagem : null}
+      {children}
     </article>
   );
 }
