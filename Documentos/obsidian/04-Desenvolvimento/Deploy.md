@@ -1,7 +1,7 @@
 ---
 tipo: desenvolvimento
 nivel: 2
-atualizado: 2026-11-19
+atualizado: 2026-12-24
 fontes:
   - README.md
   - AGENTS.md
@@ -61,6 +61,9 @@ O processo exige conferir também que o CI corresponde ao evento `push` da `mast
 estava pendente. A promoção ocorreu após o sucesso do `quality`. Na verificação pós-merge,
 registrar no PR o SHA, o check, o deployment e o BUILD_ID servido, com os horários observados.
 `Force Promote` contorna o Deployment Check e exige autorização específica e registro.
+
+**Histórico (#82, `b445f60`, 2026-12-24):** `quality` concluído às 02:48:12Z; o domínio serviu o build
+anterior até a amostra de 02:48:02Z e o novo a partir de 02:48:18Z. Verificação pública: 30 de 30.
 
 ## Limites da evidência
 

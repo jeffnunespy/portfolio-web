@@ -1,7 +1,7 @@
 ---
 tipo: indice
 nivel: 1
-atualizado: 2026-11-11
+atualizado: 2026-12-24
 ---
 
 # Segundo Cérebro — portfolio-web
@@ -40,7 +40,7 @@ divergência, a fonte primária prevalece e a nota é corrigida.
 | raiz                    | [[00-Dashboard]]          | 1     | Estado, prioridades, riscos e mudanças recentes em uma página |
 | 01-Projeto              | [[Estado-Atual]]          | 1     | Versão de referência, auditorias, pendências e divergências   |
 | 01-Projeto              | [[Visao-Geral]]           | 2     | O que é o produto, para quem e com quais princípios           |
-| 01-Projeto              | [[Objetivos-e-Escopo]]    | 2     | Feature 001, user stories e limites de escopo                 |
+| 01-Projeto              | [[Objetivos-e-Escopo]]    | 2     | Features 001 e 002, user stories e escopo                     |
 | 01-Projeto              | [[Stack-Tecnologica]]     | 2     | Runtime, frameworks e ferramentas                             |
 | 02-Arquitetura          | [[Arquitetura-Geral]]     | 2     | Visão de blocos, rotas e fronteiras                           |
 | 02-Arquitetura          | [[Componentes]]           | 2     | Papel de cada módulo em `app/`, `components/` e `lib/`        |

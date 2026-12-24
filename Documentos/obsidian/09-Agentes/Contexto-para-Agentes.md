@@ -1,7 +1,7 @@
 ---
 tipo: agentes
 nivel: 2
-atualizado: 2026-11-11
+atualizado: 2026-12-24
 ---
 
 # Contexto para agentes
@@ -16,17 +16,17 @@ principal.
 
 ## Onde está cada coisa
 
-| Preciso de…                       | Fonte primária                                           |
-| --------------------------------- | -------------------------------------------------------- |
-| Princípios e precedência          | `.specify/memory/constitution.md`                        |
-| Requisitos e tarefas              | `specs/001-experiencia-publica-inicial/`                 |
-| Regras de execução para agentes   | `AGENTS.md`, `CLAUDE.md`                                 |
-| Fluxo de PR, risco e gates        | `CONTRIBUTING.md`, `docs/audits/PROCESSO.md`             |
-| Estado de auditorias e pendências | `docs/audits/STATUS.md` (na `master`)                    |
-| Estado operacional e publicação   | `docs/ACTIVE_CONTEXT.md`, `docs/CHECKLIST_PUBLICACAO.md` |
-| Problemas históricos e prevenção  | `docs/GUIA_LICOES_APRENDIDAS.md`                         |
-| Produto e visual                  | `PRODUCT.md`, `DESIGN.md`                                |
-| Síntese navegável de tudo isso    | este cofre, a partir do [[INDEX]]                        |
+| Preciso de…                       | Fonte primária                                                            |
+| --------------------------------- | ------------------------------------------------------------------------- |
+| Princípios e precedência          | `.specify/memory/constitution.md`                                         |
+| Requisitos e tarefas              | `specs/001-experiencia-publica-inicial/`, `specs/002-universo-portfolio/` |
+| Regras de execução para agentes   | `AGENTS.md`, `CLAUDE.md`                                                  |
+| Fluxo de PR, risco e gates        | `CONTRIBUTING.md`, `docs/audits/PROCESSO.md`                              |
+| Estado de auditorias e pendências | `docs/audits/STATUS.md` (na `master`)                                     |
+| Estado operacional e publicação   | `docs/ACTIVE_CONTEXT.md`, `docs/CHECKLIST_PUBLICACAO.md`                  |
+| Problemas históricos e prevenção  | `docs/GUIA_LICOES_APRENDIDAS.md`                                          |
+| Produto e visual                  | `PRODUCT.md`, `DESIGN.md`                                                 |
+| Síntese navegável de tudo isso    | este cofre, a partir do [[INDEX]]                                         |
 
 ## Restrições que mais se aplicam
 
@@ -38,7 +38,9 @@ principal.
 - Commit, push, merge e deploy só com a autorização exigida em [[Procedimentos]].
 - Nunca versionar `.env.local` ou `.vercel/`; nunca registrar segredos.
 - Preservar preset Next.js, raiz `./` e saída padrão da Vercel.
-- Preservar o posicionamento "em formação" e o visual "Minimalismo escuro".
+- Preservar o posicionamento "em formação" e a direção visual "Universo" (DEC-020).
+- Ciclo do Universo encerrado: não iniciar funcionalidade ou otimização sem decisão do proprietário (DEC-021).
+- Não sobrecarregar a GPU da máquina do proprietário em testes.
 
 ## Armadilhas frequentes
 

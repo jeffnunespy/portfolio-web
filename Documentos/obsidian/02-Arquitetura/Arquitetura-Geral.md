@@ -1,8 +1,8 @@
 ---
 tipo: arquitetura
 nivel: 2
-atualizado: 2026-11-11
-referencia: master cc96648
+atualizado: 2026-12-24
+referencia: master b445f60
 fontes:
   - CLAUDE.md
   - README.md
@@ -47,18 +47,22 @@ flowchart LR
 - **Superfície HTTP:** `next.config.js` define headers de segurança e CSP estática fora do
   `next dev` (DEC-005); `poweredByHeader: false`; imagens `unoptimized`.
 - **Cliente mínimo:** componentes `"use client"` só onde há comportamento necessário
-  (`Header`, `FragmentHistory`, `app/error.tsx`).
+  (`Header`, `OrdemRodape`, `FragmentHistory`, `AtalhosFicha`, `PlanetaFicha`, `secaoAtual`, `Universo`, `app/error.tsx`).
+- **3D como acréscimo:** a home é um catálogo HTML completo; a cena (`three`) é baixada sob demanda e só
+  nela. Sem JavaScript ou WebGL, o conteúdo permanece (DEC-020).
+- **Armazenamento:** só a preferência de pausar o movimento, no `localStorage` (FR-214).
 
 ## Rotas
 
 | Rota               | Arquivo                                                                         | Observação                                     |
 | ------------------ | ------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `/`                | `app/page.tsx`                                                                  | Home: posicionamento, competências, destaques  |
+| `/`                | `app/page.tsx`                                                                  | Catálogo HTML e universo 3D por cima (#82)     |
 | `/projetos`        | `app/projetos/page.tsx`                                                         | Listagem; usa implementados e roadmap          |
 | `/projetos/[slug]` | `app/projetos/[slug]/page.tsx`                                                  | Só implementados em `generateStaticParams`     |
 | `/roadmap`         | `app/roadmap/page.tsx`                                                          | Projetos planejados                            |
 | `/sobre`           | `app/sobre/page.tsx`                                                            | Página Sobre                                   |
 | `/curriculo`       | `app/curriculo/page.tsx`                                                        | Currículo HTML + PDF em `public/curriculo.pdf` |
+| `/privacidade`     | `app/privacidade/page.tsx`                                                      | Aviso de privacidade (#69)                     |
 | 404 / erro         | `app/not-found.tsx`, `app/error.tsx`                                            | 404 útil sem JS (#46)                          |
 | SEO                | `app/robots.ts`, `app/sitemap.ts`, `opengraph-image.tsx` em cada rota de `app/` | Ver skill `seo-metadata`                       |
 

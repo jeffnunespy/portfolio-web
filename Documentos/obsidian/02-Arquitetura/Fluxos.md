@@ -1,8 +1,8 @@
 ---
 tipo: arquitetura
 nivel: 2
-atualizado: 2026-11-19
-referencia: master 1232b3d
+atualizado: 2026-12-24
+referencia: master b445f60
 fontes:
   - CLAUDE.md
   - CONTRIBUTING.md
@@ -47,7 +47,7 @@ flowchart LR
 
 - `quality`: `npm ci` → auditoria de produção → formato → lint → tipos → unitários → build →
   E2E funcional → E2E a11y. Relatórios `e2e-funcional` e `e2e-a11y` retidos por 14 dias.
-  A verificação dos links da memória está no workflow local do Segundo Cérebro.
+  A verificação dos links da memória só existe no workflow local, ainda não integrado.
 - **Histórico (AUD11-001):** a espera pelo `quality` foi observada na integração do #63.
   Ver [[Deploy]] para o procedimento e os limites da evidência.
 
@@ -59,6 +59,6 @@ Detalhes em [[Deploy]]. Production sai da `master`; Preview exige confirmar o am
 ## 4. Navegação por fragmento
 
 `FragmentHistory` (cliente) sincroniza URL, estado do router e conteúdo no Voltar/Avançar
-depois de navegar por âncoras. Limites vigentes: R05 (`:target`, foco e rolagem em
-Firefox/WebKit) e riscos A/C/B-skip/L da issue #49. Mudanças aqui são nível 3 e exigem
+depois de navegar por âncoras. Na home, cada astro tem endereço por fragmento
+(FR-205). Limites vigentes: R05 (`:target` e rolagem em Firefox/WebKit; o foco volta ao destino desde o #82) e riscos A/C/B-skip/L da issue #49. Mudanças aqui são nível 3 e exigem
 Firefox/WebKit e revisão adversarial (`docs/audits/PROCESSO.md` §2). Ver [[Problemas-Conhecidos]].

@@ -40,8 +40,8 @@
 ## Phase 7: Encerramento
 
 - [x] T218 Gates completos, revisão independente e correções
-- [ ] T219 Atualizar documentação, contexto e memória (falta a memória: o Segundo Cérebro só existe na
-  branch `docs/segundo-cerebro`)
+- [x] T219 Atualizar documentação, contexto e memória (o Segundo Cérebro entrou no PR documental de
+  encerramento, a partir da branch `docs/segundo-cerebro`)
 - [x] T221 Auditoria e otimização de desempenho da cena, com medição antes e depois (D7)
 - [x] T220 Homologação local com o proprietário (2026-12-23, experiência visual e desempenho do commit
   `873e8b6`; a troca posterior do formato do brilho manteve imagem equivalente e usa um
@@ -65,6 +65,9 @@
     Windows. Falta registrar computador, GPU, navegadores e duração, e confirmar que o celular foi refeito
     após o defeito acima, ou a dispensa expressa desse registro. O risco em Linux com AMD e Mesa antigo
     segue à espera de decisão.
+  - Publicação (2026-12-24): o proprietário dispensou esse registro para o merge do PR #82 e aceitou o risco
+    em Linux com AMD e Mesa antigo ([decisão](https://github.com/jeffnunespy/portfolio-web/pull/82#issuecomment-8017830688)).
+    A tarefa continua aberta: a dispensa não vale como teste executado.
 - [x] T223 Leitura ao lado do astro na horizontal (autorizada pelo proprietário em 2026-12-23). A posição
   depende da largura e da altura da cena, em `rem`: a partir de 40rem de largura e até 35rem de altura, o
   painel fica ao lado; até 18rem de altura, ou até 30rem em tela estreita, só a leitura aparece. Em
@@ -85,3 +88,21 @@
   sem P0, P1 ou P2. Homologado pelo proprietário em 2026-12-23 (head do PR na data: `6eac53d`)
 - [x] T226 Informar a preferência de FR-214 em `/privacidade`, com o texto aprovado pelo proprietário em
   2026-12-23 e a data do aviso atualizada. Teste em `privacidade.spec.ts`
+- [x] T230 Publicação em Production (2026-12-24): merge `b445f60` do PR #82, `quality` verde na `master` e
+  [verificação no domínio público](https://github.com/jeffnunespy/portfolio-web/pull/82#issuecomment-8018139372)
+
+## Phase 8: Pendências após a publicação
+
+Backlog registrado no encerramento do ciclo, em 2026-12-24. Nenhum item está em andamento. Só começam com
+decisão do proprietário ou evidência de problema relevante. Também seguem abertas a T222, acima, e a T055 da
+[spec 001](../001-experiencia-publica-inicial/tasks.md).
+
+- [ ] T227 Repetir SC-206 (CPU 4× mais lenta) com o formato atual do brilho. Gatilho: relato de lentidão no
+  preparo da cena
+- [ ] T228 Testar no Safari real. No WebKit automatizado, a página às vezes trava ao receber Escape, também
+  na versão anterior ao ajuste; resultado inconclusivo. Gatilho: relato ou acesso a um aparelho
+- [ ] T229 P3 da cena, aceitos na publicação: com o mapa em lista, a cena oculta continua a desenhar;
+  redimensionar durante o preparo pode travar a página por instantes ou mostrar um quadro vazio; mudar só o
+  tamanho do texto com um astro aberto não reenquadra a câmera; a espera do foco conta quadros, e não
+  tempo; o contexto fica retido durante o carregamento do pacote; densidade em telas a 30 Hz; falta teste de
+  sobreposição de nomes com as órbitas em movimento. Lista completa no [PR #82](https://github.com/jeffnunespy/portfolio-web/pull/82)

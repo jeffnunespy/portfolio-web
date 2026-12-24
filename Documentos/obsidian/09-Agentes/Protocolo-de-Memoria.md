@@ -1,7 +1,7 @@
 ---
 tipo: protocolo
 nivel: 2
-atualizado: 2026-11-11
+atualizado: 2026-12-24
 ---
 
 # Protocolo de memória
@@ -9,6 +9,11 @@ atualizado: 2026-11-11
 Protocolo único de leitura, atualização e manutenção do Segundo Cérebro, referenciado por
 `CLAUDE.md` e `AGENTS.md`. Vale para Claude Code e qualquer agente que siga `AGENTS.md`.
 Voltar: [[INDEX]] · Briefing: [[Contexto-para-Agentes]]
+
+> [!NOTE]
+> **Estado em 2026-12-24:** a parte automática deste protocolo é uma proposta ainda não integrada. Na
+> `master`, `AGENTS.md` e `CLAUDE.md` não citam o cofre, os hooks do §7a não existem e o CI confere só a
+> formatação, sem o passo de links do §7. Até a integração (nível 3), rode `verificar-links.sh` à mão.
 
 ## 1. Precedência
 

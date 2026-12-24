@@ -1,7 +1,7 @@
 ---
 tipo: projeto
 nivel: 2
-atualizado: 2026-11-11
+atualizado: 2026-12-24
 fontes:
   - PRODUCT.md
   - .specify/memory/constitution.md
@@ -69,6 +69,6 @@ Projetos com `real: false` aparecem como planejamento (rota `/roadmap`), não co
 | --------------------------------------------- | ---------------------------------------------------------- |
 | `README.md`                                   | Visão completa, scripts, verificações, deploy              |
 | `PRODUCT.md`                                  | Usuários, propósito, posicionamento, princípios de produto |
-| `DESIGN.md`                                   | Sistema visual oficial "Minimalismo escuro"                |
+| `DESIGN.md`                                   | Sistema visual "Universo", com a base "Minimalismo escuro" |
 | `specs/001-experiencia-publica-inicial/`      | Spec, plano, tarefas, contratos, modelo de dados           |
 | `docs/PROJECT.md`, `docs/DEVELOPMENT_PLAN.md` | Resumo do projeto e fases (parcialmente defasados)         |

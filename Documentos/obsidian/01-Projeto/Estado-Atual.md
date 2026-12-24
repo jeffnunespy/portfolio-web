@@ -1,12 +1,13 @@
 ---
 tipo: estado
 nivel: 1
-atualizado: 2026-11-19
-referencia: master 1232b3d
+atualizado: 2026-12-24
+referencia: master b445f60
 fontes:
   - docs/audits/STATUS.md (master)
   - docs/ACTIVE_CONTEXT.md (master)
   - specs/001-experiencia-publica-inicial/tasks.md (master)
+  - specs/002-universo-portfolio/tasks.md (master)
   - docs/GUIA_LICOES_APRENDIDAS.md (master, #65)
 ---
 
@@ -18,62 +19,62 @@ Síntese derivada. Os registros oficiais de estado são o PR correspondente,
 
 ## Versão de referência
 
-| Item                | Valor                                                   | Evidência                       |
-| ------------------- | ------------------------------------------------------- | ------------------------------- |
-| `master`            | `1232b3d03918` — merge do PR #65, 2026-11-15            | Fato: API do GitHub, 2026-11-19 |
-| Repositório         | `jeffnunespy/portfolio-web`, público                    | Fato: `gh repo view`            |
-| Production          | https://portfolio-web-three-zeta.vercel.app             | Histórico: README, #63          |
-| CI pós-merge do #63 | Execução 43752396081, `quality: success` para `af40e66` | Histórico: guia de lições §8.3  |
-| Feature ativa       | `001-experiencia-publica-inicial`                       | Fato: `specs/`                  |
+| Item            | Valor                                                                             | Evidência                       |
+| --------------- | --------------------------------------------------------------------------------- | ------------------------------- |
+| `master`        | `b445f60` — merge do #82, 2026-12-24 02:37 UTC                                    | Fato: Git, 2026-12-24           |
+| Repositório     | `jeffnunespy/portfolio-web`, público                                              | Fato: GitHub                    |
+| Production      | https://portfolio-web-three-zeta.vercel.app, BUILD_ID `dzJp3vMBqOyNOnIVuR5a8`     | Fato: domínio público, no #82   |
+| CI pós-merge    | Execução 51493173515, `quality: success`: 177 unitários, 270 funcionais, 47 a11y  | Fato: GitHub Actions            |
+| Verificação     | 30 de 30 no domínio público, automatizada, Chromium                               | Fato: comentário final do #82   |
+| Versão anterior | `32994cd`, BUILD_ID `-MnZhjleDEaoqH6f098kb`; reversão exige autorização           | Fato: decisão registrada no #82 |
+| Features        | `001-experiencia-publica-inicial` e `002-universo-portfolio`, ambas implementadas | Fato: `specs/`                  |
 
-## Checkout local (2026-11-19)
+## Universo Portfólio — ciclo encerrado
 
-- **Fato:** `docs/segundo-cerebro` parte de `cc96648`, SHA da `origin/master` quando
-  a branch foi criada em 2026-11-12. Os merges #63 e #65 estão na `origin/master` atual.
-- **Fato:** as versões locais de `CONTRIBUTING.md`, `docs/audits/PROCESSO.md`,
-  `docs/audits/STATUS.md` e do template de PR divergem da `origin/master`. A cópia de segurança
-  da sincronização anterior continua em `stash@{0}` ("backup pre-sync segundo-cerebro").
-- **Fato:** a cópia local do guia, o relatório `AUDITORIA-SEGURANCA.md`, evidências
-  de auditoria e explorações visuais estão sem rastreamento neste checkout. A versão
-  integrada do guia pode ser lida com `git show origin/master:docs/GUIA_LICOES_APRENDIDAS.md`.
+- **Resultado:** cena 3D na home sobre o catálogo HTML completo, ilustrações nas rotas internas, botão
+  "Pausar movimento" e aviso de privacidade atualizado. Homologado pelo proprietário.
+- **Encerramento não é conclusão das inspeções:** a T055 foi dispensada para o merge sem execução completa nem
+  aprovação; SC-206 não foi repetido e o Safari real não foi testado. Na T222, os testes foram declarados aprovados, mas falta o
+  registro dos aparelhos. Ver [[Pendentes]].
+- **Riscos aceitos:** [[Problemas-Conhecidos]]. **Decisões:** DEC-020 e DEC-021 em [[Registro-de-Decisoes]].
+
+## Trabalho local não integrado (2026-12-24)
+
+- **Fato:** a branch local `docs/segundo-cerebro` guarda edições não commitadas sobre a infraestrutura de
+  agentes (AGT-001 e AGT-002), inclusive em notas deste cofre. São de nível 3 e ficaram fora desta atualização.
+- Ao retomá-las, mesclar com a `master`. As notas de estado vão conflitar, e prevalece o fato mais recente.
 
 ## Auditorias
 
-| Frente | Estado sustentado                                              | Evidência principal                   |
-| ------ | -------------------------------------------------------------- | ------------------------------------- |
-| AUD01  | Concluída com ressalvas — integridade e reprodutibilidade      | `8b3377a`, #29                        |
-| AUD02  | Concluída com ressalvas — CI, dependências, HTTP, Node         | #30, #31, #34, #35                    |
-| AUD03  | Concluída com ressalvas — integridade funcional                | #36, #40, #41, #44, #46, #47, #51–#54 |
-| AUD04  | Concluída no escopo examinado — desempenho e SEO               | #50                                   |
-| AUD05  | Escopo técnico integrado — acessibilidade (T118–T120)          | #55                                   |
-| AUD06  | Concluída no escopo aprovado — `og:type` (T121)                | #58                                   |
-| AUD07  | Diagnóstico aprovado com ressalvas, sem alterações             | Parecer em conversa; guia §2.1        |
-| AUD08  | Diagnóstico aprovado com ressalvas, sem refatoração            | Parecer em conversa; guia §2.1        |
-| AUD09  | Reforços de testes integrados (T122/T123)                      | #59                                   |
-| AUD10  | Encerrada tecnicamente com ressalvas — cadeia de suprimentos   | #60                                   |
-| AUD11  | AUD11-001 encerrado no cenário observado. A1/O1 segue proposto | #63 integrado, #62 em rascunho        |
+| Frente | Estado sustentado                                            | Evidência principal                   |
+| ------ | ------------------------------------------------------------ | ------------------------------------- |
+| AUD01  | Concluída com ressalvas — integridade e reprodutibilidade    | `8b3377a`, #29                        |
+| AUD02  | Concluída com ressalvas — CI, dependências, HTTP, Node       | #30, #31, #34, #35                    |
+| AUD03  | Concluída com ressalvas — integridade funcional              | #36, #40, #41, #44, #46, #47, #51–#54 |
+| AUD04  | Concluída no escopo examinado — desempenho e SEO             | #50                                   |
+| AUD05  | Escopo técnico integrado — acessibilidade (T118–T120)        | #55                                   |
+| AUD06  | Concluída no escopo aprovado — `og:type` (T121)              | #58                                   |
+| AUD07  | Diagnóstico aprovado com ressalvas, sem alterações           | Parecer em conversa; guia §2.1        |
+| AUD08  | Diagnóstico aprovado com ressalvas, sem refatoração          | Parecer em conversa; guia §2.1        |
+| AUD09  | Reforços de testes integrados (T122/T123)                    | #59                                   |
+| AUD10  | Encerrada tecnicamente com ressalvas — cadeia de suprimentos | #60                                   |
+| AUD11  | AUD11-001 encerrado; A1/O1 (branch atualizada) integrada     | #63, #62                              |
+| AUD12  | Correções de confiabilidade integradas                       | #68                                   |
+| AUD13  | Concluída com ressalvas — aviso de privacidade (T124)        | #69                                   |
+| AUD14  | Encerrada técnica e operacionalmente, com ressalvas          | #70, #71                              |
 
-Classificações de AUD04–AUD11 vêm do guia de lições (corte 2026-11-15, #65), que reconciliou PRs e
-pareceres; `docs/audits/STATUS.md` na `master` ainda reconcilia principalmente a AUD03.
-
-Na integração do #63, a Vercel concluiu o build e o domínio manteve a versão anterior
-enquanto o `quality` estava pendente. Após o sucesso do check para `af40e66`, o novo build
-passou a ser servido. O guia (§8.2) delimita os cenários que ficaram sem observação.
+Programa AUD01–AUD14 concluído no escopo aprovado. O índice vigente é `docs/audits/STATUS.md`. O
+encerramento não certifica conformidade integral. As classificações de AUD04–AUD10 vêm do guia de lições (#65).
 
 ## Pendências e acompanhamentos
 
-Lista completa em [[Pendentes]] e [[Problemas-Conhecidos]]: T055, F5, R05, #49 (A/C/B-skip/L),
-ressalva A1 do #53, History API suspensa, peers do ESLint, build dependente de rede, avisos de
-segurança da AUD10, runtime hospedado, desempenho de campo, SEO externo e AUD12–AUD14.
+Lista completa em [[Pendentes]] e [[Problemas-Conhecidos]].
 
 ## Divergências documentais conhecidas
 
 A reconciliação depende da atualização das fontes citadas abaixo.
 
-| Divergência                                                                         | Fonte prevalente                                                                |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `tasks.md` da `master` mantém T122/T123 com `[ ]`, embora #59 tenha sido integrado  | #59 e guia de lições (reforços integrados)                                      |
-| `STATUS.md` da `master` ainda diz "AUD05 não iniciada"                              | #55                                                                             |
-| `CONTRIBUTING.md` da `master` ainda pede verificar o bloqueio na próxima integração | #63 e guia de lições §8.2 registram a observação no próprio #63                 |
-| `docs/DEVELOPMENT_PLAN.md` diz que a Vercel não foi configurada                     | `docs/ACTIVE_CONTEXT.md` (publicado em 2026-10-29)                              |
-| `AUDITORIA-SEGURANCA.md` avalia a branch antiga; A01–A03 já têm medidas na `master` | O próprio relatório e `next.config.js` e `.github/workflows/ci.yml` da `master` |
+| Divergência                                                                                                                                                      | Fonte prevalente                                             |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| [[Protocolo-de-Memoria]] §7 e §7a descreve hooks e verificação de links no CI que não estão na `master`; `AGENTS.md` e `CLAUDE.md` da `master` não citam o cofre | `.github/workflows/ci.yml` da `master`; integração é nível 3 |
+| `docs/GUIA_LICOES_APRENDIDAS.md` (corte 2026-11-15) dá o #62 como rascunho                                                                                       | #62 integrado em 2026-11-26                                  |

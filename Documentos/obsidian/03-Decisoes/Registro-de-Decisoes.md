@@ -1,7 +1,7 @@
 ---
 tipo: decisoes
 nivel: 3
-atualizado: 2026-11-19
+atualizado: 2026-12-24
 ---
 
 # Registro de decisões
@@ -21,7 +21,7 @@ aparecem quando documentadas na fonte. Formato de nova entrada em [[Protocolo-de
 | DEC-003 | 2026-10-29 | Next.js pré-renderizado na Vercel, sem exportação estática   | Vigente                                           |
 | DEC-004 | 2026-08/09 | Separar projetos implementados do roadmap                    | Vigente                                           |
 | DEC-005 | 2026-10-28 | CSP estática com `'unsafe-inline'` para scripts              | Vigente                                           |
-| DEC-006 | 2026-10-23 | Visual oficial "Minimalismo escuro"                          | Vigente                                           |
+| DEC-006 | 2026-10-23 | Visual oficial "Minimalismo escuro"                          | Substituída por DEC-020, que herda a base         |
 | DEC-007 | 2026-11-06 | Repositório da plataforma público                            | Vigente; substitui o estado privado de 2026-11-02 |
 | DEC-008 | 2026-11-06 | PDF do currículo obrigatório                                 | Vigente                                           |
 | DEC-009 | 2026-10-28 | Runtime Node 24 com tipos da mesma major                     | Vigente                                           |
@@ -31,8 +31,10 @@ aparecem quando documentadas na fonte. Formato de nova entrada em [[Protocolo-de
 | DEC-013 | 2026-10-23 | Posicionamento "em formação" preservado                      | Vigente                                           |
 | DEC-014 | 2026-11    | Encerrar diagnóstico sem patch quando não há defeito         | Vigente                                           |
 | DEC-015 | 2026-11-03 | F1 v1 rejeitada; F1 v2 integrada                             | Vigente                                           |
-| DEC-016 | 2026-11-11 | Segundo Cérebro em `Documentos/obsidian/`                    | Cofre versionado na branch de trabalho            |
+| DEC-016 | 2026-11-11 | Segundo Cérebro em `Documentos/obsidian/`                    | Cofre na `master`; automação ainda não integrada  |
 | DEC-017 | 2026-11-04 | Licença MIT para o código; conteúdo pessoal reservado        | Vigente                                           |
+| DEC-020 | 2026-12-22 | Direção "Universo": cena 3D só na home, sobre catálogo HTML  | Vigente                                           |
+| DEC-021 | 2026-12-24 | Encerrar o ciclo do Universo com pendências e riscos aceitos | Vigente                                           |
 
 ## Entradas
 
@@ -90,6 +92,7 @@ aparecem quando documentadas na fonte. Formato de nova entrada em [[Protocolo-de
 - **Decisão:** `engines.node` `^24.22.1` (piso de segurança), `.nvmrc` 24.22.2, `engine-strict`; `@types/node` na major 24.
 - **Motivo:** patches com correções de segurança (#35); tipos da major 26 admitiam APIs ausentes no runtime (LA-035).
 - **Fonte:** #35, #60.
+- **Atualização:** piso `^24.22.3` e `.nvmrc` 24.22.3 desde o #74 (2026-11-25).
 
 ### DEC-010 — Cadeia de suprimentos
 
@@ -125,11 +128,31 @@ aparecem quando documentadas na fonte. Formato de nova entrada em [[Protocolo-de
 
 ### DEC-016 — Segundo Cérebro
 
-- **Decisão:** memória persistente em `Documentos/obsidian/`, como camada auxiliar de navegação; fontes primárias prevalecem; protocolo único em [[Protocolo-de-Memoria]], referenciado por `CLAUDE.md` e `AGENTS.md`.
-- **Automação (2026-11-12, autorizada pelo proprietário):** hooks `SessionStart` e `Stop` do Claude Code em `.claude/settings.json`, passo de links no job `quality` e `.obsidian/` no `.prettierignore`.
-- **Estado:** criado localmente em 2026-11-11 e versionado em `docs/segundo-cerebro`. A integração com instruções de agentes e CI segue como proposta de nível 3.
+- **Decisão:** memória persistente em `Documentos/obsidian/`, como camada auxiliar de navegação; fontes primárias prevalecem; protocolo único em [[Protocolo-de-Memoria]].
+- **Automação (2026-11-12, autorizada pelo proprietário, ainda só local):** referências em `CLAUDE.md` e `AGENTS.md`, hooks `SessionStart` e `Stop` do Claude Code em `.claude/settings.json`, passo de links no job `quality` e `.obsidian/` no `.prettierignore`.
+- **Estado:** criado em 2026-11-11 e levado à `master` pelo PR documental de encerramento do Universo. A integração com instruções de agentes, hooks e CI segue como proposta de nível 3, só local.
 
 ### DEC-017 — Licença
 
 - **Decisão:** licença MIT para o código; conteúdo pessoal reservado.
 - **Fonte:** commit `b2ddb4e`, `LICENSE`.
+
+DEC-018 e DEC-019 estão em uso por registros locais ainda não integrados, sobre infraestrutura de agentes.
+
+### DEC-020 — Direção "Universo"
+
+- **Decisão:** cena 3D em Three.js na home, baixada sob demanda sobre um catálogo HTML completo; rotas
+  internas só com ilustrações da cena. Aprovada em 2026-12-22 (home) e 2026-12-23 (rotas internas).
+- **Motivo:** nova direção visual pedida pelo proprietário, sem perder conteúdo, SEO nem acesso sem 3D.
+- **Substitui:** DEC-006, da qual herda paleta, tipografia e linhas.
+- **Emenda:** a escolha de pausar o movimento é a única gravação no navegador (FR-213, FR-214).
+- **Rejeitadas:** React Three Fiber, bibliotecas de animação ou de estado, e 3D nas rotas internas.
+- **Fonte:** `specs/002-universo-portfolio/plan.md` (D1 a D7), `DESIGN.md`, #82.
+
+### DEC-021 — Encerramento do ciclo do Universo
+
+- **Decisão:** o proprietário homologou o portfólio, autorizou a publicação do #82 e encerrou o ciclo.
+  Novas funcionalidades ou otimizações só com evidência de problema relevante ou nova decisão.
+- **Alcance:** dispensou para o merge as verificações manuais complementares, sem declará-las executadas ou
+  aprovadas, e aceitou os riscos residuais. Ver [[Pendentes]] e [[Problemas-Conhecidos]].
+- **Fonte:** comentários de decisão e de verificação no #82; `docs/ACTIVE_CONTEXT.md`.

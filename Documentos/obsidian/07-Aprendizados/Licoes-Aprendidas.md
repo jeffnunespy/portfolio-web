@@ -1,7 +1,7 @@
 ---
 tipo: aprendizados
 nivel: 3
-atualizado: 2026-11-19
+atualizado: 2026-12-24
 fontes:
   - docs/GUIA_LICOES_APRENDIDAS.md §9
   - docs/ACTIVE_CONTEXT.md
@@ -40,6 +40,9 @@ Resumo do guia de lições §9; checklists completos no §7 do mesmo documento.
 | `next dev` reescreve o bloco `nextjs-agent-rules` do `AGENTS.md`   | Não remover o bloco; ele volta                                                                                          | `AGENTS.md`                    |
 | Porta 3001 ocupada                                                 | `test:e2e` falha; liberar a porta em vez de reutilizar servidor desconhecido                                            | `CLAUDE.md`                    |
 | `echo =====` em zsh                                                | Falha com "not found" (expansão `=cmd`); colocar entre aspas                                                            | 2026-11-11                     |
+| Novo commit só para registrar pendência antes do merge             | Invalida a autorização do SHA; registrar no PR e atualizar os documentos depois                                         | #82                            |
+| Medida de layout na cena 3D                                        | Medir em relação ao palco, não à janela: com a página rolada, o valor sai negativo                                      | #82                            |
+| Sobrecarga artificial da GPU                                       | Travou a máquina do proprietário; medir em uso normal                                                                   | `plan.md` da spec 002, D7      |
 | LinkedIn 999 / GitHub 429                                          | Bloqueio de automação não prova link quebrado                                                                           | 2026-10-29                     |
 
 ## Como registrar uma nova lição

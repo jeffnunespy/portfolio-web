@@ -1,7 +1,7 @@
 ---
 tipo: projeto
 nivel: 2
-atualizado: 2026-11-11
+atualizado: 2026-12-24
 fontes:
   - specs/001-experiencia-publica-inicial/spec.md
   - docs/DEVELOPMENT_PLAN.md
@@ -12,7 +12,10 @@ fontes:
 
 Voltar: [[INDEX]] · Relacionadas: [[Visao-Geral]], [[Pendentes]], [[Concluidas]]
 
-## Feature ativa
+## Features
+
+`002-universo-portfolio` — universo 3D na home e redesenho das rotas internas. Publicada em 2026-12-24 e com
+o ciclo encerrado (DEC-021). Requisitos FR-2xx e critérios SC-2xx em `specs/002-universo-portfolio/`.
 
 `001-experiencia-publica-inicial` — experiência pública inicial do portfólio. Precedência:
 constituição > `spec.md`, `plan.md`, `tasks.md` > sugestões do agente.
@@ -24,8 +27,8 @@ constituição > `spec.md`, `plan.md`, `tasks.md` > sugestões do agente.
 | US3        | Encontrar currículo, código-fonte e contato             | P2         |
 | US4        | Conhecer o proprietário na página Sobre                 | P2         |
 
-As fases 1–27 de `tasks.md` cobrem desde o setup até os reforços das auditorias AUD05, AUD06 e
-AUD09. Estado por tarefa em [[Pendentes]] e [[Concluidas]].
+As fases 1–28 de `tasks.md` cobrem desde o setup até as auditorias AUD05, AUD06, AUD09 e o aviso de
+privacidade (T124). Estado por tarefa em [[Pendentes]] e [[Concluidas]].
 
 ## Fora do escopo nesta fase
 

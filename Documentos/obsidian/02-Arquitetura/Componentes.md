@@ -1,8 +1,8 @@
 ---
 tipo: arquitetura
 nivel: 2
-atualizado: 2026-11-11
-referencia: master cc96648
+atualizado: 2026-12-24
+referencia: master b445f60
 ---
 
 # Componentes
@@ -21,22 +21,34 @@ Papéis conferidos nos comentários e exports dos arquivos da `master`. Componen
 | `lib/site.ts`      | `SITE_URL`, `SITE_NAME`, `SITE_LOCALE`; origem só de configuração de build                                                              |
 | `lib/labels.ts`    | Rótulos e estados derivados (`estadoRepositorio`: público, privado, indisponível; placeholder de e-mail)                                |
 | `lib/ci.ts`        | `ETAPAS_INTEGRACAO_CONTINUA`, exibidas na home; `tests/unit/ci.test.ts` falha se divergirem de `.github/workflows/ci.yml`               |
+| `lib/universo.ts`  | Conteúdo → astros e constelações da home                                                                                                |
+| `lib/astros.ts`    | Ilustrações dos astros nas rotas internas                                                                                               |
 | `lib/og-image.tsx` | Renderer compartilhado das imagens Open Graph                                                                                           |
 
 ## `components/`
 
-| Arquivo                                      | Cliente | Papel                                                                    |
-| -------------------------------------------- | ------- | ------------------------------------------------------------------------ |
-| `components/layout/Header.tsx`               | sim     | Navegação principal                                                      |
-| `components/layout/Footer.tsx`               | não     | Links essenciais e titularidade do conteúdo                              |
-| `components/layout/FragmentHistory.tsx`      | sim     | Mantém URL e conteúdo coerentes no Voltar/Avançar com fragmentos (F1/A1) |
-| `components/home/BuildEvidence.tsx`          | não     | Comprovação disponível sem hidratação                                    |
-| `components/project/ProjectCard.tsx`         | não     | Cartão de projeto implementado; FR-006a dispensa só a imagem             |
-| `components/project/EvidenceLink.tsx`        | não     | Links de demonstração e código, disponíveis primeiro                     |
-| `components/project/ProjectImage.tsx`        | não     | Ficha decorativa com fallback neutro (F4)                                |
-| `components/project/ProjectMark.tsx`         | não     | Marca de autoria decorativa                                              |
-| `components/project/ProjectRecordFooter.tsx` | não     | Rodapé de registro da ficha                                              |
-| `components/project/ProjectStatusBadge.tsx`  | não     | Selo de status                                                           |
+| Arquivo                                                                      | Cliente            | Papel                                                                    |
+| ---------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------ |
+| `components/layout/Header.tsx`                                               | sim                | Navegação principal                                                      |
+| `components/layout/Footer.tsx`                                               | não                | Links essenciais e titularidade do conteúdo                              |
+| `components/layout/OrdemRodape.tsx`                                          | sim                | Ordem do rodapé na home e nas rotas internas                             |
+| `components/layout/Astro.tsx`                                                | não                | Imagem de astro nas rotas internas                                       |
+| `components/layout/FragmentHistory.tsx`                                      | sim                | Mantém URL e conteúdo coerentes no Voltar/Avançar com fragmentos (F1/A1) |
+| `components/universo/Catalogo.tsx`                                           | não                | Página completa da home, no servidor                                     |
+| `components/universo/Universo.tsx`                                           | sim                | Ciclo de vida da cena, painel, endereços e pausa do movimento            |
+| `components/universo/Painel.tsx`                                             | via `Universo.tsx` | Leitura de um astro                                                      |
+| `components/universo/contexto.ts`                                            | via `Universo.tsx` | Preferências e contexto do navegador                                     |
+| `components/universo/cena/`                                                  | via `Universo.tsx` | Three.js, em pacote próprio                                              |
+| `components/project/AtalhosFicha.tsx`, `components/project/PlanetaFicha.tsx` | sim                | Atalhos e planeta da ficha, com a seção em leitura                       |
+| `components/project/secaoAtual.ts`                                           | sim                | Seção em leitura na ficha                                                |
+| `components/project/secoesFicha.ts`                                          | não                | Lista das seções da ficha                                                |
+| `components/home/BuildEvidence.tsx`                                          | não                | Comprovação disponível sem hidratação                                    |
+| `components/project/ProjectCard.tsx`                                         | não                | Cartão de projeto implementado; FR-006a dispensa só a imagem             |
+| `components/project/EvidenceLink.tsx`                                        | não                | Links de demonstração e código, disponíveis primeiro                     |
+| `components/project/ProjectImage.tsx`                                        | não                | Ficha decorativa com fallback neutro (F4)                                |
+| `components/project/ProjectMark.tsx`                                         | não                | Marca de autoria decorativa                                              |
+| `components/project/ProjectRecordFooter.tsx`                                 | não                | Rodapé de registro da ficha                                              |
+| `components/project/ProjectStatusBadge.tsx`                                  | não                | Selo de status                                                           |
 
 ## `app/`
 

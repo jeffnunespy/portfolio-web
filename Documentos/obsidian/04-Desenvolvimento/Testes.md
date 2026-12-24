@@ -1,8 +1,8 @@
 ---
 tipo: desenvolvimento
 nivel: 2
-atualizado: 2026-11-19
-referencia: master cc96648
+atualizado: 2026-12-24
+referencia: master b445f60
 fontes:
   - CLAUDE.md
   - docs/audits/PROCESSO.md
@@ -22,7 +22,9 @@ Voltar: [[INDEX]] · Relacionadas: [[Procedimentos]], [[Fluxos]], [[Problemas-Co
 | E2E      | `tests/e2e/`               | Playwright (Chromium no CI)    | Navegação, metadados, responsividade, histórico, 404, segurança HTTP, links de repositório     |
 | A11y     | `tests/e2e/*.a11y.spec.ts` | `@axe-core/playwright`         | WCAG 2.1 A/AA (tags 2.2 incluídas), cores forçadas                                             |
 
-Último resultado registrado (Histórico, CI pós-merge #60): 158 unitários, 210 funcionais, 27 a11y.
+Último resultado registrado (Histórico, CI pós-merge #82, `b445f60`): 177 unitários, 270 funcionais, 47 a11y.
+A cena 3D é testada em `universo.spec.ts` e `universo.a11y.spec.ts`, com o rasterizador do navegador de
+teste (`tests/e2e/cena.ts`): não mede desempenho nem substitui GPU real.
 
 ## Comandos
 
@@ -54,7 +56,7 @@ npm run test:e2e:a11y                              # somente @a11y
 ## Limites conhecidos
 
 - CI cobre Chromium e build local na porta 3001; caminhos de chunks na Vercel diferem.
-- R05: `:target`, foco e rolagem por fragmento não garantidos em Firefox/WebKit.
+- R05: `:target` e rolagem por fragmento não garantidos em Firefox/WebKit.
 - Flake A1 do #53 aceito com causa indeterminada.
 
 Ver `docs/audits/PROCESSO.md` §8 e [[Problemas-Conhecidos]].

@@ -1,7 +1,7 @@
 ---
 tipo: historico
 nivel: 3
-atualizado: 2026-11-19
+atualizado: 2026-12-24
 fontes:
   - git log --first-parent origin/master
   - docs/ACTIVE_CONTEXT.md
@@ -17,6 +17,12 @@ Entradas novas no topo, uma linha por mudança, com PR ou commit.
 
 | Data          | Mudança                                                                                                                                        | Referência                            |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| 2026-12-24    | Segundo Cérebro levado à `master` com o encerramento documental do Universo                                                                    | PR documental de encerramento         |
+| 2026-12-24    | Universo Portfólio publicado; ciclo encerrado com pendências e riscos registrados                                                              | #82, `b445f60`                        |
+| 2026-11-26    | Branch atualizada exigida antes do merge (A1/O1)                                                                                               | #62, `32994cd`                        |
+| 2026-11-25    | Node.js 24.22.3; grupo Next atualizado                                                                                                         | #74, #56                              |
+| 2026-11-24    | Aviso de privacidade; AUD14; encerramento do programa AUD01–AUD14                                                                              | #69, #70, #71, #72                    |
+| 2026-11-23    | AUD12 confiabilidade; ciclo de vida das worktrees                                                                                              | #68, #66                              |
 | 2026-11-15    | Guia revisado AUD01–AUD11 integrado à `master`, com 47 achados documentados                                                                    | #65, `1232b3d`                        |
 | 2026-11-15    | AUD11-001 encerrado após observação do Deployment Check `quality` na promoção a Production                                                     | #63, `af40e66`                        |
 | 2026-11-12    | Checkout sincronizado em `docs/segundo-cerebro`; hooks do Claude Code, links da memória no CI e `.obsidian/` no `.prettierignore` (sem commit) | DEC-016                               |
