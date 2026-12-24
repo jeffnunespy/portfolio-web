@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Fragment } from "react";
 import Astro from "../../components/layout/Astro";
 import { imagemNebulosa } from "../../lib/astros";
 import { getRoadmap } from "../../lib/content";
@@ -97,7 +98,19 @@ export default function RoadmapPage() {
                     <span className="muted-label">{NATUREZA_LABEL[projeto.natureza]}</span>
                     <span className="muted-label">{projeto.categoria}</span>
                   </div>
-                  <h2>{projeto.titulo}</h2>
+                  <h2>
+                    {/* "Suporte/Helpdesk" pode quebrar depois da barra, não no meio da palavra. */}
+                    {projeto.titulo.split("/").map((parte, i) => (
+                      <Fragment key={parte}>
+                        {i > 0 ? (
+                          <>
+                            /<wbr />
+                          </>
+                        ) : null}
+                        {parte}
+                      </Fragment>
+                    ))}
+                  </h2>
                   {projeto.slug === "hayyanu" ? (
                     <p className="roadmap-entry__summary">{projeto.resumo}</p>
                   ) : null}

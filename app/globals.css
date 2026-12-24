@@ -15,10 +15,11 @@
   --column-gap: 3rem;
   --section-space: clamp(3rem, 6vw, 5.5rem);
   --detail-padding: clamp(1.25rem, 3vw, 2rem);
-  --type-headline: clamp(2rem, 3.8vw, 2.5rem);
-  --type-title: clamp(1.5rem, 2.9vw, 2.375rem);
+  /* O teto em vw impede que o texto ampliado parta a maior palavra de um título. */
+  --type-headline: min(clamp(2rem, 3.8vw, 2.5rem), 10vw);
+  --type-title: min(clamp(1.5rem, 2.9vw, 2.375rem), 12vw);
   --type-callout: clamp(2.5rem, 6vw, 4.75rem);
-  --type-route: clamp(2.75rem, 6vw, 5.5rem);
+  --type-route: min(clamp(2.75rem, 6vw, 5.5rem), 14vw);
   --header-height: 5.5rem;
   color-scheme: dark;
 }
@@ -631,10 +632,13 @@ body:not(:has([data-universo])) > .site-header {
 }
 body:not(:has([data-universo])) > .site-main {
   overflow-x: clip;
+  /* As rotas internas quebram pela largura em `rem`: texto ampliado conta como tela estreita. */
+  container: leitura / inline-size;
 }
 @supports not selector(:has(*)) {
   .site-main {
     overflow-x: clip;
+    container: leitura / inline-size;
   }
 }
 .site-main > :not([data-universo]) :is(.button, .text-link, .project-detail__nav a),
@@ -788,7 +792,7 @@ body:not(:has([data-universo])) .site-footer .button::after {
 }
 .planeta .project-card h2 {
   margin: 0;
-  font-size: clamp(2.25rem, 4.2vw, 4rem);
+  font-size: min(clamp(2.25rem, 4.2vw, 4rem), 15vw);
   font-weight: 200;
   line-height: 1.08;
   letter-spacing: -0.03em;
@@ -824,6 +828,9 @@ body:not(:has([data-universo])) .site-footer .button::after {
 .planeta .project-card__evidence {
   margin-top: 1.5rem;
 }
+.planeta .project-card__competencies {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(9.5rem, 40%)), 1fr));
+}
 .planeta .project-image,
 .project-detail .project-image {
   max-width: 26rem;
@@ -851,6 +858,12 @@ body:not(:has([data-universo])) .site-footer .button::after {
   display: grid;
   gap: 2rem;
 }
+/* Com a nebulosa menor que o texto, a primeira entrada encostaria na introdução. */
+@container leitura (max-width: 80rem) {
+  .roadmap-list {
+    margin-top: 2.5rem;
+  }
+}
 .roadmap-entry {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
@@ -877,7 +890,7 @@ body:not(:has([data-universo])) .site-footer .button::after {
   grid-column: 1 / -1;
 }
 .roadmap-entry h2 {
-  font-size: clamp(2rem, 3.8vw, 3.5rem);
+  font-size: min(clamp(2rem, 3.8vw, 3.5rem), 10.5vw);
   line-height: 1.08;
   letter-spacing: -0.03em;
 }
@@ -964,6 +977,13 @@ body:not(:has([data-universo])) .site-footer .button::after {
   opacity: 1;
   scale: 1;
 }
+/* Janela baixa: o planeta fica abaixo do cabeçalho, e não atrás da assinatura. */
+@media (min-width: 801px) and (max-height: 560px) {
+  .project-detail__planeta .astro {
+    top: calc(50% + var(--header-height) / 2);
+    width: min(50vw, calc((100vh - var(--header-height)) * 1.2));
+  }
+}
 /* Projeto sem ilustração: a leitura ocupa a largura. */
 .project-detail__palco:not(:has(.project-detail__planeta)) {
   grid-template-columns: minmax(0, 1fr);
@@ -978,10 +998,10 @@ body:not(:has([data-universo])) .site-footer .button::after {
   display: grid;
   align-content: center;
   min-height: min(100svh, 52rem);
-  padding-top: var(--header-height);
+  padding-block: var(--header-height) 3rem;
 }
 .project-detail h1 {
-  font-size: clamp(2.75rem, 4.6vw, 4.5rem);
+  font-size: min(clamp(2.75rem, 4.6vw, 4.5rem), 15vw);
 }
 .project-detail__hero .project-card__meta {
   margin-top: 0.75rem;
@@ -1028,7 +1048,7 @@ body:not(:has([data-universo])) .site-footer .button::after {
   padding-bottom: 2rem;
 }
 .project-detail__visual-index h2 {
-  font-size: 1.5rem;
+  font-size: min(1.5rem, 12vw);
 }
 .project-detail__visual-index-sources {
   min-width: 0;
@@ -1059,7 +1079,7 @@ body:not(:has([data-universo])) .site-footer .button::after {
 }
 .project-detail__content > .project-detail__sub h2 {
   margin-bottom: 0.75rem;
-  font-size: 1.1875rem;
+  font-size: min(1.1875rem, 9vw);
   font-weight: 400;
   letter-spacing: normal;
 }
@@ -1143,7 +1163,7 @@ body:not(:has([data-universo])) .site-footer .button::after {
 }
 .project-record-footer__project-link strong {
   max-width: min(12em, 50%);
-  font-size: clamp(2rem, 5vw, 4.25rem);
+  font-size: min(clamp(2rem, 5vw, 4.25rem), 14vw);
   font-weight: 200;
   line-height: 1.08;
   letter-spacing: -0.03em;
@@ -1224,15 +1244,16 @@ body:not(:has([data-universo])) .site-footer .button::after {
   z-index: -1;
   mask: radial-gradient(closest-side, #000 42%, transparent 88%);
 }
+/* Em pixels: com texto ampliado, a estrela não cresce sobre a leitura. */
 .about-page .estrela {
-  top: -17.5rem;
-  right: calc(-45rem + var(--gutter) / 2 - 50vw + 50%);
-  width: 76rem;
+  top: -280px;
+  right: calc(-720px + var(--gutter) / 2 - 50vw + 50%);
+  width: 1216px;
 }
 .resume-page .estrela {
-  top: -12rem;
-  right: calc(-24rem + var(--gutter) / 2 - 50vw + 50%);
-  width: 42rem;
+  top: -192px;
+  right: calc(-384px + var(--gutter) / 2 - 50vw + 50%);
+  width: 672px;
 }
 /* A caixa de 1px cortaria o próprio texto; aqui só o recorte o esconde. */
 .about-page h2.visually-hidden {
@@ -1255,7 +1276,7 @@ body:not(:has([data-universo])) .site-footer .button::after {
 }
 .about-page__statement {
   max-width: 21em;
-  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-size: min(clamp(1.5rem, 2.6vw, 2.25rem), 12vw);
   font-weight: 200;
   line-height: 1.4;
   letter-spacing: -0.01em;
@@ -1279,7 +1300,7 @@ body:not(:has([data-universo])) .site-footer .button::after {
 }
 .resume-page > section > h2,
 .privacy-page > section > h2 {
-  font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+  font-size: min(clamp(1.5rem, 2.2vw, 1.875rem), 11vw);
 }
 .resume-page > section > h2 {
   grid-row: span 3;
@@ -1495,7 +1516,7 @@ body:not(:has([data-universo])) .footer-nav {
     justify-content: space-between;
   }
 }
-@media (max-width: 800px) {
+@container leitura (max-width: 50rem) {
   .planetas {
     gap: 4rem;
     margin-top: 1rem;
@@ -1523,11 +1544,13 @@ body:not(:has([data-universo])) .footer-nav {
   .em-formacao {
     padding-top: 5rem;
   }
+  /* Duas colunas só onde a maior palavra dos títulos cabe inteira. */
   .em-formacao ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.75rem), 1fr));
   }
   .roadmap-list {
     gap: 4rem;
+    margin-top: 0.5rem;
   }
   .project-detail__palco {
     grid-template-columns: minmax(0, 1fr);
@@ -1536,7 +1559,7 @@ body:not(:has([data-universo])) .footer-nav {
   .project-detail__planeta {
     position: relative;
     height: 14rem;
-    margin-top: -1.5rem;
+    margin-top: -24px;
     overflow: clip;
     overflow-clip-margin: 0;
     margin-inline: calc(-1 * var(--gutter));
@@ -1602,14 +1625,14 @@ body:not(:has([data-universo])) .footer-nav {
   }
   .about-page .estrela {
     /* A coroa fica abaixo da navegação, para o contraste de "Currículo". */
-    top: -7rem;
-    right: -17.75rem;
-    width: 29rem;
+    top: -112px;
+    right: -284px;
+    width: 464px;
   }
   .resume-page .estrela {
-    top: -6.25rem;
-    right: -13.5rem;
-    width: 22rem;
+    top: -100px;
+    right: -216px;
+    width: 352px;
   }
   .about-page {
     gap: 3.5rem;
@@ -1647,9 +1670,11 @@ body:not(:has([data-universo])) .footer-nav {
   }
 }
 /* Em tela estreita o planeta fica sob o título: deslocado, passaria por trás dele. */
-@media (hover: hover) and (min-width: 801px) and (prefers-reduced-motion: no-preference) {
-  .project-record-footer__project-link:hover .astro {
-    translate: -2.5vw -50%;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  @container leitura (min-width: 50.01rem) {
+    .project-record-footer__project-link:hover .astro {
+      translate: -2.5vw -50%;
+    }
   }
 }
 @media (max-width: 360px) {
@@ -1657,7 +1682,17 @@ body:not(:has([data-universo])) .footer-nav {
     height: 12.5rem;
   }
   .about-page .estrela {
-    right: -21.5rem;
+    right: -344px;
+  }
+}
+/* Colunas de poucas palavras: o hífen divide melhor que uma quebra no meio da sílaba. */
+@container leitura (max-width: 15rem) {
+  .site-main > :not([data-universo]) {
+    hyphens: auto;
+    hyphenate-limit-chars: 11 4 4;
+  }
+  .site-main > :not([data-universo]) :is(h1, h2) {
+    hyphens: manual;
   }
 }
 @media (prefers-reduced-motion: reduce) {

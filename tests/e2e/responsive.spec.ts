@@ -230,3 +230,70 @@ for (const colorScheme of ["light", "dark"] as const) {
     expect(pixel).toEqual([18, 22, 21]);
   });
 }
+
+/** Palavras do seletor que o navegador precisou partir em duas linhas, sem hífen. */
+const palavrasPartidas = (page: Page, seletor: string) =>
+  page.evaluate((alvos) => {
+    const partidas: string[] = [];
+    for (const titulo of document.querySelectorAll(alvos)) {
+      const caminho = document.createTreeWalker(titulo, NodeFilter.SHOW_TEXT);
+      for (let no = caminho.nextNode() as Text | null; no; no = caminho.nextNode() as Text | null)
+        for (const palavra of no.data.matchAll(/\p{L}{4,}/gu)) {
+          const faixa = document.createRange();
+          faixa.setStart(no, palavra.index);
+          faixa.setEnd(no, palavra.index + palavra[0].length);
+          const linhas = new Set([...faixa.getClientRects()].map((r) => Math.round(r.top)));
+          if (linhas.size > 1) partidas.push(palavra[0]);
+        }
+    }
+    return partidas;
+  }, seletor);
+
+for (const [width, height] of [
+  [320, 800],
+  [390, 844],
+  [820, 1180],
+]) {
+  test(`títulos não partem palavras em ${width}px, com texto normal e a 200%`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const route of routes.filter((rota) => rota !== "/")) {
+      await page.goto(route);
+      await page.evaluate(() => document.fonts.ready);
+      expect(await palavrasPartidas(page, "main :is(h1, h2), .em-formacao li"), route).toEqual([]);
+      await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+      expect(await palavrasPartidas(page, "main :is(h1, h2)"), `${route} a 200%`).toEqual([]);
+    }
+  });
+}
+
+for (const [width, height] of [
+  [820, 1180],
+  [844, 390],
+  [1280, 800],
+]) {
+  test(`introdução e índice têm respiro antes da seção seguinte em ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const distancia = (de: string, ate: string) =>
+      page.evaluate(
+        ([a, b]) =>
+          document.querySelector(b)!.getBoundingClientRect().top -
+          document.querySelector(a)!.getBoundingClientRect().bottom,
+        [de, ate],
+      );
+    await page.goto("/roadmap");
+    await page.evaluate(() => document.fonts.ready);
+    expect(await distancia(".page-intro__lead", ".roadmap-entry__texto")).toBeGreaterThanOrEqual(
+      32,
+    );
+    for (const { slug } of getProjetosImplementados()) {
+      await page.goto(`/projetos/${slug}`);
+      await page.evaluate(() => document.fonts.ready);
+      expect(
+        await distancia(".project-detail__nav", "#visual-index-title"),
+        slug,
+      ).toBeGreaterThanOrEqual(32);
+    }
+  });
+}

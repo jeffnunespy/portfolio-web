@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { negarWebgl } from "./cena";
 import { medirContraste } from "./contraste";
 import { getProjetosImplementados } from "../../lib/content";
@@ -36,41 +36,74 @@ for (const route of publicRoutes) {
   });
 }
 
-for (const width of [320, 390, 768, 1280]) {
-  test(`@a11y textos das rotas internas contrastam com o céu e os astros em ${width}px`, async ({
+async function conferirContraste(page: Page, rotas: string[], tamanhoTexto = "100%") {
+  const { height } = page.viewportSize()!;
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const route of rotas) {
+    await page.goto(route);
+    await page.evaluate((valor) => (document.documentElement.style.fontSize = valor), tamanhoTexto);
+    await page.evaluate(() => document.fonts.ready);
+    const altura = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < altura; y += Math.max(height - 150, height * 0.6)) {
+      await page.evaluate((topo) => scrollTo(0, topo), y);
+      // Só vale medir com os astros da janela já desenhados.
+      await expect
+        .poll(() =>
+          page.evaluate(() =>
+            Array.from(document.images)
+              .filter((imagem) => {
+                const caixa = imagem.getBoundingClientRect();
+                return caixa.height > 0 && caixa.bottom > 0 && caixa.top < innerHeight;
+              })
+              .every((imagem) => imagem.complete && imagem.naturalWidth > 0),
+          ),
+        )
+        .toBe(true);
+      const trechos = await medirContraste(page);
+      expect(trechos.length, `${route} @${y}`).toBeGreaterThan(0);
+      expect(
+        trechos.filter((trecho) => trecho.razao < trecho.minimo),
+        `${route} @${y}`,
+      ).toEqual([]);
+    }
+  }
+}
+
+for (const [width, height] of [
+  [320, 900],
+  [390, 900],
+  [768, 900],
+  [844, 390],
+  [1280, 900],
+]) {
+  test(`@a11y textos das rotas internas contrastam com o céu e os astros em ${width}x${height}`, async ({
     page,
   }) => {
     test.slow();
-    const height = 900;
     await page.setViewportSize({ width, height });
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    for (const route of publicRoutes.filter((rota) => rota !== "/")) {
-      await page.goto(route);
-      await page.evaluate(() => document.fonts.ready);
-      const altura = await page.evaluate(() => document.documentElement.scrollHeight);
-      for (let y = 0; y < altura; y += height - 150) {
-        await page.evaluate((topo) => scrollTo(0, topo), y);
-        // Só vale medir com os astros da janela já desenhados.
-        await expect
-          .poll(() =>
-            page.evaluate(() =>
-              Array.from(document.images)
-                .filter((imagem) => {
-                  const caixa = imagem.getBoundingClientRect();
-                  return caixa.height > 0 && caixa.bottom > 0 && caixa.top < innerHeight;
-                })
-                .every((imagem) => imagem.complete && imagem.naturalWidth > 0),
-            ),
-          )
-          .toBe(true);
-        const trechos = await medirContraste(page);
-        expect(trechos.length, `${route} @${y}`).toBeGreaterThan(0);
-        expect(
-          trechos.filter((trecho) => trecho.razao < trecho.minimo),
-          `${route} @${y}`,
-        ).toEqual([]);
-      }
-    }
+    await conferirContraste(
+      page,
+      publicRoutes.filter((rota) => rota !== "/"),
+    );
+  });
+}
+
+// A estrela e os planetas não podem alcançar a leitura quando o texto cresce.
+for (const [width, height] of [
+  [390, 844],
+  [820, 1180],
+  [1280, 800],
+]) {
+  test(`@a11y texto a 200% continua contrastando com os astros em ${width}x${height}`, async ({
+    page,
+  }) => {
+    test.slow();
+    await page.setViewportSize({ width, height });
+    await conferirContraste(
+      page,
+      ["/sobre", "/curriculo", "/projetos/nana-silva", "/projetos/plataforma-portfolio"],
+      "200%",
+    );
   });
 }
 
