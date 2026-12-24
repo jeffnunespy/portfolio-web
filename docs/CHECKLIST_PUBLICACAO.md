@@ -6,10 +6,12 @@ Marcar uma inspeção humana somente depois de executá-la. Testes automatizados
 do agente são evidências complementares.
 
 > [!WARNING]
-> **NO-GO vigente para `feat/universo-portfolio` (2026-12-23):** o celular foi homologado. Faltam o
-> computador com Windows da T222 ([spec 002](../specs/002-universo-portfolio/tasks.md)), a decisão do
-> proprietário sobre o risco em Linux com AMD e Mesa antigo, nova decisão sobre a T055, cujo aceite
-> venceu em 04/12/2026, e a autorização de merge.
+> **NO-GO vigente para `feat/universo-portfolio` (2026-12-23):** o proprietário homologou o portfólio e
+> declarou aprovados os testes solicitados, entre eles a cena em um computador com Windows (T222,
+> [spec 002](../specs/002-universo-portfolio/tasks.md)). Faltam o registro dos aparelhos e do reteste no
+> celular, ou sua dispensa expressa, a decisão sobre o risco em Linux com AMD e Mesa antigo,
+> nova decisão sobre a T055, cujo aceite venceu em 04/12/2026, `quality` verde no head final, a
+> conferência de `/privacidade` no Preview e a autorização de merge.
 
 ## Versão a validar
 

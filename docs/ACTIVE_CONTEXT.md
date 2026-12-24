@@ -32,18 +32,24 @@ idêntica, pixel a pixel, à do commit `a255625`.
 - **Homologação (T220):** o proprietário aprovou em 2026-12-23 a experiência visual e o desempenho do
   commit `873e8b6`. Os posteriores mantiveram imagem equivalente e usam um pouco mais de GPU; os gates
   do commit final ficam no PR.
-- **NO-GO vigente (T222):** a GPU da máquina de referência travou sob sobrecarga artificial, com e
-  sem o formato de textura que foi retirado. A hipótese principal é um defeito do driver. O
+- **Validação em outras GPUs (T222), falta o registro:** a GPU da máquina de referência travou sob
+  sobrecarga artificial, com e sem o formato de textura que foi retirado. A hipótese principal é um defeito do driver. O
   proprietário homologou o Preview no celular (Motorola Edge 60 Fusion) em 2026-12-23 e depois relatou
-  que o astro selecionado sumia; corrigido no PR #82, falta homologar de novo no celular e testar o
-  computador com Windows. Evidências e limites na decisão D7 do plano.
+  que o astro selecionado sumia; corrigido no PR #82. Na mesma data declarou realizados e aprovados
+  todos os testes solicitados (a lista pedida incluía o computador com Windows), sem informar modelo,
+  GPU, navegador ou duração, que o aceite da T222 exige. Evidências e limites na decisão D7 do plano.
 - **Correções da auditoria e da crítica (T224):** homologadas integralmente pelo proprietário em 2026-12-23,
   na versão local. O botão "Pausar movimento" (T225, WCAG 2.2.2) foi autorizado na mesma data, com emenda a
-  FR-213 para lembrar a escolha no navegador; falta homologá-lo no Preview.
-- **Falta:** computador da T222; decisão sobre o risco em Linux com AMD e Mesa antigo; T055 (leitor de
-  tela, zoom real e dados que faltam do aparelho físico), cujo aceite venceu em 04/12/2026
-  e pela mudança relevante, e exige nova decisão do proprietário; e o Segundo Cérebro, que só existe
-  na branch `docs/segundo-cerebro` (parte de T219).
+  FR-213 para lembrar a escolha no navegador, e homologado em seguida (head do PR na data: `6eac53d`).
+- **Homologação integral (2026-12-23):** o proprietário homologou o portfólio, com botão de pausa,
+  responsividade, navegação e desempenho, e aprovou o texto de `/privacidade` sobre a preferência (T226).
+- **NO-GO de merge até haver:** `quality` verde no head final e conferência de `/privacidade` no Preview;
+  registro dos aparelhos da T222 e do reteste no celular, ou sua dispensa expressa; decisão sobre o risco em Linux com AMD e Mesa
+  antigo; nova decisão sobre a T055 (inspeções do
+  [roteiro humano](CHECKLIST_PUBLICACAO.md#inspeção-humana-local--t055), entre elas leitor de tela e zoom
+  reais), cujo aceite venceu em 04/12/2026 e pela mudança relevante; e autorização expressa para o PR e o
+  head.
+- **Também aberto (T219):** o Segundo Cérebro só existe na branch `docs/segundo-cerebro`.
 
 ## Publicação do aviso de privacidade — 2026-11-24
 

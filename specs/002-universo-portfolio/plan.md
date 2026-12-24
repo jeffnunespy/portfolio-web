@@ -128,9 +128,10 @@ sem R11F.
   0,99 s e 191 MB (antes, 184). A nebulosa ficou em 60 quadros/s e 46%, com a resolução em 0,82: ela
   cai na chegada e voltou a 1 em cerca de 6 s, em uma observação de 25 s. SC-206 (CPU 4×) não foi repetido.
 
-Testes de sobrecarga nesta máquina foram encerrados por decisão do proprietário. Publicação suspensa até a
-T222. Ela mede se a cena é estável para outros visitantes; não confirma a causa, o que exigiria esta mesma
-GPU com Mesa 26.2.5 ou posterior. Reservas, só com nova evidência: não recuperar a resolução depois de reduzi-la
+Testes de sobrecarga nesta máquina foram encerrados por decisão do proprietário. A publicação segue
+suspensa até a T222: o proprietário declarou aprovado o teste em computador com Windows em 2026-12-23, e
+falta o registro dos aparelhos. A T222 mede se a cena é estável para outros visitantes; não
+confirma a causa, o que exigiria esta mesma GPU com Mesa 26.2.5 ou posterior. Reservas, só com nova evidência: não recuperar a resolução depois de reduzi-la
 (a versão anterior nunca recuperava) ou reduzi-la sem recriar as texturas.
 
 ## Project Structure

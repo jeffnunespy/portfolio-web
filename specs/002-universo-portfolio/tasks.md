@@ -45,7 +45,7 @@
 - [x] T221 Auditoria e otimização de desempenho da cena, com medição antes e depois (D7)
 - [x] T220 Homologação local com o proprietário (2026-12-23, experiência visual e desempenho do commit
   `873e8b6`; a troca posterior do formato do brilho manteve imagem equivalente e usa um
-  pouco mais de GPU, ver D7; esse desempenho foi homologado no celular, não no computador, ver T222)
+  pouco mais de GPU, ver D7; a homologação seguinte está na T222)
 - [ ] T222 Validar a cena em outras GPUs antes de publicar (D7). Responsável: proprietário. Aceite: uso
   normal por 10 minutos em um celular físico e em um computador com GPU Intel, NVIDIA ou AMD no Windows,
   ao menos um deles modesto, passando por mapa, todos os astros, idas e voltas e giro ou
@@ -59,12 +59,18 @@
     selecionado. A altura do cabeçalho era medida em relação à janela; com a página rolada durante o
     preparo, a câmera enquadrava qualquer astro fora da tela em larguras abaixo de 900px. Corrigido, com
     teste em `universo.spec.ts`. A homologação no celular precisa ser refeita.
-  - Computador com Windows: pendente.
-- [ ] T223 Leitura ao lado do astro na horizontal (autorizada pelo proprietário em 2026-12-23). A posição
+  - Declaração (2026-12-23): o proprietário declarou realizados e aprovados todos os testes solicitados e
+    homologou integralmente o portfólio, com botão de pausa, responsividade, navegação e desempenho. A lista
+    pedida era o botão no Preview (celular em pé e deitado, e computador) e a cena em um computador com
+    Windows. Falta registrar computador, GPU, navegadores e duração, e confirmar que o celular foi refeito
+    após o defeito acima, ou a dispensa expressa desse registro. O risco em Linux com AMD e Mesa antigo
+    segue à espera de decisão.
+- [x] T223 Leitura ao lado do astro na horizontal (autorizada pelo proprietário em 2026-12-23). A posição
   depende da largura e da altura da cena, em `rem`: a partir de 40rem de largura e até 35rem de altura, o
   painel fica ao lado; até 18rem de altura, ou até 30rem em tela estreita, só a leitura aparece. Em
   retrato acima de 30rem e em computador acima de 35rem nada muda; em janela larga e baixa, o astro desce
-  meia altura do cabeçalho e, até 22rem, passa a aparecer. Falta a homologação no celular
+  meia altura do cabeçalho e, até 22rem, passa a aparecer. Homologada pelo
+  proprietário em 2026-12-23
 - [x] T224 Correções da auditoria e da crítica de design (autorizadas pelo proprietário em 2026-12-23):
   nomes do mapa sempre visíveis e sem sobreposição, constelações em lista recolhível no celular,
   planetas à frente das nebulosas, painel com provas, responsabilidade e limitação, estrela e planetas
@@ -72,8 +78,10 @@
   ações da abertura visíveis no celular deitado. Testes em `universo.spec.ts`, `universo.a11y.spec.ts`,
   `responsive.spec.ts` e `accessibility.a11y.spec.ts`. Homologadas integralmente pelo proprietário em
   2026-12-23, na versão local servida para comparação
-- [ ] T225 Botão "Pausar movimento" / "Retomar movimento" (WCAG 2.2.2, nível A; FR-214), autorizado pelo
+- [x] T225 Botão "Pausar movimento" / "Retomar movimento" (WCAG 2.2.2, nível A; FR-214), autorizado pelo
   proprietário em 2026-12-23. Na abertura e na viagem, com a escolha lembrada no navegador e o movimento
   reduzido do sistema sempre respeitado. Usa o modo calmo que a cena já tinha: pausada, ela só desenha em
   resposta ao visitante. Testes em `universo.spec.ts` e `universo.a11y.spec.ts`. Revisão independente
-  sem P0, P1 ou P2. Falta a homologação do botão no Preview
+  sem P0, P1 ou P2. Homologado pelo proprietário em 2026-12-23 (head do PR na data: `6eac53d`)
+- [x] T226 Informar a preferência de FR-214 em `/privacidade`, com o texto aprovado pelo proprietário em
+  2026-12-23 e a data do aviso atualizada. Teste em `privacidade.spec.ts`
