@@ -1,0 +1,5 @@
+# Configuração local do Obsidian e lixeira do cofre
+.obsidian/
+.trash/
+# Estado de sessão de plugins de agentes
+.omc/

@@ -5,17 +5,27 @@ Este roteiro operacionaliza T055 e o
 Marcar uma inspeção humana somente depois de executá-la. Testes automatizados e capturas
 do agente são evidências complementares.
 
-> [!WARNING]
-> **NO-GO vigente para `feat/universo-portfolio` (2026-12-23):** o proprietário homologou o portfólio e
-> declarou aprovados os testes solicitados, entre eles a cena em um computador com Windows (T222,
-> [spec 002](../specs/002-universo-portfolio/tasks.md)). Faltam o registro dos aparelhos e do reteste no
-> celular, ou sua dispensa expressa, a decisão sobre o risco em Linux com AMD e Mesa antigo,
-> nova decisão sobre a T055, cujo aceite venceu em 04/12/2026, `quality` verde no head final, a
-> conferência de `/privacidade` no Preview e a autorização de merge.
+> [!NOTE]
+> **Última publicação: 2026-12-24**, commit `b445f60`, [PR #82](https://github.com/jeffnunespy/portfolio-web/pull/82).
+> O proprietário homologou o portfólio, dispensou as verificações manuais complementares para esse merge
+> e aceitou os riscos residuais ([decisão](https://github.com/jeffnunespy/portfolio-web/pull/82#issuecomment-8017830688)).
+> As linhas "Pendente" abaixo não foram executadas por essa dispensa e continuam pendentes. As do preview
+> valem para o próximo candidato.
 
 ## Versão a validar
 
 Registrar o SHA, o preview e a execução de CI correspondentes ao candidato em validação.
+
+### Publicação de 2026-12-24 — Universo Portfólio
+
+| Item        | Registro                                                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Commit      | `b445f60` na `master`; head revisado `f31d333`                                                                                     |
+| CI          | [`quality` do push da `master`](https://github.com/jeffnunespy/portfolio-web/actions/runs/51493173515), concluído às 02:48:12Z     |
+| Deployment  | `8oetNJSi82XB9LpRX2zRBcm3A4vz`, BUILD_ID `dzJp3vMBqOyNOnIVuR5a8`, servido a partir da amostra de 02:48:18Z                         |
+| Verificação | [30 de 30 no domínio público](https://github.com/jeffnunespy/portfolio-web/pull/82#issuecomment-8018139372), Chromium automatizado |
+| Não coberto | GPU real, aparelho físico, leitor de tela, Firefox e WebKit no domínio público                                                     |
+| Reversão    | `32994cd`, BUILD_ID `-MnZhjleDEaoqH6f098kb`; exige autorização própria                                                             |
 
 ### Registro histórico — atualização operacional de 2026-10-29
 

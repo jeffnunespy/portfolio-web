@@ -131,9 +131,9 @@ components:
 
 **Creative North Star: "Cada astro é um conteúdo real"**
 
-**Universo** é a direção vigente da branch `feat/universo-portfolio`, aprovada pelo
+**Universo** é a direção vigente e publicada, aprovada pelo
 proprietário em 2026-12-22 para a home e em 2026-12-23 para as rotas internas
-([spec 002](specs/002-universo-portfolio/spec.md)). Ela ainda não foi publicada. Herda do
+([spec 002](specs/002-universo-portfolio/spec.md)). Está em produção desde 2026-12-24. Herda do
 **Minimalismo escuro** a paleta, a Geologica leve e as linhas abertas, e acrescenta o espaço:
 estrela para o perfil, planeta para projeto implementado, nebulosa para escopo planejado e
 sonda para contato e recuperação.
@@ -186,7 +186,7 @@ As seções a seguir documentam a base herdada. Onde divergem do que está acima
 
 ### Base herdada: "Autoria visível"
 
-**Minimalismo escuro** é o visual em produção, aprovado expressamente pelo
+**Minimalismo escuro** foi o visual em produção até 2026-12-24, aprovado expressamente pelo
 proprietário em 2026-10-23. A tese **Autoria visível** aproxima o nome, o trabalho e as
 escolhas técnicas: Geologica leve, marfim sobre fundo escuro, ponto laranja recorrente e
 linhas abertas deixam a evidência e seus limites conduzirem a leitura.

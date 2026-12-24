@@ -4,7 +4,8 @@
 
 **Created**: 2026-12-22
 
-**Status**: Aprovada para implementação pelo proprietário em 2026-12-22
+**Status**: Implementada e publicada em 2026-12-24 (PR #82, `b445f60`); aprovada para implementação pelo
+proprietário em 2026-12-22. Pendências em [tasks.md](tasks.md#phase-8-pendências-após-a-publicação)
 
 **Input**: Transformar o protótipo 3D aprovado (tag local `prototipo-universo-aprovado`,
 rota experimental `/universo`) na versão definitiva do portfólio, preservando conteúdo real,

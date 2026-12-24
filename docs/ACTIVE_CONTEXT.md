@@ -1,10 +1,28 @@
 # Active Context
 
-## Universo nas rotas internas — candidata em PR, 2026-12-23
+## Universo Portfólio — publicado, ciclo encerrado em 2026-12-24
 
-Branch `feat/universo-portfolio`, base `32994cd`, em rascunho no
-[PR #82](https://github.com/jeffnunespy/portfolio-web/pull/82), sem merge: Production continua na versão
-anterior. A direção visual foi aprovada pelo proprietário em 2026-12-23 e implementada em
+O [PR #82](https://github.com/jeffnunespy/portfolio-web/pull/82) foi integrado em 2026-12-24, às 02:37 UTC,
+no commit `b445f60` (head revisado `f31d333`), e está em Production:
+https://portfolio-web-three-zeta.vercel.app. O proprietário homologou o portfólio, autorizou a publicação
+e determinou o encerramento do ciclo.
+
+- **Resultado final:** `quality` verde no head e na `master`, com 177 unitários, 270 funcionais e 47 de
+  acessibilidade no Chromium. A promoção ocorreu depois do check, com o BUILD_ID `dzJp3vMBqOyNOnIVuR5a8`.
+  Verificação no domínio público: 30 de 30, automatizada, no Chromium.
+  [Evidências](https://github.com/jeffnunespy/portfolio-web/pull/82#issuecomment-8018139372).
+- **Pendente, dispensado para o merge, sem valer como executado ou aprovado:** registro dos aparelhos da
+  T222, cujos testes o proprietário declarou aprovados; T055, sem execução completa registrada e sem
+  novo prazo. Também pendentes: SC-206, não repetido (T227), e Safari real, não testado (T228).
+- **Riscos aceitos pelo proprietário:** travamento da GPU em Linux com AMD e Mesa anterior ao 26.2.5; A1 da
+  404 (#53); P3 da cena (T229). [Decisão](https://github.com/jeffnunespy/portfolio-web/pull/82#issuecomment-8017830688).
+- **Backlog:** [tarefas da spec 002](../specs/002-universo-portfolio/tasks.md#phase-8-pendências-após-a-publicação).
+  Novo ciclo só com decisão do proprietário ou evidência de problema relevante.
+- **Reversão:** a versão anterior é `32994cd`, BUILD_ID `-MnZhjleDEaoqH6f098kb`. Exige autorização própria.
+
+### Registro do desenvolvimento — até 2026-12-23
+
+A direção visual foi aprovada pelo proprietário em 2026-12-23 e implementada em
 todas as rotas internas ([spec 002](../specs/002-universo-portfolio/spec.md), decisões D5 e D6 do
 [plano](../specs/002-universo-portfolio/plan.md)). `content/` não mudou, e a home sem a cena 3D é
 idêntica, pixel a pixel, à do commit `a255625`.
@@ -43,13 +61,6 @@ idêntica, pixel a pixel, à do commit `a255625`.
   FR-213 para lembrar a escolha no navegador, e homologado em seguida (head do PR na data: `6eac53d`).
 - **Homologação integral (2026-12-23):** o proprietário homologou o portfólio, com botão de pausa,
   responsividade, navegação e desempenho, e aprovou o texto de `/privacidade` sobre a preferência (T226).
-- **NO-GO de merge até haver:** `quality` verde no head final e conferência de `/privacidade` no Preview;
-  registro dos aparelhos da T222 e do reteste no celular, ou sua dispensa expressa; decisão sobre o risco em Linux com AMD e Mesa
-  antigo; nova decisão sobre a T055 (inspeções do
-  [roteiro humano](CHECKLIST_PUBLICACAO.md#inspeção-humana-local--t055), entre elas leitor de tela e zoom
-  reais), cujo aceite venceu em 04/12/2026 e pela mudança relevante; e autorização expressa para o PR e o
-  head.
-- **Também aberto (T219):** o Segundo Cérebro só existe na branch `docs/segundo-cerebro`.
 
 ## Publicação do aviso de privacidade — 2026-11-24
 
@@ -62,16 +73,16 @@ T124 concluída com aceite formal e ressalvas jurídicas registradas.
 
 ## Estado vigente da experiência pública
 
-- A `master` de referência é `59cbae9bb311bafe3d8c4edde1935c287699779d`. Production oferece home, catálogo, duas fichas,
+- A `master` de referência é `b445f60ac428a5d73fad588a9a2cdc8175fbfde8`. Production oferece home, catálogo, duas fichas,
   roadmap, Sobre, currículo (HTML e PDF) e aviso de privacidade. Slugs fora do catálogo
   e rotas inexistentes oferecem recuperação com HTTP 404, inclusive sem JavaScript.
 - O [índice das auditorias](audits/STATUS.md#índice-vigente--2026-11-24) registra AUD01–AUD14.
   T122 e T123 foram integradas no [#59](https://github.com/jeffnunespy/portfolio-web/pull/59). O Deployment Check `quality` segue ativo,
-  com promoção observada nos PRs [#63](https://github.com/jeffnunespy/portfolio-web/pull/63) e [#69](https://github.com/jeffnunespy/portfolio-web/pull/69). A1/O1 permanece em rascunho no [#62](https://github.com/jeffnunespy/portfolio-web/pull/62).
-- A AUD14 foi encerrada técnica e operacionalmente. Production serve o BUILD_ID
+  com promoção observada nos PRs [#63](https://github.com/jeffnunespy/portfolio-web/pull/63) e [#69](https://github.com/jeffnunespy/portfolio-web/pull/69). A1/O1 foi integrada no [#62](https://github.com/jeffnunespy/portfolio-web/pull/62).
+- A AUD14 foi encerrada técnica e operacionalmente. Na época, Production serviu o BUILD_ID
   `VRjPxOjJj9-yUMuRK6X-E` após o Deployment Check do merge. [Evidências do PR #71](https://github.com/jeffnunespy/portfolio-web/pull/71#issuecomment-7145829772).
-- T055 segue aberta, sob responsabilidade do proprietário, com aceite vencido em 04/12/2026
-  e à espera de nova decisão. O [roteiro humano](CHECKLIST_PUBLICACAO.md#inspeção-humana-local--t055)
+- T055 segue aberta, sob responsabilidade do proprietário, com aceite vencido em 04/12/2026.
+  Foi dispensada para o merge do #82, sem execução completa registrada, e está sem novo prazo. O [roteiro humano](CHECKLIST_PUBLICACAO.md#inspeção-humana-local--t055)
   inclui `/privacidade`. F5, R05, #49 e a ressalva A1 do #53 seguem em acompanhamento.
 
 ## Reconciliação operacional — 2026-11-06
