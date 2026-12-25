@@ -37,12 +37,13 @@ autorizado. Identifique esse parecer como local, com HEAD, SHA-256 do diff e has
 novos cobertos. Repita a avaliação do delta sobre o futuro head do PR. Um arquivo binário ou
 submódulo requer evidência própria quando seu conteúdo for relevante.
 
-**Campos de `identidade.json`.** `governanca` lista os arquivos que exigem esta sessão, exceto notas do
-Segundo Cérebro em PR só editorial de nível 1, em que serve de alerta. `semTextoPorPadrao` lista arquivos
+**Campos de `identidade.json`.** `governanca` lista os arquivos que exigem esta sessão em qualquer nível.
+Única exceção: `00-Dashboard.md` e `Estado-Atual.md`, quando só registram estado, sem mudar instrução.
+Lista vazia não dispensa a revisão independente dos níveis 2 e 3. `semTextoPorPadrao` lista arquivos
 que o Git mostraria sem conteúdo, por serem binários ou por `.gitattributes`; o revisor deve examiná-los.
 
-**Recusas do coletor.** Ele não exporta caminhos com aparência de credencial. Isso inclui o `.npmrc`
-versionado e arquivos `.env.example`: revise-os localmente, confira a ausência de segredos e registre a
+**Recusas do coletor.** Ele não exporta caminhos com aparência de credencial. Se o diff tocar um deles, inclusive o
+`.npmrc` versionado ou um `.env.example`, nenhum pacote é gerado: revise localmente, confira a ausência de segredos e registre a
 lacuna no parecer.
 
 **Requisitos.** Node do projeto, Git, `bash`, `jq` e coreutils; `bwrap` para a fronteira.

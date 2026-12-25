@@ -70,8 +70,9 @@ o parecer das partes equivalentes conforme §4. No nível 3, explorar
 controles negativos, concorrência e entradas pertinentes, sem repetir sondas concluídas.
 Registrar revisor, escopo/head, achados e parecer no PR; não encadear auditores por rotina.
 
-Diffs que alterem constituição, instruções, agentes, skills, hooks, configurações de cliente,
-permissões, CI ou regras de auditoria exigem [sessão independente](REVISAO-INDEPENDENTE.md).
+A revisão independente dos níveis 2 e 3 é feita por outra pessoa ou por agente na
+[sessão isolada](REVISAO-INDEPENDENTE.md). Em qualquer nível, diffs que alterem constituição, instruções, agentes, skills, hooks, configurações de cliente,
+permissões, CI ou regras de auditoria também a exigem.
 O revisor fixa o SHA da base protegida e o do candidato. Carrega da base as políticas, registra
 suas identidades e recupera o diff da fonte primária. O candidato fornece somente os dados da
 revisão. Com política, identidade ou cobertura insuficiente, o parecer fica inconclusivo e a
