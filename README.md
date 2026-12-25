@@ -320,7 +320,7 @@ surge um script fora da lista. Decisões atuais:
 - `unrs-resolver` (`postinstall`) está negado. O binding nativo já chega como dependência
   opcional pelo lockfile; o script só tentaria baixá-lo de novo, sem verificar integridade.
   Lint, testes e build passam sem ele.
-- `fsevents` (`install`, só macOS) está liberado nas versões 2.3.2 e 2.3.3, como antes.
+- `fsevents` (`install`, só macOS) está liberado só na versão 2.3.3, a única que resta no lockfile.
 
 Se uma atualização trouxer um script novo, revise o pacote e registre a decisão com
 `npm approve-scripts <pacote>` ou `npm deny-scripts <pacote>`; não use

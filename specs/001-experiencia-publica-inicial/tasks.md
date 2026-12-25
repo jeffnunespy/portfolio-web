@@ -710,6 +710,25 @@ contrato da 404 genérica:
 no mesmo link não navega, pois o App Router guarda o destino pendente (`pendingMpaPath`) e não o
 limpa. Reproduzido nos três motores. O proprietário escolheu a navegação nativa em 2026-12-24.
 
-- [ ] T231 [US1] Atualizar `next` e `eslint-config-next` para 16.5.3 e adaptar `FragmentHistory` e
+- [x] T231 [US1] Atualizar `next` e `eslint-config-next` para 16.5.3 e adaptar `FragmentHistory` e
   os testes da 404 ao contrato acima, sem remover cenários. Exigir os três motores, controle
   negativo, revisão independente adversarial, CI e homologação do Preview (risco 3).
+  **Concluída em 2026-12-24** no [#85](https://github.com/jeffnunespy/portfolio-web/pull/85)
+  (`dbf125b`, merge `fd033c4`), com CI verde e revisão adversarial sem P0/P1. O proprietário conferiu
+  no Preview o segundo clique após Esc, o teclado, Voltar e Avançar; não informou em quais
+  navegadores. Em produção, sondas automáticas da 404 passaram em Chromium, Firefox e WebKit.
+
+## Phase 30: Testes E2E instáveis
+
+Pendências abertas em 2026-12-24. Nenhum teste foi afrouxado.
+
+- [ ] T232 Investigar o travamento de `tests/e2e/project-focus-order.spec.ts`, caso "FR-021 /projetos
+  1280px JS=true". No CI da `master` em `7adf093`
+  ([execução 51651607230](https://github.com/jeffnunespy/portfolio-web/actions/runs/51651607230)), ele
+  estourou 30 s e passou na repetição, em 764 ms. O log só mostra a falha de `context.close()`, no
+  `finally`, que pode encobrir o passo travado. O trace está no artefato `e2e-funcional`, que expira
+  por volta de 2027-01-07.
+- [ ] T233 Investigar a contagem de pré-cargas em "A1 - 404 genérica"
+  (`tests/e2e/historico-fragmentos.spec.ts`) no WebKit, fora do CI: às vezes uma pré-carga chega
+  depois de a rede ficar quieta. Anterior ao Next.js 16.5: 2 em 32 execuções na `master` de então
+  (`4b15541`).
