@@ -730,9 +730,13 @@ Pendências abertas em 2026-12-24, sob responsabilidade do proprietário. Nenhum
 - [ ] T232 Investigar o travamento de `tests/e2e/project-focus-order.spec.ts`, caso "FR-021 /projetos
   1280px JS=true". No CI da `master` em `7adf093`
   ([execução 51651607230](https://github.com/jeffnunespy/portfolio-web/actions/runs/51651607230)), ele
-  estourou 30 s e passou na repetição, em 764 ms. O log só mostra a falha de `context.close()`, no
-  `finally`, que pode encobrir o passo travado. Próxima ação: abrir o trace do artefato
-  `e2e-funcional`, que expira em 2027-01-07. Encerrar com a causa corrigida ou com aceite expresso.
+  estourou 30 s e passou na repetição, em 764 ms. **Trace lido em 2026-12-25:** a página carregou, o
+  foco chegou a "Ver detalhes" e o `Tab` seguinte ficou sem resposta por cerca de 29 s;
+  `context.close()` também não concluiu. As requisições registradas terminaram com 200, e não há erro
+  de console. O travamento ocorreu no Chromium 151 (Playwright 1.62.1); a `master` usa o 160 desde o
+  #87. Sequência parecida de `Tab`, repetida localmente por 4 min em cada versão, não travou: 4136
+  toques no 151 e 4862 no 160. A causa segue desconhecida, no navegador ou no site. Próxima ação:
+  guardar o trace se voltar a ocorrer. Encerrar com a causa corrigida ou com aceite expresso.
 - [ ] T233 Investigar a contagem de pré-cargas em "A1 - 404 genérica"
   (`tests/e2e/historico-fragmentos.spec.ts`) no WebKit, em execuções locais; o CI usa só Chromium. Às
   vezes chegam pré-cargas depois da contagem, até uma segunda rodada inteira. Na `master` anterior ao
@@ -749,8 +753,17 @@ Pendências abertas em 2026-12-24, sob responsabilidade do proprietário. Nenhum
 
 Substitui o #33, que quebrava só a checagem de tipos.
 
-- [ ] T235 Atualizar `vitest` para 5.x e `@testing-library/jest-dom` para 8.x, importar os matchers por
+- [x] T235 Atualizar `vitest` para 5.x e `@testing-library/jest-dom` para 8.x, importar os matchers por
   `@testing-library/jest-dom/vitest` e renomear a configuração para `vitest.config.mts`. O `jest-dom` 7
   não serve: seus tipos conflitam com os do Vitest 5 (TS2428), e `skipLibCheck` esconde o conflito.
   Não remover nem afrouxar testes. Exigir os mesmos 177 testes, controle negativo comparado ao
   Vitest 4, revisão independente adversarial e CI (risco 3).
+  **Concluída em 2026-12-25** no [#91](https://github.com/jeffnunespy/portfolio-web/pull/91)
+  (`0646260`, merge `dd51cf2`), com 177 testes unitários, 272 E2E funcionais e 47 de acessibilidade no
+  CI, sem repetição, e revisão adversarial sem P0 a P2. Sete de oito sabotagens derrubaram os mesmos
+  testes no Vitest 4 e no 5; a oitava expôs uma lacuna de teste anterior, tratada na T236.
+- [ ] T236 Cobrir `https://:senha@host` em `tests/unit/site.test.ts`, com controle negativo, e incluir
+  `.mts` e a configuração do Vitest na skill `verify-changed` (risco 3, por alterar instrução de agente).
+- [ ] T237 Atualizar `typescript-eslint` no lockfile para remover os alertas moderados de `minimatch`
+  na árvore de desenvolvimento, sem `overrides`. Exigir configuração efetiva do ESLint sem regra
+  perdida, controle negativo, revisão independente e CI.
