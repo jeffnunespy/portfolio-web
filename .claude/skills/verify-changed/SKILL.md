@@ -23,7 +23,8 @@ Aplique todas as regras que casarem. Não rode nada fora delas.
 
 | Caminho alterado | Verificações obrigatórias |
 |---|---|
-| Qualquer `.ts`/`.tsx` | `npm run typecheck` e `npx eslint <arquivos>` |
+| Qualquer `.ts`/`.tsx`/`.mts` | `npm run typecheck` e `npx eslint <arquivos>` |
+| `vitest.config.mts`, `tests/unit/setup.ts` | `npx vitest run` (toda a suíte unitária) |
 | `lib/content.ts`, `lib/types.ts` | `npx vitest run tests/unit/content.test.ts` **e** todo o E2E (o conteúdo alimenta todas as rotas) |
 | `content/**/*.json` | `npx vitest run tests/unit/content.test.ts` + E2E das rotas que exibem o conteúdo (`home`, `project-detail`, `sobre`, `curriculo`) |
 | `app/page.tsx` | `tests/e2e/home.spec.ts`, `home.a11y.spec.ts`, `metadata.spec.ts` |

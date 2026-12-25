@@ -78,6 +78,8 @@ describe("origem pública do site", () => {
     "http://portfolio.example",
     "http://192.168.1.1",
     "https://user:password@portfolio.example",
+    "https://:password@portfolio.example",
+    "https://user@portfolio.example",
     "https://portfolio.example/path",
     "https://portfolio.example/path/..",
     "https://portfolio.example/?query=1",

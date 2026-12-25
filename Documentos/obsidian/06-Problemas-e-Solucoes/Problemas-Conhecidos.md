@@ -47,7 +47,7 @@ Não repetir testes de sobrecarga da GPU na máquina do proprietário (`plan.md`
 | Fonte externa     | Build frio depende de rede para a fonte; falha em sandbox sem rede                                  | Limitação aceita                                   |
 | Peers ESLint      | Plugins de `eslint-config-next` sem peer declarado para ESLint 10                                   | Exceção exercitada                                 |
 | AUD10             | `minimatch` (GHSA-g3hv-75wg-m249) na árvore de desenvolvimento; Undici e fast-xml-parser em Actions | Aplicabilidade parcialmente inconclusiva           |
-| `semver`          | Aviso moderado (GHSA-rfgr-cjwv-66j6) em dependência transitiva de produção, via `sharp`             | Aberto; abaixo do limite do CI                     |
+| `semver`          | Aviso moderado (GHSA-rfgr-cjwv-66j6) em dependência transitiva de produção, via `sharp`             | Corrigido no #86 (2026-12-24)                      |
 | Next.js           | Aviso preexistente citado no `STATUS.md`                                                            | Não aparece na auditoria de produção de 2026-12-23 |
 | Runtime hospedado | Patch exato de Node/npm na Vercel não demonstrado                                                   | Questão da AUD11                                   |
 
