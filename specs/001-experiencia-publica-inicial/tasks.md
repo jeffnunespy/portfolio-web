@@ -734,9 +734,11 @@ Pendências abertas em 2026-12-24, sob responsabilidade do proprietário. Nenhum
   foco chegou a "Ver detalhes" e o `Tab` seguinte ficou sem resposta por cerca de 29 s;
   `context.close()` também não concluiu. As requisições registradas terminaram com 200, e não há erro
   de console. O travamento ocorreu no Chromium 151 (Playwright 1.62.1); a `master` usa o 160 desde o
-  #87. Sequência parecida de `Tab`, repetida localmente por 4 min em cada versão, não travou: 4136
-  toques no 151 e 4862 no 160. A causa segue desconhecida, no navegador ou no site. Próxima ação:
-  guardar o trace se voltar a ocorrer. Encerrar com a causa corrigida ou com aceite expresso.
+  #87. Localmente, um script só com 22 `Tab` por página, sem as asserções do teste, não travou em 4
+  min por versão: 4136 toques no 151 e 4862 no 160. A causa segue desconhecida. O trace está no
+  artefato `e2e-funcional`, que expira em 2027-01-07; o proprietário tem uma cópia local, fora do
+  repositório. Próxima ação: repetir o próprio teste nas duas versões e guardar o trace se voltar a
+  ocorrer. Encerrar com a causa corrigida ou com aceite expresso.
 - [ ] T233 Investigar a contagem de pré-cargas em "A1 - 404 genérica"
   (`tests/e2e/historico-fragmentos.spec.ts`) no WebKit, em execuções locais; o CI usa só Chromium. Às
   vezes chegam pré-cargas depois da contagem, até uma segunda rodada inteira. Na `master` anterior ao
@@ -761,8 +763,9 @@ Substitui o #33, que quebrava só a checagem de tipos.
   **Concluída em 2026-12-25** no [#91](https://github.com/jeffnunespy/portfolio-web/pull/91)
   (`0646260`, merge `dd51cf2`), com 177 testes unitários, 272 E2E funcionais e 47 de acessibilidade no
   CI, sem repetição, e revisão adversarial sem P0 a P2. Sete de oito sabotagens derrubaram os mesmos
-  testes no Vitest 4 e no 5; a oitava expôs uma lacuna de teste anterior, tratada na T236.
-- [ ] T236 Cobrir `https://:senha@host` em `tests/unit/site.test.ts`, com controle negativo, e incluir
+  testes no Vitest 4 e no 5; a oitava não foi percebida por nenhum dos dois e expôs uma lacuna
+  anterior, tratada na T236.
+- [ ] T236 Cobrir `https://:senha@host` e `https://usuario@host` em `tests/unit/site.test.ts`, com controle negativo, e incluir
   `.mts` e a configuração do Vitest na skill `verify-changed` (risco 3, por alterar instrução de agente).
 - [ ] T237 Atualizar `typescript-eslint` no lockfile para remover os alertas moderados de `minimatch`
   na árvore de desenvolvimento, sem `overrides`. Exigir configuração efetiva do ESLint sem regra

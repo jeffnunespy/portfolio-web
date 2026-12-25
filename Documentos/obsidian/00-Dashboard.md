@@ -47,7 +47,6 @@ proprietário ou de evidência de problema relevante. O que resta é o backlog e
   sobrecarga artificial. Relato em uso normal pede avaliação de reversão.
 - Flake A1 do #53 aceito com causa indeterminada; PASS posterior não fecha a causa.
 - Build frio depende de rede (fonte baixada no build).
-- Aviso moderado de segurança em `semver`, dependência transitiva de produção. Ver [[Dependencias]].
 
 ## Decisões recentes
 
@@ -66,6 +65,7 @@ Todas em [[Registro-de-Decisoes]].
 
 ## Últimas mudanças relevantes
 
+- 2026-12-25 — Ciclo do Dependabot encerrado: #76, #77, #85 a #89 e #91. Ver [[Dependencias]].
 - 2026-12-24 — #82 publicou o Universo Portfólio (`b445f60`).
 - 2026-11-26 — #62 passou a exigir branch atualizada antes do merge.
 - 2026-11-24/25 — AUD12–AUD14 e aviso de privacidade publicados (#68–#72); Node 24.22.3 (#74).
@@ -80,5 +80,4 @@ Cronologia completa em [[Registro-de-Mudancas]].
 Todos dependem do proprietário:
 
 1. Definir novo prazo para a T055 e informar os dados da T222.
-2. Triar os PRs do Dependabot. O #81 (Next) e o #33 (Vitest 5) estão com `quality` vermelho.
-3. Decidir o destino do trabalho local de infraestrutura de agentes (ver [[Estado-Atual]]).
+2. Decidir o destino do trabalho local de infraestrutura de agentes (ver [[Estado-Atual]]).

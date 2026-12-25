@@ -11,12 +11,11 @@ fontes:
 
 Voltar: [[INDEX]] · Relacionadas: [[Pendentes]], [[Concluidas]], [[Estado-Atual]]
 
-**Nenhum desenvolvimento em andamento.** O ciclo do Universo Portfólio foi encerrado em 2026-12-24 (DEC-021).
+O ciclo do Universo Portfólio foi encerrado em 2026-12-24 (DEC-021).
 
-## PRs abertos no GitHub (Fato, 2026-12-24)
+## PRs abertos no GitHub (Fato, 2026-12-25)
 
-Só atualizações do Dependabot, além do PR documental de encerramento que traz esta nota. Lista em
-[[Dependencias]].
+Nenhum do Dependabot. Aberto só o #92, que traz esta nota. Falta a T237 (`minimatch`), em PR própria.
 
 Issue aberta: #49 (riscos residuais A/C/B-skip e leitor de tela após #47).
 

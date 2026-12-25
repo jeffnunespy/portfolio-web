@@ -36,7 +36,6 @@ não vale como teste executado.
 | ------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------- | ----------------------------------- |
 | F5                  | Riscos residuais do fallback de imagem: alto contraste real, impressão, lazy, rasterização | Proprietário; gatilhos do #36                        | `STATUS.md`                         |
 | #49                 | Riscos A/C/B-skip/L após #47                                                               | Proprietário; reabrir só por fato discriminante novo | issue #49                           |
-| Dependabot          | Triar #33, #76, #77, #79, #80, #81 e #83                                                   | Revisão + `quality`; sem merge automático            | [[Dependencias]]                    |
 | Integração do cofre | Referências em `AGENTS.md`/`CLAUDE.md`, hooks e links no CI (nível 3)                      | Proprietário                                         | [[Estado-Atual]], DEC-016           |
 | DAST                | Adotar ZAP/WSTG/Nuclei — exige spec, plano e tarefas antes                                 | Iniciativa futura, não iniciada                      | `docs/PLANO_AVALIACAO_SEGURANCA.md` |
 

@@ -2,16 +2,16 @@
 
 ## Resultado
 
-| PR de origem | Desfecho                                                                                                            |
-| ------------ | ------------------------------------------------------------------------------------------------------------------- |
-| #83          | Fechado; substituído pelo #86 (`semver` 7.8.6 e 6.3.2), integrado em `b6ea261`                                      |
-| #76          | Integrado em `7adf093`                                                                                              |
-| #79          | Fechado; substituído pelo #87 (9 pacotes), integrado em `585f4ee`                                                   |
-| #77          | Integrado em `6d3835f`                                                                                              |
-| #81          | Fechado; substituído pelo #85 (Next.js 16.5.3 e adaptação da 404, T231), integrado em `fd033c4`                     |
-| #80          | Fechado; substituído pelo #89 (`vite` 8.3.8), integrado em `8976295`                                                |
-| sem PR       | `parse5` 8.1.1 e `entities` 9.0.0 no #88, integrado em `25db6b2`                                                    |
-| #33          | **Aberto.** Falta fechar e migrar para o Vitest 5 em PR própria, junto com o aviso de formato do `vitest.config.ts` |
+| PR de origem | Desfecho                                                                                              |
+| ------------ | ----------------------------------------------------------------------------------------------------- |
+| #83          | Fechado; substituído pelo #86 (`semver` 7.8.6 e 6.3.2), integrado em `b6ea261`                        |
+| #76          | Integrado em `7adf093`                                                                                |
+| #79          | Fechado; substituído pelo #87 (9 pacotes), integrado em `585f4ee`                                     |
+| #77          | Integrado em `6d3835f`                                                                                |
+| #81          | Fechado; substituído pelo #85 (Next.js 16.5.3 e adaptação da 404, T231), integrado em `fd033c4`       |
+| #80          | Fechado; substituído pelo #89 (`vite` 8.3.8), integrado em `8976295`                                  |
+| sem PR       | `parse5` 8.1.1 e `entities` 9.0.0 no #88, integrado em `25db6b2`                                      |
+| #33          | Fechado em 2026-12-25; substituído pelo #91 (Vitest 5.1.2 e `jest-dom` 8.0.0), integrado em `dd51cf2` |
 
 | `npm audit`   | Produção   | Árvore completa                  |
 | ------------- | ---------- | -------------------------------- |
