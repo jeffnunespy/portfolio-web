@@ -710,6 +710,37 @@ contrato da 404 genérica:
 no mesmo link não navega, pois o App Router guarda o destino pendente (`pendingMpaPath`) e não o
 limpa. Reproduzido nos três motores. O proprietário escolheu a navegação nativa em 2026-12-24.
 
-- [ ] T231 [US1] Atualizar `next` e `eslint-config-next` para 16.5.3 e adaptar `FragmentHistory` e
+- [x] T231 [US1] Atualizar `next` e `eslint-config-next` para 16.5.3 e adaptar `FragmentHistory` e
   os testes da 404 ao contrato acima, sem remover cenários. Exigir os três motores, controle
   negativo, revisão independente adversarial, CI e homologação do Preview (risco 3).
+  **Concluída em 2026-12-24** no [#85](https://github.com/jeffnunespy/portfolio-web/pull/85)
+  (`dbf125b`, merge `fd033c4`), com CI verde e revisão adversarial sem P0/P1. O proprietário conferiu
+  no Preview o segundo clique após Esc, o teclado, Voltar e Avançar; não informou em quais
+  navegadores, então a conferência manual em Chromium, Firefox e Safari não está comprovada. Nos três
+  motores, a última execução completa dos arquivos de 404 e histórico teve 89 de 90 aprovações (a
+  falha, no WebKit, foi de contagem de pré-cargas, o sintoma da T233), e os testes alterados depois
+  tiveram 54 de 54. Sondas da 404 em produção:
+  `docs/audits/dependabot-2026-12-24.md`. Seguem abertos dois P3 da revisão: gestos simulados por
+  script e temporizadores internos dos testes.
+
+## Phase 30: Testes E2E instáveis
+
+Pendências abertas em 2026-12-24, sob responsabilidade do proprietário. Nenhum teste foi afrouxado.
+
+- [ ] T232 Investigar o travamento de `tests/e2e/project-focus-order.spec.ts`, caso "FR-021 /projetos
+  1280px JS=true". No CI da `master` em `7adf093`
+  ([execução 51651607230](https://github.com/jeffnunespy/portfolio-web/actions/runs/51651607230)), ele
+  estourou 30 s e passou na repetição, em 764 ms. O log só mostra a falha de `context.close()`, no
+  `finally`, que pode encobrir o passo travado. Próxima ação: abrir o trace do artefato
+  `e2e-funcional`, que expira em 2027-01-07. Encerrar com a causa corrigida ou com aceite expresso.
+- [ ] T233 Investigar a contagem de pré-cargas em "A1 - 404 genérica"
+  (`tests/e2e/historico-fragmentos.spec.ts`) no WebKit, em execuções locais; o CI usa só Chromium. Às
+  vezes chegam pré-cargas depois da contagem, até uma segunda rodada inteira. Na `master` anterior ao
+  Next.js 16.5 (`4b15541`), falhou 2 em 32 execuções, ambas em "hash direto": esperadas 5 e 9
+  pré-cargas, recebidas 10. Próxima ação: descobrir a origem da segunda rodada antes de decidir se o
+  defeito é do site ou da espera do teste. Encerrar com a causa corrigida ou com aceite expresso.
+- [ ] T234 Investigar a carga dupla do documento ao voltar para a 404 em "hash direto", no Chromium: 1
+  em 10 execuções locais com o Next.js 16.4.6. O sintoma lembra a ocorrência A1 do #53, já aceita pelo
+  proprietário e sem causa conhecida; a relação não está provada, e esta tarefa não a reabre. Não
+  apareceu em 10 execuções de "hash direto" no Next.js 16.5.3, o que não prova correção. Próxima ação: guardar o
+  trace se voltar a ocorrer. Encerrar com a causa corrigida ou com aceite expresso.

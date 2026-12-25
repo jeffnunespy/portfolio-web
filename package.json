@@ -44,7 +44,7 @@
     "vitest": "^4.1.12"
   },
   "allowScripts": {
-    "fsevents@2.3.2 || 2.3.3": true,
+    "fsevents@2.3.3": true,
     "unrs-resolver": false
   }
 }
