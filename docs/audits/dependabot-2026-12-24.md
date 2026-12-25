@@ -23,18 +23,27 @@ correção disponível; ela não foi avaliada neste ciclo.
 
 **Verificação em produção**
 
-Depois do #85, #86, #77 e #88, com CI da `master` e deploy da Vercel concluídos, sondas automáticas em
-`/nao-existe` e `/projetos/nao-existe`, no domínio público, passaram. A primeira tentativa no Chromium, depois do #85, travou por erro do
-script da sonda; corrigido, os três motores foram repetidos. Motores do
-Playwright 1.62.1: Chromium 151.0.7922.34, Firefox 153.0 e WebKit 26.5. Conferiram:
+| PR  | `master`  | CI da `master`                                                                       | Deploy da Vercel                                                                   | Concluído (UTC)  |
+| --- | --------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- | ---------------- |
+| #85 | `fd033c4` | [51643613872](https://github.com/jeffnunespy/portfolio-web/actions/runs/51643613872) | [3FFf2Rx](https://vercel.com/jeff-0a6e/portfolio-web/3FFf2RxvUjFrCXDrL5qTXiBsBWuf) | 2026-12-24 18:36 |
+| #86 | `b6ea261` | [51647512544](https://github.com/jeffnunespy/portfolio-web/actions/runs/51647512544) | [Bz4Qrj7](https://vercel.com/jeff-0a6e/portfolio-web/Bz4Qrj7UAgKt63wqYat7MmNBranj) | 2026-12-24 19:05 |
+| #77 | `6d3835f` | [51655345862](https://github.com/jeffnunespy/portfolio-web/actions/runs/51655345862) | [DVGXbbs](https://vercel.com/jeff-0a6e/portfolio-web/DVGXbbsxr6cpE3jYXFHunnC71UFi) | 2026-12-24 19:56 |
+| #88 | `25db6b2` | [51702914916](https://github.com/jeffnunespy/portfolio-web/actions/runs/51702914916) | [AQkgpTH](https://vercel.com/jeff-0a6e/portfolio-web/AQkgpTHG3b6Wp7ahHWcLmKQjnXjV) | 2026-12-25 01:48 |
+| #89 | `8976295` | [51705744847](https://github.com/jeffnunespy/portfolio-web/actions/runs/51705744847) | [GsXVVTb](https://vercel.com/jeff-0a6e/portfolio-web/GsXVVTbuBaemXweSHxULfJ7Xpzrj) | 2026-12-25 02:08 |
+
+Depois de cada uma, sondas automáticas em `/nao-existe` e `/projetos/nao-existe`, no domínio público,
+passaram nos três motores do Playwright 1.62.1: Chromium 151.0.7922.34, Firefox 153.0 e WebKit 26.5.
+Conferiram:
 
 - HTTP 404 e Next.js 16.5.3;
 - foco em "Voltar para a página inicial" depois do skip link e de um Tab;
-- saída para Sobre com documento novo, e Voltar e Avançar com o título certo;
+- saída para Sobre com documento novo, e Voltar e Avançar com o `h1` certo;
 - segundo clique em Sobre depois de uma carga interrompida por script.
 
-Antes do #85, a mesma sonda encontrou o Next.js 16.4.6 e a saída sem documento novo. O WebKit do
-Playwright não é o Safari, e o BUILD_ID servido não foi coletado.
+Limites: as saídas das sondas não foram guardadas como artefato, só o resumo acima; depois do #85, a
+primeira tentativa no Chromium não terminou e foi repetida com o script corrigido. O WebKit do
+Playwright não é o Safari. O BUILD_ID servido não foi coletado. Depois do #76 e do #87, só foram
+conferidos os status HTTP das rotas principais.
 
 **Correções a esta auditoria**
 
@@ -51,7 +60,7 @@ Playwright não é o Safari, e o BUILD_ID servido não foi coletado.
 
 **Pendências**
 
-- Testes instáveis T232 e T233, em `specs/001-experiencia-publica-inicial/tasks.md`. A T233 inclui a
+- Testes instáveis T232, T233 e T234, em `specs/001-experiencia-publica-inicial/tasks.md`. A T234 é a
   carga dupla do documento descrita na análise do #81.
 - Migração para o Vitest 5 (#33): abrir tarefa junto com a PR própria.
 - Correção das 7 moderadas do `minimatch` 10: avaliar.
