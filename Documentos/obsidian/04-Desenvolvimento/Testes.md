@@ -7,7 +7,7 @@ fontes:
   - CLAUDE.md
   - docs/audits/PROCESSO.md
   - playwright.config.ts
-  - vitest.config.ts
+  - vitest.config.mts
 ---
 
 # Testes

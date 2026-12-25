@@ -37,15 +37,15 @@ Somente `next`, `react`, `react-dom` e `three` (#82). Qualquer dependência nova
 
 ## Atualizações abertas (Dependabot)
 
-| PR  | Escopo                                    | Aberto em  | `quality` em 2026-12-24 |
-| --- | ----------------------------------------- | ---------- | ----------------------- |
-| #33 | Vitest 4.1.12 → 5.1.0 (major)             | 2026-10-28 | Falhou                  |
-| #76 | `cross-spawn` 7.0.6 → 7.1.2               | 2026-12-10 | Passou                  |
-| #77 | `actions/setup-node` 7.1.0 → 7.2.0        | 2026-12-12 | Passou                  |
-| #79 | Grupo de desenvolvimento, 10 atualizações | 2026-12-12 | Passou                  |
-| #80 | Vite 8.3.5 → 8.4.5                        | 2026-12-17 | Passou                  |
-| #81 | Grupo Next, 2 atualizações                | 2026-12-19 | Falhou                  |
-| #83 | `semver` 7.8.5 → 7.8.6                    | 2026-12-24 | Passou                  |
+| PR  | Escopo                                      | Aberto em  | `quality` em 2026-12-24 |
+| --- | ------------------------------------------- | ---------- | ----------------------- |
+| #33 | Vitest 4.1.12 → 5.1.0; substituído pelo #91 | 2026-10-28 | Falhou                  |
+| #76 | `cross-spawn` 7.0.6 → 7.1.2                 | 2026-12-10 | Passou                  |
+| #77 | `actions/setup-node` 7.1.0 → 7.2.0          | 2026-12-12 | Passou                  |
+| #79 | Grupo de desenvolvimento, 10 atualizações   | 2026-12-12 | Passou                  |
+| #80 | Vite 8.3.5 → 8.4.5                          | 2026-12-17 | Passou                  |
+| #81 | Grupo Next, 2 atualizações                  | 2026-12-19 | Falhou                  |
+| #83 | `semver` 7.8.5 → 7.8.6                      | 2026-12-24 | Passou                  |
 
 A causa das falhas não foi analisada. A branch precisa conter a `master` vigente antes do merge (#62).
 Majors de Next/React são nível 3 e exigem revalidar a navegação por fragmento nos três motores.
