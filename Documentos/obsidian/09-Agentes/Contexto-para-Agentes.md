@@ -1,7 +1,7 @@
 ---
 tipo: agentes
 nivel: 2
-atualizado: 2026-12-24
+atualizado: 2026-12-25
 ---
 
 # Contexto para agentes
@@ -16,17 +16,18 @@ principal.
 
 ## Onde está cada coisa
 
-| Preciso de…                       | Fonte primária                                                            |
-| --------------------------------- | ------------------------------------------------------------------------- |
-| Princípios e precedência          | `.specify/memory/constitution.md`                                         |
-| Requisitos e tarefas              | `specs/001-experiencia-publica-inicial/`, `specs/002-universo-portfolio/` |
-| Regras de execução para agentes   | `AGENTS.md`, `CLAUDE.md`                                                  |
-| Fluxo de PR, risco e gates        | `CONTRIBUTING.md`, `docs/audits/PROCESSO.md`                              |
-| Estado de auditorias e pendências | `docs/audits/STATUS.md` (na `master`)                                     |
-| Estado operacional e publicação   | `docs/ACTIVE_CONTEXT.md`, `docs/CHECKLIST_PUBLICACAO.md`                  |
-| Problemas históricos e prevenção  | `docs/GUIA_LICOES_APRENDIDAS.md`                                          |
-| Produto e visual                  | `PRODUCT.md`, `DESIGN.md`                                                 |
-| Síntese navegável de tudo isso    | este cofre, a partir do [[INDEX]]                                         |
+| Preciso de…                       | Fonte primária                                                                                   |
+| --------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Princípios e precedência          | `.specify/memory/constitution.md`                                                                |
+| Requisitos e tarefas              | `specs/001-experiencia-publica-inicial/`, `specs/002-universo-portfolio/`                        |
+| Regras de execução para agentes   | `AGENTS.md`, `CLAUDE.md`                                                                         |
+| Papéis de revisão (Claude Code)   | `docs/audits/AGENTES.md`, `.claude/agents/`; governança em `docs/audits/REVISAO-INDEPENDENTE.md` |
+| Fluxo de PR, risco e gates        | `CONTRIBUTING.md`, `docs/audits/PROCESSO.md`                                                     |
+| Estado de auditorias e pendências | `docs/audits/STATUS.md` (na `master`)                                                            |
+| Estado operacional e publicação   | `docs/ACTIVE_CONTEXT.md`, `docs/CHECKLIST_PUBLICACAO.md`                                         |
+| Problemas históricos e prevenção  | `docs/GUIA_LICOES_APRENDIDAS.md`                                                                 |
+| Produto e visual                  | `PRODUCT.md`, `DESIGN.md`                                                                        |
+| Síntese navegável de tudo isso    | este cofre, a partir do [[INDEX]]                                                                |
 
 ## Restrições que mais se aplicam
 
