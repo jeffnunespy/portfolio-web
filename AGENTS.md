@@ -59,7 +59,10 @@ a cada commit. Selecione pelo trabalho efetivo e pelos gates do nível de risco:
 - `content-copy`, `novo-projeto-conteudo` e `content-integrity`: conteúdo alterado;
 - `dependency-audit`: dependências e segurança afetadas;
 - `new-route`, `seo-metadata`, `refactor-component` e `speckit-*`: conforme escopo;
-- `pr-reviewer`: revisão independente obrigatória nos níveis 2/3; adversarial no 3;
+- `pr-reviewer`: apoio consultivo no checkout. A revisão independente obrigatória nos
+  níveis 2/3, adversarial no 3, usa a sessão isolada de
+  `docs/audits/REVISAO-INDEPENDENTE.md`. Não use os perfis de `.opencode/agents/`
+  para isso até a T239;
 - `constitution-auditor` e `test-strategist`: quando houver questão constitucional
   ou necessidade de estratégia de testes que a revisão existente não cubra.
 

@@ -2,7 +2,7 @@
 tipo: dashboard
 nivel: 1
 atualizado: 2026-12-25
-referencia: master f7bd0e1
+referencia: master ad85ede
 ---
 
 # Dashboard
@@ -19,7 +19,7 @@ Vercel a partir da `master`. Detalhes em [[Visao-Geral]].
 
 ## Estado atual (2026-12-25)
 
-- **Fato:** `master` em `f7bd0e1` (merge do #92, 2026-12-25); cada merge publica em Production.
+- **Fato:** `master` em `ad85ede` (merge do #93, 2026-12-25); cada merge publica em Production.
 - **Fato:** o ciclo do **Universo Portfólio** (feature 002) está **encerrado** por decisão do
   proprietário. Nenhum ciclo de desenvolvimento está aberto.
 - **Histórico:** programa AUD01–AUD14 concluído no escopo aprovado (#71, #72); A1/O1 integrada (#62).
@@ -80,4 +80,4 @@ Cronologia completa em [[Registro-de-Mudancas]].
 Todos dependem do proprietário:
 
 1. Definir novo prazo para a T055 e informar os dados da T222.
-2. Decidir o destino do trabalho local de infraestrutura de agentes (ver [[Estado-Atual]]).
+2. Decidir quando fazer a T239 e o destino do restante do trabalho local (ver [[Estado-Atual]]).

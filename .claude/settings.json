@@ -1,0 +1,74 @@
+{
+  "permissions": {
+    "blockReadsOutsideWorkingDirectories": true,
+    "deny": [
+      "Read(**/.env*)",
+      "Read(**/*.env)",
+      "Read(**/*.env.*)",
+      "Read(**/.vercel)",
+      "Read(**/.vercel/**)",
+      "Read(**/.omc)",
+      "Read(**/.omc/**)",
+      "Read(**/.npmrc)",
+      "Read(**/.netrc)",
+      "Read(**/.git)",
+      "Read(**/.git/**)",
+      "Read(**/.ssh/**)",
+      "Read(**/.aws/**)",
+      "Read(**/.gnupg/**)",
+      "Read(**/secrets/**)",
+      "Read(**/credentials*)",
+      "Read(**/auth.json)",
+      "Read(**/*token*.json)",
+      "Read(**/*token*.txt)",
+      "Read(**/*.key)",
+      "Read(**/*.pem)",
+      "Read(**/*.p12)",
+      "Read(**/*.pfx)",
+      "Read(**/.claude/settings.local.json)",
+      "Read(**/.claude/.credentials*)",
+      "Read(**/CLAUDE.local.md)",
+      "Read(**/.codex/config.toml)",
+      "Read(**/.codex/hooks.json)",
+      "Read(**/test-results/**)",
+      "Read(**/playwright-report/**)",
+      "Read(**/.playwright-mcp/**)",
+      "Read(~/.claude/**)",
+      "Read(~/.codex/**)",
+      "Read(~/.config/**)",
+      "Read(~/.local/share/opencode/**)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.gnupg/**)",
+      "Read(~/.netrc)",
+      "Read(~/.npmrc)",
+      "Read(~/.claude.json)",
+      "Read(~/.git-credentials)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/contexto-memoria.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/lembrete-memoria.sh\"",
+            "timeout": 15,
+            "statusMessage": "Conferindo memória do projeto"
+          }
+        ]
+      }
+    ]
+  }
+}

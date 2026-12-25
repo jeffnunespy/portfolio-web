@@ -1,8 +1,8 @@
 ---
 tipo: estado
 nivel: 1
-atualizado: 2026-12-24
-referencia: master b445f60
+atualizado: 2026-12-25
+referencia: master ad85ede
 fontes:
   - docs/audits/STATUS.md (master)
   - docs/ACTIVE_CONTEXT.md (master)
@@ -19,15 +19,15 @@ Síntese derivada. Os registros oficiais de estado são o PR correspondente,
 
 ## Versão de referência
 
-| Item            | Valor                                                                             | Evidência                       |
-| --------------- | --------------------------------------------------------------------------------- | ------------------------------- |
-| `master`        | `b445f60` — merge do #82, 2026-12-24 02:37 UTC                                    | Fato: Git, 2026-12-24           |
-| Repositório     | `jeffnunespy/portfolio-web`, público                                              | Fato: GitHub                    |
-| Production      | https://portfolio-web-three-zeta.vercel.app, BUILD_ID `dzJp3vMBqOyNOnIVuR5a8`     | Fato: domínio público, no #82   |
-| CI pós-merge    | Execução 51493173515, `quality: success`: 177 unitários, 270 funcionais, 47 a11y  | Fato: GitHub Actions            |
-| Verificação     | 30 de 30 no domínio público, automatizada, Chromium                               | Fato: comentário final do #82   |
-| Versão anterior | `32994cd`, BUILD_ID `-MnZhjleDEaoqH6f098kb`; reversão exige autorização           | Fato: decisão registrada no #82 |
-| Features        | `001-experiencia-publica-inicial` e `002-universo-portfolio`, ambas implementadas | Fato: `specs/`                  |
+| Item                               | Valor                                                                                            | Evidência                       |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------- |
+| `master`                           | `ad85ede` — merge do #93, 2026-12-25 03:44 UTC                                                   | Fato: Git, 2026-12-25           |
+| Repositório                        | `jeffnunespy/portfolio-web`, público                                                             | Fato: GitHub                    |
+| Production                         | https://portfolio-web-three-zeta.vercel.app; BUILD_ID do #82 (histórico) `dzJp3vMBqOyNOnIVuR5a8` | Fato: domínio público, no #82   |
+| CI pós-merge                       | Execução 51719184618 (#93), `quality: success`: 180 unitários, 272 funcionais, 47 a11y           | Fato: GitHub Actions            |
+| Verificação                        | 30 de 30 no domínio público, automatizada, Chromium                                              | Fato: comentário final do #82   |
+| Versão anterior ao #82 (histórico) | `32994cd`, BUILD_ID `-MnZhjleDEaoqH6f098kb`; não é o alvo atual de reversão                      | Fato: decisão registrada no #82 |
+| Features                           | `001-experiencia-publica-inicial` e `002-universo-portfolio`, ambas implementadas                | Fato: `specs/`                  |
 
 ## Universo Portfólio — ciclo encerrado
 
@@ -38,10 +38,11 @@ Síntese derivada. Os registros oficiais de estado são o PR correspondente,
   registro dos aparelhos. Ver [[Pendentes]].
 - **Riscos aceitos:** [[Problemas-Conhecidos]]. **Decisões:** DEC-020 e DEC-021 em [[Registro-de-Decisoes]].
 
-## Trabalho local não integrado (2026-12-24)
+## Trabalho local não integrado (2026-12-25)
 
-- **Fato:** a branch local `docs/segundo-cerebro` guarda edições não commitadas sobre a infraestrutura de
-  agentes (AGT-001 e AGT-002), inclusive em notas deste cofre. São de nível 3 e ficaram fora desta atualização.
+- **Fato:** a branch local `docs/segundo-cerebro` guarda edições não commitadas. A parte do Claude Code da
+  infraestrutura de agentes é tratada na T238. Restam Codex, OpenCode e a skill `diagnostico-e2e` (T239),
+  ajustes em `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` e CI, e evidências brutas.
 - Ao retomá-las, mesclar com a `master`. As notas de estado vão conflitar, e prevalece o fato mais recente.
 
 ## Auditorias
