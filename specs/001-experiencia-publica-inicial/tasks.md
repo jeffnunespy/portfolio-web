@@ -771,6 +771,8 @@ Substitui o #33, que quebrava só a checagem de tipos.
   (`6bc63fe`, merge `f7bd0e1`), com CI verde sem repetição e revisão adversarial sem P0 a P2.
 - [x] T237 Atualizar `typescript-eslint` no lockfile para remover os alertas moderados de `minimatch`
   na árvore de desenvolvimento, sem `overrides`. Exigir configuração efetiva do ESLint sem regra
-  perdida, controle negativo, revisão independente e CI. **Concluída** com `typescript-eslint` 8.76.0 e
-  `minimatch` 11.0.16 no lockfile: `npm audit` sem alertas na árvore completa. Resultados, revisão e CI
-  ficam no PR que integra esta linha.
+  perdida, controle negativo, revisão independente e CI. **Concluída em 2026-12-25** no
+  [#93](https://github.com/jeffnunespy/portfolio-web/pull/93), com `typescript-eslint` 8.76.0 e
+  `minimatch` 11.0.16 no lockfile: `npm audit` sem alertas na árvore completa. Um teste
+  novo cobre as regras de `@typescript-eslint`. Revisão e CI estão registrados no PR; o merge só ocorre
+  com os dois concluídos.

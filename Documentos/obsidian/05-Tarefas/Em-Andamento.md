@@ -15,7 +15,7 @@ O ciclo do Universo Portfólio foi encerrado em 2026-12-24 (DEC-021).
 
 ## PRs abertos no GitHub (Fato, 2026-12-25)
 
-Nenhum do Dependabot. Aberto só o da T237 (`minimatch`), que traz esta nota.
+Nenhum do Dependabot. Para os demais, consulte o GitHub.
 
 Issue aberta: #49 (riscos residuais A/C/B-skip e leitor de tela após #47).
 

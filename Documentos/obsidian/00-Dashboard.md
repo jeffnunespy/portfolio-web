@@ -2,7 +2,7 @@
 tipo: dashboard
 nivel: 1
 atualizado: 2026-12-25
-referencia: master b445f60
+referencia: master f7bd0e1
 ---
 
 # Dashboard
@@ -17,9 +17,9 @@ backend, com conteúdo em JSON versionado e validação que quebra o build. Púb
 recrutadores técnicos; princípio central: **evidências acima de afirmações**. Publicado na
 Vercel a partir da `master`. Detalhes em [[Visao-Geral]].
 
-## Estado atual (2026-12-24)
+## Estado atual (2026-12-25)
 
-- **Fato:** `master` em `b445f60` (merge do #82, 2026-12-24), publicada em Production.
+- **Fato:** `master` em `f7bd0e1` (merge do #92, 2026-12-25); cada merge publica em Production.
 - **Fato:** o ciclo do **Universo Portfólio** (feature 002) está **encerrado** por decisão do
   proprietário. Nenhum ciclo de desenvolvimento está aberto.
 - **Histórico:** programa AUD01–AUD14 concluído no escopo aprovado (#71, #72); A1/O1 integrada (#62).
