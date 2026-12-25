@@ -1,7 +1,7 @@
 ---
 tipo: solucoes
 nivel: 3
-atualizado: 2026-12-24
+atualizado: 2026-12-25
 fontes:
   - docs/GUIA_LICOES_APRENDIDAS.md §3
   - git log --first-parent origin/master
@@ -42,6 +42,8 @@ Voltar: [[INDEX]] · Relacionadas: [[Problemas-Conhecidos]], [[Registro-de-Decis
 | Cena 3D         | Mapa a 40 e nebulosa a 25 quadros/s na GPU integrada                                          | Otimização da cena (D7): 60 quadros/s nas duas                             | #82      |
 | A11y            | Cena em movimento contínuo sem controle (WCAG 2.2.2)                                          | Botão "Pausar movimento", com preferência local (FR-214)                   | #82      |
 | Publicação      | Bloqueio da promoção pelo CI da `master` sem evidência (LA-042)                               | Deployment Check `quality` documentado, com espera observada na integração | #63      |
+| Supply chain    | Aviso moderado de `semver` em produção, via `sharp` (GHSA-rfgr-cjwv-66j6)                     | `semver` 7.8.6 e 6.3.2                                                     | #86      |
+| Supply chain    | Avisos moderados de `minimatch` no lint (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4)            | `typescript-eslint` 8.76.0 no lockfile                                     | T237     |
 
 Correspondência PR ↔ LA inferida pelos títulos dos PRs e pela cronologia do guia; o guia é a
 referência em caso de dúvida.

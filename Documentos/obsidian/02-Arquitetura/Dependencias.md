@@ -47,5 +47,4 @@ Majors de Next/React são nível 3 e exigem revalidar a navegação por fragment
 ## Limitações conhecidas
 
 - Plugins transitivos de `eslint-config-next` não declaram peer compatível com ESLint 10; o lint passa.
-- Avisos da AUD10 (`minimatch` na árvore de desenvolvimento, Undici e fast-xml-parser em Actions)
-  com aplicabilidade parcialmente inconclusiva. Ver [[Problemas-Conhecidos]].
+- Avisos da AUD10 (Undici e fast-xml-parser em Actions) com aplicabilidade parcialmente inconclusiva. Ver [[Problemas-Conhecidos]].

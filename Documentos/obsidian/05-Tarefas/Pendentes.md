@@ -1,7 +1,7 @@
 ---
 tipo: tarefas
 nivel: 2
-atualizado: 2026-12-24
+atualizado: 2026-12-25
 fontes:
   - specs/001-experiencia-publica-inicial/tasks.md (master)
   - specs/002-universo-portfolio/tasks.md (master)

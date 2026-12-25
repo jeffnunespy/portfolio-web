@@ -43,4 +43,23 @@ describe("plugins do eslint-config-next sob ESLint 10", () => {
 
     expect(regras).toContain("import/no-anonymous-default-export");
   });
+
+  // O typescript-eslint muda pelo lockfile, sem passar pelo package.json.
+  it("reporta violações de @typescript-eslint", { timeout: 30_000 }, async () => {
+    const regras = await regrasReportadas(
+      `// @ts-ignore
+export const valor: any = 1;
+export const funcao: Function = () => valor;
+`,
+      "lib/fixture-eslint.ts",
+    );
+
+    expect(regras).toEqual(
+      expect.arrayContaining([
+        "@typescript-eslint/ban-ts-comment",
+        "@typescript-eslint/no-explicit-any",
+        "@typescript-eslint/no-unsafe-function-type",
+      ]),
+    );
+  });
 });

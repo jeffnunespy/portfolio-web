@@ -62,8 +62,9 @@ conferidos os status HTTP das rotas principais.
 
 - Testes instáveis T232, T233 e T234, em `specs/001-experiencia-publica-inicial/tasks.md`. A T234 é a
   carga dupla do documento descrita na análise do #81.
-- Migração para o Vitest 5 (#33): abrir tarefa junto com a PR própria.
-- Correção das 7 moderadas do `minimatch` 10: avaliar.
+
+Encerradas depois deste ciclo: a migração para o Vitest 5 (T235, #91) e as 7 moderadas do `minimatch`
+(T237).
 
 As seções a seguir preservam a análise inicial, anterior aos merges.
 
