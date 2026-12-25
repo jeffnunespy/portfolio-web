@@ -145,7 +145,8 @@ aparecem quando documentadas na fonte. Formato de nova entrada em [[Protocolo-de
   diagnóstico E2E sem reparo automático.
 - **Motivo:** corrigir formatos, limitar autoridade e vincular resultados ao build testado.
 - **Rejeitadas:** coleção inteira de agentes, reparo automático de asserções e MCP de navegador.
-- **Alcance:** na `master`, só Claude Code. Codex, OpenCode e a skill `diagnostico-e2e` ficam na T239.
+- **Alcance:** a aprovação da AGT-001.1 cobriu 18 casos em um build conhecido, com provedores simulados. Não
+  aprova uso do Codex ou do OpenCode como revisores nem o diagnóstico como evidência de aceite. Na `master`, só Claude Code. Codex, OpenCode e a skill `diagnostico-e2e` ficam na T239.
 - **Fonte:** `docs/audits/AGENTES.md`; relatórios AGT-001 e AGT-002, mantidos fora do repositório público.
 
 ### DEC-019 — Procedência e isolamento de revisão

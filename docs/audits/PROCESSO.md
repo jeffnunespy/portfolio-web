@@ -75,7 +75,7 @@ permissões, CI ou regras de auditoria exigem [sessão independente](REVISAO-IND
 O revisor fixa o SHA da base protegida e o do candidato. Carrega da base as políticas, registra
 suas identidades e recupera o diff da fonte primária. O candidato fornece somente os dados da
 revisão. Com política, identidade ou cobertura insuficiente, o parecer fica inconclusivo e a
-integração aguarda o fechamento do gate pelo proprietário. O procedimento também se aplica antes
+integração aguarda nova revisão conclusiva ou dispensa expressa do proprietário, registrada no PR. O procedimento também se aplica antes
 de abrir um cliente para revisar contribuição externa.
 
 Severidades: P0 compromete segurança/dados/site em Production; P1 quebra fluxo

@@ -24,9 +24,9 @@ e OpenCode ainda não o usam na `master` (T239). A
 - Parecer técnico não concede autorização de commit, push, publicação, merge ou deploy.
   Registre evidências pelo [processo](PROCESSO.md#4-evid%C3%AAncia-m%C3%ADnima-reutiliza%C3%A7%C3%A3o-e-reten%C3%A7%C3%A3o).
 
-- No checkout, o papel é consultivo: não acessa o Git nem confirma a base. O parecer só conta como
-  revisão independente dos níveis 2 e 3 com o pacote do coletor (`politica.md`, `candidato.patch` e
-  `identidade.json`), entregue pelo principal. Sem ele, declare o parecer inconclusivo.
+- No checkout, todo papel é consultivo: não acessa o Git, não confirma a base e não lê fora do
+  projeto. A revisão independente dos níveis 2 e 3 é feita na
+  [sessão isolada](REVISAO-INDEPENDENTE.md), com o pacote do coletor e a seção do papel.
 
 ## pr-reviewer
 
@@ -71,8 +71,9 @@ parametrizada e de integração. A ausência de um arquivo por rota ou component
 indica lacuna. Priorize o menor teste que discrimina a regressão, com controle pertinente. Para
 foco, hidratação, histórico e 404, avalie motor, navegação e origem que a hipótese exige.
 
-Quando houver uma falha E2E concreta, peça ao principal o trace e a identidade da execução: SHA,
-`BUILD_ID`, origem e motor. A skill `diagnostico-e2e` ainda não foi integrada (T239). O executor
+Quando houver uma falha E2E concreta, peça ao principal um extrato do trace e a identidade da execução: SHA, `BUILD_ID`,
+origem e motor. A ferramenta de leitura não abre `test-results/`; o extrato exige autorização do
+proprietário. A skill `diagnostico-e2e` ainda não foi integrada (T239). O executor
 faz as verificações autorizadas e fornece os resultados. Para selecionar checks do diff,
 siga o processo ou use `verify-changed` no cliente que o disponibiliza. Entregue cobertura
 comprovada, lacunas verificáveis e ordem proposta de validação.
@@ -115,7 +116,7 @@ antes de afirmar que um ativo não tem uso.
 
 Conteúdo fabricado é o achado de maior severidade (Princípio X): métrica, experiência, validação com
 usuários ou decisão sem origem. Revise o texto renderizado quando o diff afetar comunicação, com
-orthografia, acentuação e crase. Cite campo e arquivo para problemas
+ortografia, acentuação e crase. Cite campo e arquivo para problemas
 textuais ou factuais. Validade sintática de URL e disponibilidade remota são evidências distintas.
 Métricas, experiência e resultados que dependam de confirmação devem ser encaminhados como
 pendência, sem inventar justificativa ou atribuir má-fé.

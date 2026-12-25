@@ -41,7 +41,9 @@
       "Read(~/.aws/**)",
       "Read(~/.gnupg/**)",
       "Read(~/.netrc)",
-      "Read(~/.npmrc)"
+      "Read(~/.npmrc)",
+      "Read(~/.claude.json)",
+      "Read(~/.git-credentials)"
     ]
   },
   "hooks": {

@@ -17,7 +17,7 @@ const objectId = /^[\da-f]{40}$/;
 const sha256 = (input) => createHash("sha256").update(input).digest("hex");
 
 export const governance =
-  /^(?:\.(?:github|specify)\/|CONTRIBUTING\.md$|docs\/audits\/(?:AGENTES\.md|PROCESSO\.md|REVISAO-INDEPENDENTE\.md|revisao-independente\.mjs|revisao-isolada\.sh)$|tests\/unit\/agentes\.test\.ts$|Documentos\/obsidian\/(?:INDEX\.md$|00-Dashboard\.md$|01-Projeto\/Estado-Atual\.md$|09-Agentes\/))|(?:^|\/)(?:\.(?:agents|claude|codex|opencode)\/|(?:AGENTS(?:\.override)?\.md|CLAUDE(?:\.local)?\.md|\.mcp\.json|opencode\.jsonc?|\.gitignore|\.gitattributes|\.prettierignore)$)/i;
+  /^(?:\.(?:github|specify)\/|CONTRIBUTING\.md$|package(?:-lock)?\.json$|tsconfig\.json$|\.nvmrc$|(?:eslint|vitest|playwright)[^/]*\.config\.[cm]?[jt]s$|\.prettierrc[^/]*$|docs\/audits\/(?:AGENTES\.md|PROCESSO\.md|REVISAO-INDEPENDENTE\.md|revisao-independente\.mjs|revisao-isolada\.sh)$|tests\/unit\/agentes\.test\.ts$|Documentos\/obsidian\/(?:INDEX\.md$|00-Dashboard\.md$|01-Projeto\/Estado-Atual\.md$|09-Agentes\/))|(?:^|\/)(?:\.(?:agents|claude|codex|opencode)\/|(?:AGENTS(?:\.override)?\.md|CLAUDE(?:\.local)?\.md|\.mcp\.json|opencode\.jsonc?|\.gitignore|\.gitattributes|\.prettierignore)$)/i;
 // Cobre os mesmos caminhos negados em .claude/settings.json; o teste confere a paridade.
 export const privatePath =
   /(?:^|\/)(?:\.env[^/]*|[^/]+\.env(?:\.[^/]*)?|\.(?:vercel|omc|ssh|aws|gnupg|git|playwright-mcp)|\.npmrc|\.netrc|secrets|test-results|playwright-report|\.?credentials[^/]*|auth\.json|[^/]*token[^/]*\.(?:json|txt)|[^/]+\.(?:key|pem|p12|pfx)|\.claude\/settings\.local\.json|CLAUDE\.local\.md|\.codex\/(?:config\.toml|hooks\.json))(?:\/|$)/i;

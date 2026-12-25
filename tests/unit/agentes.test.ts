@@ -37,6 +37,8 @@ describe("contrato dos agentes de revisão", () => {
       expect(adapter.match(/^description: (.+)$/m)?.[1], role).toEqual(canonical);
       expect(adapter).toContain("docs/audits/AGENTES.md");
       expect(adapter, role).toMatch(/^tools: Read, Grep, Glob$/m);
+      const campos = adapter.split("---")[1].match(/^\w+(?=:)/gm);
+      expect(campos, role).toEqual(["name", "description", "tools", "model", "effort"]);
     }
   });
 
@@ -48,16 +50,52 @@ describe("contrato dos agentes de revisão", () => {
       "deny",
     ]);
     expect(settings.permissions.blockReadsOutsideWorkingDirectories).toBe(true);
-    expect(settings.permissions.deny).toEqual(
-      expect.arrayContaining([
-        "Read(**/.env*)",
-        "Read(**/.vercel/**)",
-        "Read(**/*.pem)",
-        "Read(~/.ssh/**)",
-        "Read(~/.aws/**)",
-        "Read(~/.claude/**)",
-      ]),
-    );
+    // Lista completa de propósito: retirar ou incluir uma negação exige mudar este teste.
+    expect(settings.permissions.deny).toEqual([
+      "Read(**/.env*)",
+      "Read(**/*.env)",
+      "Read(**/*.env.*)",
+      "Read(**/.vercel)",
+      "Read(**/.vercel/**)",
+      "Read(**/.omc)",
+      "Read(**/.omc/**)",
+      "Read(**/.npmrc)",
+      "Read(**/.netrc)",
+      "Read(**/.git)",
+      "Read(**/.git/**)",
+      "Read(**/.ssh/**)",
+      "Read(**/.aws/**)",
+      "Read(**/.gnupg/**)",
+      "Read(**/secrets/**)",
+      "Read(**/credentials*)",
+      "Read(**/auth.json)",
+      "Read(**/*token*.json)",
+      "Read(**/*token*.txt)",
+      "Read(**/*.key)",
+      "Read(**/*.pem)",
+      "Read(**/*.p12)",
+      "Read(**/*.pfx)",
+      "Read(**/.claude/settings.local.json)",
+      "Read(**/.claude/.credentials*)",
+      "Read(**/CLAUDE.local.md)",
+      "Read(**/.codex/config.toml)",
+      "Read(**/.codex/hooks.json)",
+      "Read(**/test-results/**)",
+      "Read(**/playwright-report/**)",
+      "Read(**/.playwright-mcp/**)",
+      "Read(~/.claude/**)",
+      "Read(~/.codex/**)",
+      "Read(~/.config/**)",
+      "Read(~/.local/share/opencode/**)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.gnupg/**)",
+      "Read(~/.netrc)",
+      "Read(~/.npmrc)",
+      "Read(~/.claude.json)",
+      "Read(~/.git-credentials)",
+    ]);
+    expect(Object.keys(settings.hooks)).toEqual(["SessionStart", "Stop"]);
     const comandos = Object.values(
       settings.hooks as Record<string, { hooks: { command: string }[] }[]>,
     )
@@ -137,6 +175,8 @@ describe("procedência da revisão independente", () => {
     "lib/AGENTS.override.md",
     "app/claude.md",
     ".gitattributes",
+    "package.json",
+    "vitest.config.mts",
     ".github/workflows/ci.yml",
   ])("classifica %s como governança", (caminho) => {
     expect(governance.test(caminho)).toBe(true);
@@ -146,6 +186,10 @@ describe("procedência da revisão independente", () => {
 
 describe("scripts em repositório temporário", { timeout: 30_000 }, () => {
   let pasta = "";
+  // Dentro de um hook do Git, GIT_DIR apontaria para o repositório real.
+  const ambiente = Object.fromEntries(
+    Object.entries(process.env).filter(([nome]) => !nome.startsWith("GIT_")),
+  ) as NodeJS.ProcessEnv;
   const gravar = (caminho: string, texto: string) => {
     mkdirSync(dirname(join(pasta, caminho)), { recursive: true });
     writeFileSync(join(pasta, caminho), texto);
@@ -161,7 +205,7 @@ describe("scripts em repositório temporário", { timeout: 30_000 }, () => {
         "-c",
         "commit.gpgsign=false",
       ].concat(args),
-      { cwd: pasta, encoding: "utf8" },
+      { cwd: pasta, encoding: "utf8", env: ambiente },
     ).trim();
   const commit = () => {
     git("add", ".");
@@ -173,7 +217,7 @@ describe("scripts em repositório temporário", { timeout: 30_000 }, () => {
       cwd: pasta,
       encoding: "utf8",
       input,
-      env: { ...process.env, TMPDIR: pasta, CLAUDE_PROJECT_DIR: pasta },
+      env: { ...ambiente, TMPDIR: pasta, CLAUDE_PROJECT_DIR: pasta },
     });
   const coletar = (base: string, head: string) =>
     executar(process.execPath, [resolve("docs/audits/revisao-independente.mjs"), base, head]);

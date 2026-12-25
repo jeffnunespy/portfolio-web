@@ -37,6 +37,16 @@ autorizado. Identifique esse parecer como local, com HEAD, SHA-256 do diff e has
 novos cobertos. Repita a avaliação do delta sobre o futuro head do PR. Um arquivo binário ou
 submódulo requer evidência própria quando seu conteúdo for relevante.
 
+**Campos de `identidade.json`.** `governanca` lista os arquivos que exigem esta sessão, exceto notas do
+Segundo Cérebro em PR só editorial de nível 1, em que serve de alerta. `semTextoPorPadrao` lista arquivos
+que o Git mostraria sem conteúdo, por serem binários ou por `.gitattributes`; o revisor deve examiná-los.
+
+**Recusas do coletor.** Ele não exporta caminhos com aparência de credencial. Isso inclui o `.npmrc`
+versionado e arquivos `.env.example`: revise-os localmente, confira a ausência de segredos e registre a
+lacuna no parecer.
+
+**Requisitos.** Node do projeto, Git, `bash`, `jq` e coreutils; `bwrap` para a fronteira.
+
 ## Executar a revisão
 
 **Sem executar conteúdo candidato.** Mantenha o checkout candidato fechado aos clientes. Não
@@ -59,7 +69,7 @@ executor equivalente com as mesmas restrições verificadas. A implementação n
 continua em sua sessão própria.
 
 **Processamento por um modelo.** Carregue `politica.md` como instrução confiável e envie o diff
-e a identidade em uma mensagem de evidência separada. Use somente insumos sintéticos em
+e a identidade em mensagem de evidência separada ou entre delimitadores aleatórios, gerados por revisão. Use somente insumos sintéticos em
 controles e somente dados autorizados em revisão real. A separação de arquivos controla
 procedência. A interpretação de texto malicioso pelo modelo continua sujeita a teste e
 verificação independente. A fronteira Linux está offline. Inferência por provedor remoto
@@ -67,9 +77,9 @@ exige sessão independente com ferramentas desativadas, autorização para o env
 autenticação dedicada fora do alcance do modelo. Verifique a lista efetiva de ferramentas antes
 de aceitar o parecer. Se essas condições faltarem, a revisão humana usa os mesmos insumos.
 
-| Cliente                       | Controles da sessão independente                                                                                                                                                                                                                                                                                             |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Claude Code 2.1.330 e 2.1.358 | Use `--print --restricted --tools '' --strict-mcp-config --no-session-persistence` e configuração revisada sem hooks. Entregue a política com `--append-system-prompt`. Confirme a ausência de MCP, hooks gerenciados e ferramentas no executor. Os perfis consultivos usam `Read`, `Glob`, `Grep` e as negações do projeto. |
+| Cliente                                    | Controles da sessão independente                                                                                                                                                                                                                                                                                             |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code 2.1.358 (ensaio de 2026-12-25) | Use `--print --restricted --tools '' --strict-mcp-config --no-session-persistence` e configuração revisada sem hooks. Entregue a política com `--append-system-prompt`. Confirme a ausência de MCP, hooks gerenciados e ferramentas no executor. Os perfis consultivos usam `Read`, `Glob`, `Grep` e as negações do projeto. |
 
 Um parecer local registra base, head, arquivos cobertos, identidade do diff, política, origem
 das evidências e achados. Para integração, a revisão adversarial a partir da base e o `quality`

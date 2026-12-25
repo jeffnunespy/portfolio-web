@@ -17,6 +17,7 @@ Entradas novas no topo, uma linha por mudança, com PR ou commit.
 
 | Data          | Mudança                                                                                                                                        | Referência                            |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| 2026-12-25    | Papéis de revisão do Claude Code, revisão isolada de governança e hooks da memória                                                             | #95, DEC-018, DEC-019                 |
 | 2026-12-25    | Vitest 5 e `jest-dom` 8; testes de credencial na URL; alertas de `minimatch` removidos                                                         | #91, #92, #93                         |
 | 2026-12-25    | `parse5` e `vite` corrigidos; relatório do ciclo do Dependabot                                                                                 | #88, #89, #90                         |
 | 2026-12-24    | Next.js 16.5.3 com 404 adaptada, `semver`, `cross-spawn` e ferramentas                                                                         | #85, #86, #76, #87, #77               |

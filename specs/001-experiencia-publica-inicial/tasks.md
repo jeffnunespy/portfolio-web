@@ -779,12 +779,14 @@ Substitui o #33, que quebrava só a checagem de tipos.
 
 ## Phase 32: Agentes de revisão
 
-- [ ] T238 Integrar a parte do Claude Code da infraestrutura AGT-001/AGT-002: seis papéis, contrato,
+- [x] T238 Integrar a parte do Claude Code da infraestrutura AGT-001/AGT-002: seis papéis, contrato,
   revisão independente com regras da base, bloqueio de leitura de credenciais e hooks da memória.
   Exigir as condições da AGT-002 (seção 15) aplicáveis ao Claude Code, com o estado de cada uma no PR:
   tipo de cada controle, `npm ci` limpo, revisão adversarial a partir da base, CI, escrita e leitura de
   canário recusadas (risco 3). Os relatórios AGT ficam fora do repositório público, porque descrevem a
   máquina local. Não encerra R05, #49 nem T055.
+  **Concluída em 2026-12-25** no [#95](https://github.com/jeffnunespy/portfolio-web/pull/95). O merge só ocorre
+  com revisão, CI e aceite do proprietário para a condição parcial (evidências fora do repositório).
 - [ ] T239 Integrar Codex, OpenCode e a skill `diagnostico-e2e`, depois de repetir as sondas nas versões
   atuais dos clientes. O diagnóstico só vale como evidência de aceite após uma falha real com identidade
   completa.
