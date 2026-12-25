@@ -18,7 +18,23 @@
 | Antes         | 1 moderada | 2 críticas, 1 alta, 10 moderadas |
 | Depois do #89 | 0          | 7 moderadas                      |
 
-As moderadas restantes vêm da cadeia do `minimatch` 10, usada no lint.
+As moderadas restantes vêm da cadeia do `minimatch` 10, usada no lint. O `npm audit` indica que há
+correção disponível; ela não foi avaliada neste ciclo.
+
+**Verificação em produção**
+
+Depois do #85, #86, #77 e #88, com CI da `master` e deploy da Vercel concluídos, sondas automáticas em
+`/nao-existe` e `/projetos/nao-existe`, no domínio público, passaram. A primeira tentativa no Chromium, depois do #85, travou por erro do
+script da sonda; corrigido, os três motores foram repetidos. Motores do
+Playwright 1.62.1: Chromium 151.0.7922.34, Firefox 153.0 e WebKit 26.5. Conferiram:
+
+- HTTP 404 e Next.js 16.5.3;
+- foco em "Voltar para a página inicial" depois do skip link e de um Tab;
+- saída para Sobre com documento novo, e Voltar e Avançar com o título certo;
+- segundo clique em Sobre depois de uma carga interrompida por script.
+
+Antes do #85, a mesma sonda encontrou o Next.js 16.4.6 e a saída sem documento novo. O WebKit do
+Playwright não é o Safari, e o BUILD_ID servido não foi coletado.
 
 **Correções a esta auditoria**
 
@@ -26,10 +42,19 @@ As moderadas restantes vêm da cadeia do `minimatch` 10, usada no lint.
   Esperar até 2026-12-28 não era necessário.
 - **Revisão independente:** #86, #76, #87 e #77 foram integrados sem a revisão que o `PROCESSO.md`
   exige. Ela foi feita depois do merge, sem P0/P1 nem reversão, e está registrada em cada PR.
+- **Autorização:** a de #87 e #77 foi dada em um head anterior ao final, com a condição de CI verde e
+  conteúdo igual. O `PROCESSO.md` pede o head final; foi uma exceção aceita pelo proprietário.
+- **Teste instável:** o #87 foi integrado 41 s depois do CI da `master` que registrou o caso da T232,
+  sem que ele tivesse sido notado.
 - **#81, Voltar com o destino ainda carregando:** a tabela abaixo não cobre esse caso, em que o
   resultado depende do navegador. O contrato completo está na T231.
 
-**Pendências:** testes instáveis T232 e T233, em `specs/001-experiencia-publica-inicial/tasks.md`.
+**Pendências**
+
+- Testes instáveis T232 e T233, em `specs/001-experiencia-publica-inicial/tasks.md`. A T233 inclui a
+  carga dupla do documento descrita na análise do #81.
+- Migração para o Vitest 5 (#33): abrir tarefa junto com a PR própria.
+- Correção das 7 moderadas do `minimatch` 10: avaliar.
 
 As seções a seguir preservam a análise inicial, anterior aos merges.
 
