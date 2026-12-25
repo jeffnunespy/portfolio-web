@@ -1,7 +1,7 @@
 ---
 tipo: dashboard
 nivel: 1
-atualizado: 2026-12-24
+atualizado: 2026-12-25
 referencia: master b445f60
 ---
 

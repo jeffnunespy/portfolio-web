@@ -765,8 +765,12 @@ Substitui o #33, que quebrava só a checagem de tipos.
   CI, sem repetição, e revisão adversarial sem P0 a P2. Sete de oito sabotagens derrubaram os mesmos
   testes no Vitest 4 e no 5; a oitava não foi percebida por nenhum dos dois e expôs uma lacuna
   anterior, tratada na T236.
-- [ ] T236 Cobrir `https://:senha@host` e `https://usuario@host` em `tests/unit/site.test.ts`, com controle negativo, e incluir
+- [x] T236 Cobrir `https://:senha@host` e `https://usuario@host` em `tests/unit/site.test.ts`, com controle negativo, e incluir
   `.mts` e a configuração do Vitest na skill `verify-changed` (risco 3, por alterar instrução de agente).
-- [ ] T237 Atualizar `typescript-eslint` no lockfile para remover os alertas moderados de `minimatch`
+  **Concluída em 2026-12-25** no [#92](https://github.com/jeffnunespy/portfolio-web/pull/92)
+  (`6bc63fe`, merge `f7bd0e1`), com CI verde sem repetição e revisão adversarial sem P0 a P2.
+- [x] T237 Atualizar `typescript-eslint` no lockfile para remover os alertas moderados de `minimatch`
   na árvore de desenvolvimento, sem `overrides`. Exigir configuração efetiva do ESLint sem regra
-  perdida, controle negativo, revisão independente e CI.
+  perdida, controle negativo, revisão independente e CI. **Concluída** com `typescript-eslint` 8.76.0 e
+  `minimatch` 11.0.16 no lockfile: `npm audit` sem alertas na árvore completa. Resultados, revisão e CI
+  ficam no PR que integra esta linha.
