@@ -24,7 +24,7 @@ Faixas conforme `package.json` da `master`; versões resolvidas ficam em `packag
 | Linguagem        | TypeScript `^5.6.3`; `@types/node` `^24.19.2`                 | Tipos alinhados à major do runtime (#60)          |
 | Estilo           | CSS puro em `app/globals.css`; CSS module na cena             | Sem framework CSS; sistema em `DESIGN.md`         |
 | Conteúdo         | JSON em `content/`                                            | Lido e validado por `lib/content.ts`; DEC-001     |
-| Testes unitários | Vitest `^4.1.12`, Testing Library, jsdom                      | PR #33 propõe Vitest 5 (major)                    |
+| Testes unitários | Vitest `^5.1.2`, Testing Library, jsdom                       | Os tipos exigem `jest-dom` 8 (T235)               |
 | Testes E2E       | Playwright `^1.62.1` (Chromium no CI), `@axe-core/playwright` | WCAG 2.1 A/AA; tags 2.2 adicionadas (T118)        |
 | Qualidade        | ESLint `^10.8.1` flat config, Prettier `^3.4.2`               | `next lint` não existe no Next.js 16              |
 | CI               | GitHub Actions (`.github/workflows/ci.yml`), Dependabot       | Actions fixadas por SHA; job `quality`            |

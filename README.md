@@ -87,7 +87,7 @@ separar com clareza **o que já está implementado** do que ainda é **escopo pl
 | Linguagem        | TypeScript 5 (`strict`)                                                  |
 | Estilos          | CSS puro em `app/globals.css`; fonte Geologica via `next/font/google`    |
 | Cena 3D          | `three`, baixado sob demanda e só na home                                |
-| Testes unitários | Vitest 4 + Testing Library + jsdom                                       |
+| Testes unitários | Vitest 5 + Testing Library + jsdom                                       |
 | Testes E2E       | Playwright (Chromium) + `@axe-core/playwright`                           |
 | Qualidade        | ESLint 10 (flat config, `next/core-web-vitals` + TypeScript) + Prettier  |
 | Automação        | GitHub Actions + Dependabot                                              |

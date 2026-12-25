@@ -744,3 +744,13 @@ Pendências abertas em 2026-12-24, sob responsabilidade do proprietário. Nenhum
   proprietário e sem causa conhecida; a relação não está provada, e esta tarefa não a reabre. Não
   apareceu em 10 execuções de "hash direto" no Next.js 16.5.3, o que não prova correção. Próxima ação: guardar o
   trace se voltar a ocorrer. Encerrar com a causa corrigida ou com aceite expresso.
+
+## Phase 31: Vitest 5
+
+Substitui o #33, que quebrava só a checagem de tipos.
+
+- [ ] T235 Atualizar `vitest` para 5.x e `@testing-library/jest-dom` para 8.x, importar os matchers por
+  `@testing-library/jest-dom/vitest` e renomear a configuração para `vitest.config.mts`. O `jest-dom` 7
+  não serve: seus tipos conflitam com os do Vitest 5 (TS2428), e `skipLibCheck` esconde o conflito.
+  Não remover nem afrouxar testes. Exigir os mesmos 177 testes, controle negativo comparado ao
+  Vitest 4, revisão independente adversarial e CI (risco 3).
