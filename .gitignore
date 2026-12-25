@@ -61,6 +61,8 @@ Thumbs.db
 /.impeccable/*.log
 
 # Ferramental local de agentes de IA (skills, hooks e configuração por ferramenta)
+.omc/
+/.claude/settings.local.json
 .agents/
 .claude/skills/impeccable/
 .codex/

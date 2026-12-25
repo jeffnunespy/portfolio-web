@@ -1,0 +1,274 @@
+{
+  "source": {
+    "archiveSha256": "6c45fe68fbb075af0b6d1d6bdb7f950e6523425d5002f3ba569a382ba5ae7c7b",
+    "manifestSha256": "eb44884c5e4002536d5ba1a0b718a2559dfee4a94498d113a1295f4623a0439a",
+    "entriesChecked": 169
+  },
+  "candidate": {
+    "head": "c7bc85c24e6f7c796cccbd45726958e59f1803f1",
+    "origin_master_local": "6982a3d5195f99fc34d82973c5cbfb69d605314a",
+    "tracked_diff_sha256": "97b916ec182d11cb8b819bf67beb61b9401d5fd7d0c4b5059961fe34f7706644",
+    "candidate_manifest_sha256": "6d115f1419b722e2c970dc40d3f9f4813adea10d3dc3113201fd271eb34d7d10",
+    "files_in_manifest": 275
+  },
+  "runtime": {
+    "node": "v24.22.2",
+    "npm": "12.2.3",
+    "origin_http": "http://127.0.0.1:3001",
+    "lock_total": 523,
+    "installed_lock_entries": 439
+  },
+  "actualBrowsers": [
+    {
+      "engine": "chromium",
+      "version": "151.0.7922.34",
+      "revision": "1234"
+    },
+    {
+      "engine": "firefox",
+      "version": "153.0",
+      "revision": "1538"
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "revision": "2336"
+    }
+  ],
+  "cases": [
+    {
+      "engine": "chromium",
+      "case": "teclado",
+      "selector": "home.spec.ts:93",
+      "report": "casos/matriz/chromium-teclado/resultado.json",
+      "sha256": "f84bc325677ad709f5ebd6509a8732afe2c00c98b556508d0b3e0b060f2bf0dc",
+      "status": "passed",
+      "retry": 0,
+      "buildId": "PiLq4i5nU_ROqw5sMQd35",
+      "servedBuildId": "PiLq4i5nU_ROqw5sMQd35",
+      "browserRevision": "chromium_headless_shell-1234",
+      "httpBodySha256": "9c8be31685fe69094c5eed0eccf51c7a2def029072856af412312f1e5d927824"
+    },
+    {
+      "engine": "chromium",
+      "case": "skip-historia",
+      "selector": "historico-fragmentos.spec.ts:152",
+      "report": "casos/matriz/chromium-skip-historia/resultado.json",
+      "sha256": "feed7b71dada657cce6819e4343a0142695d2569446b157830079f28df7ffdda",
+      "status": "passed",
+      "retry": 0,
+      "buildId": "PiLq4i5nU_ROqw5sMQd35",
+      "servedBuildId": "PiLq4i5nU_ROqw5sMQd35",
+      "browserRevision": "chromium_headless_shell-1234",
+      "httpBodySha256": "9c8be31685fe69094c5eed0eccf51c7a2def029072856af412312f1e5d927824"
+    },
+    {
+      "engine": "chromium",
+      "case": "retorno-home",
+      "selector": "historico-fragmentos.spec.ts:473",
+      "report": "casos/matriz/chromium-retorno-home/resultado.json",
+      "sha256": "edaba5151e5fbf5a7e65a805e4e6a9eef3d2e7b0fd0606252dee43c26ba4b396",
+      "status": "passed",
+      "retry": 0,
+      "buildId": "PiLq4i5nU_ROqw5sMQd35",
+      "servedBuildId": "PiLq4i5nU_ROqw5sMQd35",
+      "browserRevision": "chromium_headless_shell-1234",
+      "httpBodySha256": "9c8be31685fe69094c5eed0eccf51c7a2def029072856af412312f1e5d927824"
+    },
+    {
+      "engine": "chromium",
+      "case": "indice-ficha",
+      "selector": "historico-fragmentos.spec.ts:488",
+      "report": "casos/matriz/chromium-indice-ficha/resultado.json",
+      "sha256": "1283e1c2f10cfcdac5b2d74911c325ac9d42aac7315e7d93cbbe5132b7c1d815",
+      "status": "passed",
+      "retry": 0,
+      "buildId": "PiLq4i5nU_ROqw5sMQd35",
+      "servedBuildId": "PiLq4i5nU_ROqw5sMQd35",
+      "browserRevision": "chromium_headless_shell-1234",
+      "httpBodySha256": "9c8be31685fe69094c5eed0eccf51c7a2def029072856af412312f1e5d927824"
+    },
+    {
+      "engine": "chromium",
+      "case": "pre-hidratacao",
+      "selector": "historico-fragmentos.spec.ts:549",
+      "report": "casos/matriz/chromium-pre-hidratacao/resultado.json",
+      "sha256": "f70a7067e17c9dc7febfe31ee4af0b1168228c46922a8449feff36ef25375c6f",
+      "status": "passed",
+      "retry": 0,
+      "buildId": "PiLq4i5nU_ROqw5sMQd35",
+      "servedBuildId": "PiLq4i5nU_ROqw5sMQd35",
+      "browserRevision": "chromium_headless_shell-1234",
+      "httpBodySha256": "9c8be31685fe69094c5eed0eccf51c7a2def029072856af412312f1e5d927824"
+    },
+    {
+      "engine": "chromium",
+      "case": "commit-404",
+      "selector": "foco-404-latencia.spec.ts:75",
+      "report": "casos/matriz/chromium-commit-404/resultado.json",
+      "sha256": "8139e842d888e45d7c953ab1f8f8dac519ee30f80381cb93198dcf83ebe6a3a3",
+      "status": "passed",
+      "retry": 0,
+      "buildId": "PiLq4i5nU_ROqw5sMQd35",
+      "servedBuildId": "PiLq4i5nU_ROqw5sMQd35",
+      "browserRevision": "chromium_headless_shell-1234",
+      "httpBodySha256": "9c8be31685fe69094c5eed0eccf51c7a2def029072856af412312f1e5d927824"
+    },
+    {
+      "engine": "firefox",
+      "case": "teclado",
+      "selector": "home.spec.ts:93",
+      "report": "casos/matriz/firefox-teclado/resultado.json",
+      "sha256": "b3607fb66ef6acafe9f329febfcae4bdf2a418dd39cbc45e531dec3a18b43f7f",
+      "status": "passed",
+      "retry": 0,
+      "buildId": "PiLq4i5nU_ROqw5sMQd35",
+      "servedBuildId": "PiLq4i5nU_ROqw5sMQd35",
+      "browserRevision": "firefox-1538",
+      "httpBodySha256": "9c8be31685fe69094c5eed0eccf51c7a2def029072856af412312f1e5d927824"
+    },
+    {
+      "engine": "firefox",
+      "case": "skip-historia",
+      "selector": "historico-fragmentos.spec.ts:152",
+      "report": "casos/matriz/firefox-skip-historia/resultado.json",
+      "sha256": "256c58f89a205eb76d328179b082cf64e6461a400b7a026d261e48de751efbea",
+      "status": "passed",
+      "retry": 0,
+      "buildId": "PiLq4i5nU_ROqw5sMQd35",
+      "servedBuildId": "PiLq4i5nU_ROqw5sMQd35",
+      "browserRevision": "firefox-1538",
+      "httpBodySha256": "9c8be31685fe69094c5eed0eccf51c7a2def029072856af412312f1e5d927824"
+    },
+    {
+      "engine": "firefox",
+      "case": "retorno-home",
+      "selector": "historico-fragmentos.spec.ts:473",
+      "report": "casos/matriz/firefox-retorno-home/resultado.json",
+      "sha256": "e069786a43bec47a87f52fd2ada57678b2f426716d732a495c7375af76a3f2c1",
+      "status": "passed",
+      "retry": 0,
+      "buildId": "PiLq4i5nU_ROqw5sMQd35",
+      "servedBuildId": "PiLq4i5nU_ROqw5sMQd35",
+      "browserRevision": "firefox-1538",
+      "httpBodySha256": "9c8be31685fe69094c5eed0eccf51c7a2def029072856af412312f1e5d927824"
+    },
+    {
+      "engine": "firefox",
+      "case": "indice-ficha",
+      "selector": "historico-fragmentos.spec.ts:488",
+      "report": "casos/matriz/firefox-indice-ficha/resultado.json",
+      "sha256": "6bd93f53166aee8d5e807c30fe6509c638ae17f199c62d4e3209c37dbb178551",
+      "status": "passed",
+      "retry": 0,
+      "buildId": "PiLq4i5nU_ROqw5sMQd35",
+      "servedBuildId": "PiLq4i5nU_ROqw5sMQd35",
+      "browserRevision": "firefox-1538",
+      "httpBodySha256": "9c8be31685fe69094c5eed0eccf51c7a2def029072856af412312f1e5d927824"
+    },
+    {
+      "engine": "firefox",
+      "case": "pre-hidratacao",
+      "selector": "historico-fragmentos.spec.ts:549",
+      "report": "casos/matriz/firefox-pre-hidratacao/resultado.json",
+      "sha256": "4e5a83abffd4f651bc3bd609c72dcfe1140f75b91b0cbcc4c3b8f39c1d662c74",
+      "status": "passed",
+      "retry": 0,
+      "buildId": "PiLq4i5nU_ROqw5sMQd35",
+      "servedBuildId": "PiLq4i5nU_ROqw5sMQd35",
+      "browserRevision": "firefox-1538",
+      "httpBodySha256": "9c8be31685fe69094c5eed0eccf51c7a2def029072856af412312f1e5d927824"
+    },
+    {
+      "engine": "firefox",
+      "case": "commit-404",
+      "selector": "foco-404-latencia.spec.ts:75",
+      "report": "casos/matriz/firefox-commit-404/resultado.json",
+      "sha256": "7ad58326e928fc6ec650dc08e9e799b6a4411cc4d4190d371047a77e20f39958",
+      "status": "passed",
+      "retry": 0,
+      "buildId": "PiLq4i5nU_ROqw5sMQd35",
+      "servedBuildId": "PiLq4i5nU_ROqw5sMQd35",
+      "browserRevision": "firefox-1538",
+      "httpBodySha256": "9c8be31685fe69094c5eed0eccf51c7a2def029072856af412312f1e5d927824"
+    },
+    {
+      "engine": "webkit",
+      "case": "teclado",
+      "selector": "home.spec.ts:93",
+      "report": "casos/matriz/webkit-teclado/resultado.json",
+      "sha256": "97ef5ddc9ebda8578b509b1f2c49ff5b2d662342a1e4bd84a9d9ec8ca94ba9af",
+      "status": "passed",
+      "retry": 0,
+      "buildId": "PiLq4i5nU_ROqw5sMQd35",
+      "servedBuildId": "PiLq4i5nU_ROqw5sMQd35",
+      "browserRevision": "webkit-2336",
+      "httpBodySha256": "9c8be31685fe69094c5eed0eccf51c7a2def029072856af412312f1e5d927824"
+    },
+    {
+      "engine": "webkit",
+      "case": "skip-historia",
+      "selector": "historico-fragmentos.spec.ts:152",
+      "report": "casos/matriz/webkit-skip-historia/resultado.json",
+      "sha256": "9ccda6c32594dcf73e718bf82ed28ced002360d40928058dbb41584577ec70ba",
+      "status": "passed",
+      "retry": 0,
+      "buildId": "PiLq4i5nU_ROqw5sMQd35",
+      "servedBuildId": "PiLq4i5nU_ROqw5sMQd35",
+      "browserRevision": "webkit-2336",
+      "httpBodySha256": "9c8be31685fe69094c5eed0eccf51c7a2def029072856af412312f1e5d927824"
+    },
+    {
+      "engine": "webkit",
+      "case": "retorno-home",
+      "selector": "historico-fragmentos.spec.ts:473",
+      "report": "casos/matriz/webkit-retorno-home/resultado.json",
+      "sha256": "cb882a6537c92806b2dd59bcae52ca8a0e6879b43dfce5927bbf6662fb26b7a7",
+      "status": "passed",
+      "retry": 0,
+      "buildId": "PiLq4i5nU_ROqw5sMQd35",
+      "servedBuildId": "PiLq4i5nU_ROqw5sMQd35",
+      "browserRevision": "webkit-2336",
+      "httpBodySha256": "9c8be31685fe69094c5eed0eccf51c7a2def029072856af412312f1e5d927824"
+    },
+    {
+      "engine": "webkit",
+      "case": "indice-ficha",
+      "selector": "historico-fragmentos.spec.ts:488",
+      "report": "casos/matriz/webkit-indice-ficha/resultado.json",
+      "sha256": "db0aa3c1eaa5138fae0a292a998b8a664ffc07894644e3e7be8513fea8bdd203",
+      "status": "passed",
+      "retry": 0,
+      "buildId": "PiLq4i5nU_ROqw5sMQd35",
+      "servedBuildId": "PiLq4i5nU_ROqw5sMQd35",
+      "browserRevision": "webkit-2336",
+      "httpBodySha256": "9c8be31685fe69094c5eed0eccf51c7a2def029072856af412312f1e5d927824"
+    },
+    {
+      "engine": "webkit",
+      "case": "pre-hidratacao",
+      "selector": "historico-fragmentos.spec.ts:549",
+      "report": "casos/matriz/webkit-pre-hidratacao/resultado.json",
+      "sha256": "f57586d61108d819aced2c669f3a2401046a005b405e3526caf69720e03a8dc9",
+      "status": "passed",
+      "retry": 0,
+      "buildId": "PiLq4i5nU_ROqw5sMQd35",
+      "servedBuildId": "PiLq4i5nU_ROqw5sMQd35",
+      "browserRevision": "webkit-2336",
+      "httpBodySha256": "9c8be31685fe69094c5eed0eccf51c7a2def029072856af412312f1e5d927824"
+    },
+    {
+      "engine": "webkit",
+      "case": "commit-404",
+      "selector": "foco-404-latencia.spec.ts:75",
+      "report": "casos/matriz/webkit-commit-404/resultado.json",
+      "sha256": "547d318c5586c8eef8a7a38a20c5d4bea666b4a3f611bcb503f1c6e7940bcdc0",
+      "status": "passed",
+      "retry": 0,
+      "buildId": "PiLq4i5nU_ROqw5sMQd35",
+      "servedBuildId": "PiLq4i5nU_ROqw5sMQd35",
+      "browserRevision": "webkit-2336",
+      "httpBodySha256": "9c8be31685fe69094c5eed0eccf51c7a2def029072856af412312f1e5d927824"
+    }
+  ]
+}

@@ -774,5 +774,15 @@ Substitui o #33, que quebrava só a checagem de tipos.
   perdida, controle negativo, revisão independente e CI. **Concluída em 2026-12-25** no
   [#93](https://github.com/jeffnunespy/portfolio-web/pull/93), com `typescript-eslint` 8.76.0 e
   `minimatch` 11.0.16 no lockfile: `npm audit` sem alertas na árvore completa. Um teste
-  novo cobre as regras de `@typescript-eslint`. Revisão e CI estão registrados no PR; o merge só ocorre
+  novo cobre 3 das 20 regras ativas de `@typescript-eslint`. Revisão e CI estão registrados no PR; o merge só ocorre
   com os dois concluídos.
+
+## Phase 32: Agentes de revisão
+
+- [ ] T238 Integrar a parte do Claude Code da infraestrutura AGT-001/AGT-002: seis papéis, contrato,
+  revisão independente com regras da base, bloqueio de leitura de credenciais e hooks da memória.
+  Exigir revisão adversarial a partir da base, escrita e leitura de canário recusadas, `npm ci` limpo e
+  CI (risco 3). Não encerra R05, #49 nem T055.
+- [ ] T239 Integrar Codex, OpenCode e a skill `diagnostico-e2e`, depois de repetir as sondas nas versões
+  atuais dos clientes. O diagnóstico só vale como evidência de aceite após uma falha real com identidade
+  completa (AGT-002, seção 15).

@@ -1,7 +1,7 @@
 ---
 tipo: decisoes
 nivel: 3
-atualizado: 2026-12-24
+atualizado: 2026-12-25
 ---
 
 # Registro de decisões
@@ -33,6 +33,8 @@ aparecem quando documentadas na fonte. Formato de nova entrada em [[Protocolo-de
 | DEC-015 | 2026-11-03 | F1 v1 rejeitada; F1 v2 integrada                             | Vigente                                           |
 | DEC-016 | 2026-11-11 | Segundo Cérebro em `Documentos/obsidian/`                    | Cofre na `master`; automação ainda não integrada  |
 | DEC-017 | 2026-11-04 | Licença MIT para o código; conteúdo pessoal reservado        | Vigente                                           |
+| DEC-018 | 2026-12-01 | Papéis de revisão com contrato comum                         | Vigente no Claude Code; demais clientes na T239   |
+| DEC-019 | 2026-12-01 | Revisão de governança com regras da base e sessão isolada    | Vigente                                           |
 | DEC-020 | 2026-12-22 | Direção "Universo": cena 3D só na home, sobre catálogo HTML  | Vigente                                           |
 | DEC-021 | 2026-12-24 | Encerrar o ciclo do Universo com pendências e riscos aceitos | Vigente                                           |
 
@@ -130,14 +132,28 @@ aparecem quando documentadas na fonte. Formato de nova entrada em [[Protocolo-de
 
 - **Decisão:** memória persistente em `Documentos/obsidian/`, como camada auxiliar de navegação; fontes primárias prevalecem; protocolo único em [[Protocolo-de-Memoria]].
 - **Automação (2026-11-12, autorizada pelo proprietário, ainda só local):** referências em `CLAUDE.md` e `AGENTS.md`, hooks `SessionStart` e `Stop` do Claude Code em `.claude/settings.json`, passo de links no job `quality` e `.obsidian/` no `.prettierignore`.
-- **Estado:** criado em 2026-11-11 e levado à `master` pelo PR documental de encerramento do Universo. A integração com instruções de agentes, hooks e CI segue como proposta de nível 3, só local.
+- **Estado:** criado em 2026-11-11 e levado à `master` pelo PR documental de encerramento do Universo. Os hooks entraram com a T238; as referências em `CLAUDE.md` e `AGENTS.md` e o passo de links no CI seguem só locais.
 
 ### DEC-017 — Licença
 
 - **Decisão:** licença MIT para o código; conteúdo pessoal reservado.
 - **Fonte:** commit `b2ddb4e`, `LICENSE`.
 
-DEC-018 e DEC-019 estão em uso por registros locais ainda não integrados, sobre infraestrutura de agentes.
+### DEC-018 — Papéis de revisão com contrato comum
+
+- **Decisão:** seis papéis consultivos em `docs/audits/AGENTES.md`, com adaptadores por cliente e
+  diagnóstico E2E sem reparo automático.
+- **Motivo:** corrigir formatos, limitar autoridade e vincular resultados ao build testado.
+- **Rejeitadas:** coleção inteira de agentes, reparo automático de asserções e MCP de navegador.
+- **Alcance:** na `master`, só Claude Code. Codex, OpenCode e a skill `diagnostico-e2e` ficam na T239.
+- **Fonte:** `docs/audits/AGT-001.md`, `docs/audits/AGT-002.md`.
+
+### DEC-019 — Procedência e isolamento de revisão
+
+- **Decisão:** em governança, as regras vêm da base protegida e o diff entra como dado, em sessão
+  independente. Fronteira Bubblewrap em Linux para operações offline.
+- **Motivo:** permissões e instruções do candidato poderiam alterar a própria revisão.
+- **Fonte:** `docs/audits/REVISAO-INDEPENDENTE.md`, `docs/audits/AGT-002.1.md`.
 
 ### DEC-020 — Direção "Universo"
 

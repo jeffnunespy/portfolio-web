@@ -21,6 +21,6 @@ Issue aberta: #49 (riscos residuais A/C/B-skip e leitor de tela após #47).
 
 ## Trabalho local não commitado
 
-Infraestrutura de agentes (AGT-001 e AGT-002) no checkout principal, sem integração. Ver [[Estado-Atual]].
+Parte de Codex, OpenCode e diagnóstico E2E da infraestrutura de agentes (T239). Ver [[Estado-Atual]].
 
 Ao abrir ou concluir um PR, mover a linha para [[Concluidas]] ou [[Pendentes]] conforme o resultado.

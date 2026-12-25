@@ -70,6 +70,14 @@ o parecer das partes equivalentes conforme §4. No nível 3, explorar
 controles negativos, concorrência e entradas pertinentes, sem repetir sondas concluídas.
 Registrar revisor, escopo/head, achados e parecer no PR; não encadear auditores por rotina.
 
+Diffs que alterem constituição, instruções, agentes, skills, hooks, configurações de cliente,
+permissões, CI ou regras de auditoria exigem [sessão independente](REVISAO-INDEPENDENTE.md).
+O revisor fixa o SHA da base protegida e o do candidato. Carrega da base as políticas, registra
+suas identidades e recupera o diff da fonte primária. O candidato fornece somente os dados da
+revisão. Com política, identidade ou cobertura insuficiente, o parecer fica inconclusivo e a
+integração aguarda o fechamento do gate pelo proprietário. O procedimento também se aplica antes
+de abrir um cliente para revisar contribuição externa.
+
 Severidades: P0 compromete segurança/dados/site em Production; P1 quebra fluxo
 importante ou gate; P2 é limitação relevante com contorno/cobertura insuficiente;
 P3 é melhoria. Separar severidade, causalidade e etapa bloqueada.
